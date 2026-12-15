@@ -614,6 +614,18 @@
       background: #fff; color: #374151; font-size: 12px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 1px; }
     .kwfs-vplus:hover { background: #111827; color: #fff; }
     .kwfs-empty { font-size: 13px; color: #6B7280; padding: 18px 4px; }
+    /* ---- ס Websites list view ---- */
+    .kwfs-sitelist { display: flex; flex-direction: column; gap: 10px; }
+    .kwfs-site { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; text-decoration: none;
+      background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .kwfs-site:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.09); }
+    .kwfs-site-mark { flex: none; display: flex; }
+    .kwfs-site-mark svg { width: 44px; height: 44px; }
+    .kwfs-site-name { font-size: 13.5px; font-weight: 700; color: #111827; line-height: 1.3; }
+    .kwfs-site-cat { font-size: 11px; color: #6B7280; }
+    .kwfs-site-open { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; color: #5B3E99;
+      background: #EFEAFB; border-radius: 999px; padding: 5px 11px; white-space: nowrap; }
     /* ---- Vendor panel ---- */
     .kwfs-panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
     .kwfs-offer { display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -5242,7 +5254,8 @@ const KW_TOOLS = {
       bulk: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="kwg-bu-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2FCF4"/><stop offset="1" stop-color="#8FE3CE"/></linearGradient><linearGradient id="kwg-bu-left" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#B9F0E0"/><stop offset="0.6" stop-color="#45BFA3"/><stop offset="1" stop-color="#2A9C83"/></linearGradient><linearGradient id="kwg-bu-right" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#8FDCC6"/><stop offset="0.6" stop-color="#2FA08C"/><stop offset="1" stop-color="#1E7A66"/></linearGradient><radialGradient id="kwg-bu-sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(15,23,42,0.30)"/><stop offset="0.65" stop-color="rgba(15,23,42,0.12)"/><stop offset="1" stop-color="rgba(15,23,42,0)"/></radialGradient></defs><ellipse class="kwfs-ground" cx="48" cy="86" rx="30" ry="4.6" fill="url(#kwg-bu-sh)"/><polygon points="48,15 77,29.5 48,44 19,29.5" fill="url(#kwg-bu-top)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="43.8,17.8 52.2,17.8 52.2,41.2 43.8,41.2" fill="rgba(255,255,255,0.45)"/><polygon points="19,29.5 48,44 48,78 19,63.5" fill="url(#kwg-bu-left)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="48,44 77,29.5 77,63.5 48,78" fill="url(#kwg-bu-right)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4" stroke-linejoin="round"/><polygon points="19,58 48,72.5 48,78 19,63.5" fill="rgba(8,70,58,0.20)"/><polygon points="33.5,45 39.5,53.5 36.3,53.5 36.3,62 30.7,62 30.7,53.5 27.5,53.5" fill="rgba(255,255,255,0.95)"/><polygon points="62.5,45 68.5,53.5 65.3,53.5 65.3,62 59.7,62 59.7,53.5 56.5,53.5" fill="rgba(255,255,255,0.95)"/><path class="kwfs-spec" d="M22.5 30.5 L45 17.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/><path class="kwfs-spec" d="M22 34.5 L44.5 47" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.45"/></svg>`,
       couches: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="kwg-co-body" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#FFE3D3"/><stop offset="0.5" stop-color="#F8A37E"/><stop offset="1" stop-color="#E26E45"/></linearGradient><linearGradient id="kwg-co-cush" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0E4"/><stop offset="0.6" stop-color="#FBB28E"/><stop offset="1" stop-color="#EE8256"/></linearGradient><radialGradient id="kwg-co-sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(15,23,42,0.30)"/><stop offset="0.65" stop-color="rgba(15,23,42,0.12)"/><stop offset="1" stop-color="rgba(15,23,42,0)"/></radialGradient></defs><ellipse class="kwfs-ground" cx="48" cy="85" rx="29" ry="4.6" fill="url(#kwg-co-sh)"/><path d="M30 70 v8 M66 70 v8" stroke="#C25A38" stroke-width="3.6" stroke-linecap="round"/><rect x="27" y="15" width="42" height="35" rx="11" fill="url(#kwg-co-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><rect x="34.5" y="21.5" width="27" height="23" rx="8" fill="url(#kwg-co-cush)" opacity="0.85"/><rect x="27" y="42" width="42" height="5" fill="rgba(150,60,30,0.18)"/><rect x="14" y="37" width="17" height="29" rx="8.5" fill="url(#kwg-co-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><rect x="65" y="37" width="17" height="29" rx="8.5" fill="url(#kwg-co-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><rect x="73" y="37" width="9" height="29" rx="4.5" fill="rgba(150,60,30,0.16)"/><rect x="27" y="44" width="42" height="19" rx="6" fill="url(#kwg-co-cush)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><rect x="27" y="58" width="42" height="5" rx="2.5" fill="rgba(150,60,30,0.20)"/><rect x="23" y="63" width="50" height="8" rx="4" fill="url(#kwg-co-body)" stroke="rgba(255,255,255,0.85)" stroke-width="1.2"/><path class="kwfs-spec" d="M18.5 43.5 a8.5 8.5 0 0 1 6.5 -5.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.85" fill="none"/><path class="kwfs-spec" d="M77.5 43.5 a8.5 8.5 0 0 0 -6.5 -5.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.85" fill="none"/><rect class="kwfs-spec" x="31" y="19" width="3.4" height="17" rx="1.7" fill="#ffffff" opacity="0.35"/></svg>`,
       appliances: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="kwg-ap-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2F7FA"/><stop offset="0.5" stop-color="#B4C8D2"/><stop offset="1" stop-color="#7E97A5"/></linearGradient><linearGradient id="kwg-ap-door" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C4D6DE"/></linearGradient><radialGradient id="kwg-ap-sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(15,23,42,0.30)"/><stop offset="0.65" stop-color="rgba(15,23,42,0.12)"/><stop offset="1" stop-color="rgba(15,23,42,0)"/></radialGradient></defs><ellipse class="kwfs-ground" cx="48" cy="89.5" rx="24" ry="4.2" fill="url(#kwg-ap-sh)"/><rect x="36" y="82" width="6.5" height="3.4" rx="1.7" fill="rgba(70,95,110,0.55)"/><rect x="53.5" y="82" width="6.5" height="3.4" rx="1.7" fill="rgba(70,95,110,0.55)"/><rect x="31" y="9" width="34" height="73" rx="6" fill="url(#kwg-ap-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.5"/><path d="M58.5 9 h0.5 a6 6 0 0 1 6 6 v61 a6 6 0 0 1 -6 6 h-0.5 z" fill="rgba(70,95,110,0.22)"/><rect x="34" y="12" width="28" height="19" rx="4" fill="url(#kwg-ap-door)" opacity="0.5"/><path d="M31.5 33.5 h33" stroke="rgba(255,255,255,0.9)" stroke-width="2"/><rect x="31" y="35.5" width="34" height="4" fill="rgba(60,85,100,0.16)"/><rect x="57.5" y="17" width="3.6" height="10" rx="1.8" fill="url(#kwg-ap-door)" stroke="rgba(255,255,255,0.9)" stroke-width="0.9"/><rect x="57.5" y="41" width="3.6" height="16" rx="1.8" fill="url(#kwg-ap-door)" stroke="rgba(255,255,255,0.9)" stroke-width="0.9"/><g stroke="rgba(255,255,255,0.92)" stroke-width="1.7" stroke-linecap="round"><path d="M42 16.5 v11"/><path d="M37.2 19.2 l9.6 5.6"/><path d="M46.8 19.2 l-9.6 5.6"/></g><rect class="kwfs-spec" x="34.6" y="13" width="4" height="64" rx="2" fill="#ffffff" opacity="0.38"/></svg>`,
-      bags: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="kwg-ba-body" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#EDF4F8"/><stop offset="0.5" stop-color="#A7BBC7"/><stop offset="1" stop-color="#66808F"/></linearGradient><linearGradient id="kwg-ba-strap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D9E2"/><stop offset="1" stop-color="#75909E"/></linearGradient><radialGradient id="kwg-ba-sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(15,23,42,0.30)"/><stop offset="0.65" stop-color="rgba(15,23,42,0.12)"/><stop offset="1" stop-color="rgba(15,23,42,0)"/></radialGradient></defs><ellipse class="kwfs-ground" cx="48" cy="75" rx="29" ry="4.4" fill="url(#kwg-ba-sh)"/><path d="M35 40 C35 24 61 24 61 40" stroke="rgba(80,105,120,0.9)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M35 41 C35 28 61 28 61 41" stroke="url(#kwg-ba-strap)" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="12" y="37" width="72" height="31" rx="15.5" fill="url(#kwg-ba-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.5"/><ellipse cx="19.5" cy="52.5" rx="6.5" ry="13.5" fill="rgba(70,95,110,0.20)"/><ellipse cx="76.5" cy="52.5" rx="6.5" ry="13.5" fill="rgba(70,95,110,0.30)"/><rect x="25" y="37" width="5" height="31" fill="rgba(90,115,130,0.35)"/><rect x="66" y="37" width="5" height="31" fill="rgba(90,115,130,0.35)"/><rect x="31.5" y="35" width="7" height="8" rx="2.4" fill="url(#kwg-ba-strap)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><rect x="57.5" y="35" width="7" height="8" rx="2.4" fill="url(#kwg-ba-strap)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M21 49.5 h54" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-dasharray="3.5 2.2" stroke-linecap="round"/><rect x="68" y="46.5" width="3.4" height="6" rx="1.7" fill="#ffffff" opacity="0.9" transform="rotate(18 69.7 49.5)"/><path class="kwfs-spec" d="M21 44.5 q27 -7 54 0" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.55" fill="none"/><rect class="kwfs-spec" x="17" y="42" width="3.2" height="16" rx="1.6" fill="#ffffff" opacity="0.35"/></svg>`
+      bags: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="kwg-ba-body" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#EDF4F8"/><stop offset="0.5" stop-color="#A7BBC7"/><stop offset="1" stop-color="#66808F"/></linearGradient><linearGradient id="kwg-ba-strap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D9E2"/><stop offset="1" stop-color="#75909E"/></linearGradient><radialGradient id="kwg-ba-sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(15,23,42,0.30)"/><stop offset="0.65" stop-color="rgba(15,23,42,0.12)"/><stop offset="1" stop-color="rgba(15,23,42,0)"/></radialGradient></defs><ellipse class="kwfs-ground" cx="48" cy="75" rx="29" ry="4.4" fill="url(#kwg-ba-sh)"/><path d="M35 40 C35 24 61 24 61 40" stroke="rgba(80,105,120,0.9)" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M35 41 C35 28 61 28 61 41" stroke="url(#kwg-ba-strap)" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="12" y="37" width="72" height="31" rx="15.5" fill="url(#kwg-ba-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.5"/><ellipse cx="19.5" cy="52.5" rx="6.5" ry="13.5" fill="rgba(70,95,110,0.20)"/><ellipse cx="76.5" cy="52.5" rx="6.5" ry="13.5" fill="rgba(70,95,110,0.30)"/><rect x="25" y="37" width="5" height="31" fill="rgba(90,115,130,0.35)"/><rect x="66" y="37" width="5" height="31" fill="rgba(90,115,130,0.35)"/><rect x="31.5" y="35" width="7" height="8" rx="2.4" fill="url(#kwg-ba-strap)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><rect x="57.5" y="35" width="7" height="8" rx="2.4" fill="url(#kwg-ba-strap)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M21 49.5 h54" stroke="rgba(255,255,255,0.8)" stroke-width="2" stroke-dasharray="3.5 2.2" stroke-linecap="round"/><rect x="68" y="46.5" width="3.4" height="6" rx="1.7" fill="#ffffff" opacity="0.9" transform="rotate(18 69.7 49.5)"/><path class="kwfs-spec" d="M21 44.5 q27 -7 54 0" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.55" fill="none"/><rect class="kwfs-spec" x="17" y="42" width="3.2" height="16" rx="1.6" fill="#ffffff" opacity="0.35"/></svg>`,
+      websites: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><defs><linearGradient id="kwg-ws-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE9FF"/><stop offset="0.5" stop-color="#B79CED"/><stop offset="1" stop-color="#7A5CC4"/></linearGradient><linearGradient id="kwg-ws-bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D9CCFA"/></linearGradient><radialGradient id="kwg-ws-sh" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="rgba(15,23,42,0.30)"/><stop offset="0.65" stop-color="rgba(15,23,42,0.12)"/><stop offset="1" stop-color="rgba(15,23,42,0)"/></radialGradient></defs><ellipse class="kwfs-ground" cx="48" cy="86" rx="28" ry="4.4" fill="url(#kwg-ws-sh)"/><rect x="15" y="16" width="66" height="58" rx="11" fill="url(#kwg-ws-body)" stroke="rgba(255,255,255,0.92)" stroke-width="1.5"/><rect x="15" y="16" width="66" height="15" rx="11" fill="url(#kwg-ws-bar)"/><rect x="15" y="24" width="66" height="7" fill="url(#kwg-ws-bar)"/><circle cx="25" cy="23.5" r="2.7" fill="#FF8A80"/><circle cx="34.5" cy="23.5" r="2.7" fill="#FFD54F"/><circle cx="44" cy="23.5" r="2.7" fill="#81C784"/><text x="48" y="66" text-anchor="middle" font-size="31" font-weight="800" fill="rgba(255,255,255,0.96)" font-family="inherit">ס</text><rect class="kwfs-spec" x="20.5" y="38" width="3.4" height="28" rx="1.7" fill="#ffffff" opacity="0.35"/><path class="kwfs-spec" d="M55 20.5 h18" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/></svg>`
     };
 
     const KWFS_CATS = [
@@ -5286,7 +5299,13 @@ const KW_TOOLS = {
         subtitle: 'Browse travel bags, backpacks, and custom bags',
         gradient: 'linear-gradient(135deg, rgba(104,119,133,0.88), rgba(68,81,94,0.92))',
         tint: '#ECEFF2', solid: '#43515E', tagBg: '#E6EBEF', tagColor: '#2F3D49',
-        chips: ['Travel Bags', 'Backpacks', 'Custom Bags'], searchPh: 'Search bags, backpacks, luggage...' }
+        chips: ['Travel Bags', 'Backpacks', 'Custom Bags'], searchPh: 'Search bags, backpacks, luggage...' },
+      { key: 'websites', name: 'ס Websites', viewTitle: 'ס Websites',
+        subtitle: 'Real websites from the Kosher Web directory — tap any site to open it',
+        gradient: 'linear-gradient(135deg, rgba(150,120,220,0.88), rgba(104,76,178,0.92))',
+        tint: '#F1EDFB', solid: '#7456B4', tagBg: '#EFEAFB', tagColor: '#5B3E99',
+        chips: ['Groceries', 'Pharmacy', 'Gift Shop'],
+        searchPh: 'Search websites, stores, services...' }
     ];
 
     // Sample vendors per category: [name, chipCategory, specialty]
@@ -5414,6 +5433,7 @@ const KW_TOOLS = {
         try { document.getElementById('view-realestate').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ }
         return;
       }
+      if (key === 'websites') { kwfsOpenWebsites(); return; }
       kwfsOpenCategory(key);
     }
 
@@ -5486,6 +5506,61 @@ const KW_TOOLS = {
 
     function kwfsSetStrip(s) { kwfsView.strip = s; renderKwfsView(); const inp = document.getElementById('kwfsSearchInput'); if (inp && kwfsView.query) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
     function kwfsSetQuery(q) { kwfsView.query = q; renderKwfsVendorGrid(); }
+
+    // ---------------------------------------------------------
+    // STAR SECTION — ס WEBSITES VIEW (real directory websites)
+    // Entries are derived live from the directory's storesData —
+    // exactly the stores that have a real website on file there.
+    // ---------------------------------------------------------
+    let KWFS_SITES = [];
+    try {
+      KWFS_SITES = (typeof storesData !== 'undefined' && Array.isArray(storesData) ? storesData : [])
+        .filter(s => s && s.website)
+        .map(s => ({ name: s.name, cat: s.category, url: s.website }));
+    } catch (e) { KWFS_SITES = []; }
+
+    function kwfsOpenWebsites() {
+      kwfsView = { key: 'websites', strip: 'All', query: '' };
+      renderKwfsWebsitesView();
+      switchMainView('starcat');
+      const cat = kwfsCat('websites');
+      document.body.classList.add('kwfs-tint');
+      document.body.style.setProperty('--kwfs-tint', cat.tint);
+    }
+
+    function renderKwfsWebsitesView() {
+      const cat = kwfsCat('websites');
+      const root = document.getElementById('kwfsViewRoot');
+      if (!cat || !root) return;
+      root.innerHTML = `
+        <button type="button" class="kwfs-back" onclick="kwfsBackToSections()">← All Sections</button>
+        <div class="kwfs-vhead">
+          <div class="kwfs-vicon kwfs-vicon-anim" style="background:${cat.gradient}">${KWFS_ICONS[cat.key]}</div>
+          <div><h3 class="kwfs-vtitle">${kwfsEsc(cat.viewTitle)}</h3><p class="kwfs-vsubtitle">${kwfsEsc(cat.subtitle)}</p></div>
+        </div>
+        <input type="text" class="kwfs-search" id="kwfsSearchInput" placeholder="${kwfsEsc(cat.searchPh)}" value="${kwfsEsc(kwfsView.query)}" oninput="kwfsSetSiteQuery(this.value)" style="margin-top:14px" />
+        <div class="kwfs-sitelist" id="kwfsSiteList"></div>
+        <p class="kwfs-empty hidden" id="kwfsSiteEmptyNote">No websites match — try another search.</p>`;
+      renderKwfsSiteList();
+    }
+
+    function renderKwfsSiteList() {
+      const cat = kwfsCat('websites');
+      const list = document.getElementById('kwfsSiteList');
+      if (!cat || !list) return;
+      const q = (kwfsView.query || '').trim().toLowerCase();
+      const sites = KWFS_SITES.filter(s => !q || (s.name + ' ' + s.cat).toLowerCase().includes(q));
+      list.innerHTML = sites.map(s => `
+        <a class="kwfs-site" href="${kwfsEsc(s.url)}" target="_blank" rel="noopener">
+          <span class="kwfs-site-mark">${kwfsMarkSvg(cat, s.name)}</span>
+          <span><span class="kwfs-site-name">${kwfsEsc(s.name)}</span><br/><span class="kwfs-site-cat">${kwfsEsc(s.cat)}</span></span>
+          <span class="kwfs-site-open">Visit site</span>
+        </a>`).join('');
+      const empty = document.getElementById('kwfsSiteEmptyNote');
+      if (empty) empty.classList.toggle('hidden', sites.length > 0);
+    }
+
+    function kwfsSetSiteQuery(q) { kwfsView.query = q; renderKwfsSiteList(); }
 
     // ---------------------------------------------------------
     // STAR SECTION — VENDOR PANEL & ISOLATED DEMO BAG
