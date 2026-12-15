@@ -531,6 +531,121 @@
     }
     .email-time { font-size: 11px; color: #5f6368; flex: none; white-space: nowrap; }
   </style>
+  <style>
+    /* =========================================================
+       FEATURED CATEGORIES — STAR SECTION (additive, 2026-12-15)
+       ========================================================= */
+    body.kwfs-tint main { background: var(--kwfs-tint, transparent); border-radius: 28px; transition: background 0.5s ease; }
+    #kwfsSection { margin-bottom: 20px; }
+    .kwfs-head { display: flex; align-items: center; gap: 12px; margin: 4px 2px 14px; }
+    .kwfs-star-badge { width: 42px; height: 42px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.72); backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border: 1px solid rgba(255,255,255,0.8); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 6px 16px rgba(146,96,10,0.16); }
+    .kwfs-title { font-size: 20px; font-weight: 800; color: #111827; letter-spacing: -0.01em; line-height: 1.15; }
+    .kwfs-sub { font-size: 12px; color: #6B7280; margin-top: 1px; }
+    .kwfs-row-top { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 16px; }
+    @media (min-width: 700px) { .kwfs-row-top { grid-template-columns: 1.05fr 1.65fr; } }
+    .kwfs-grid6 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 560px) { .kwfs-grid6 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 900px) { .kwfs-grid6 { grid-template-columns: repeat(3, 1fr); } .kwfs-grid6 .kwfs-card { aspect-ratio: 1 / 1; } }
+    .kwfs-card { position: relative; border-radius: 20px; padding: 18px 20px; color: #fff; cursor: pointer; overflow: hidden;
+      display: flex; flex-direction: column; min-height: 218px;
+      backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 12px 28px rgba(45,62,130,0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .kwfs-card:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 16px 32px rgba(45,62,130,0.22); }
+    .kwfs-card-hero { min-height: 250px; }
+    .kwfs-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kwfs-card-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .kwfs-mini { width: 27px; height: 27px; flex: none; border-radius: 9px; background: rgba(255,255,255,0.22);
+      border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; }
+    .kwfs-mini svg { width: 19px; height: 19px; }
+    .kwfs-catname { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kwfs-toggle { width: 34px; height: 18px; flex: none; border-radius: 999px; border: 1px solid rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.28); position: relative; cursor: pointer; padding: 0; }
+    .kwfs-knob { position: absolute; top: 1px; left: 1px; width: 14px; height: 14px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); }
+    .kwfs-toggle.on .kwfs-knob { transform: translateX(16px); }
+    .kwfs-icon-wrap { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; perspective: 800px; padding: 8px 0 4px; }
+    .kwfs-icon { height: 80px; display: flex; align-items: center; justify-content: center; transform-style: preserve-3d;
+      filter: drop-shadow(0 10px 14px rgba(15,23,42,0.22)); }
+    .kwfs-icon svg { height: 100%; width: auto; }
+    .kwfs-card-hero .kwfs-icon { height: 88px; }
+    .kwfs-card.kwfs-press .kwfs-icon { animation: kwfsFloat3d 0.95s cubic-bezier(0.22,1,0.36,1); }
+    @keyframes kwfsFloat3d {
+      0% { transform: translateZ(0) rotateX(0deg) rotateY(0deg) scale(1); }
+      35% { transform: translateZ(28px) rotateX(10deg) rotateY(-12deg) scale(1.07); }
+      70% { transform: translateZ(16px) rotateX(-6deg) rotateY(8deg) scale(1.03); }
+      100% { transform: translateZ(0) rotateX(0deg) rotateY(0deg) scale(1); }
+    }
+    .kwfs-bottom { margin-top: auto; }
+    .kwfs-bigtitle { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 8px; }
+    .kwfs-chiprow { display: flex; align-items: flex-end; gap: 6px; }
+    .kwfs-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
+    .kwfs-chip { height: 22px; padding: 0 9px; border-radius: 999px; font-size: 10px; line-height: 1; color: #fff;
+      background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.25); cursor: pointer;
+      display: inline-flex; align-items: center; transition: background 0.2s ease, color 0.2s ease; }
+    .kwfs-chip.active { background: #fff; color: #111827; font-weight: 700; border-color: #fff; }
+    .kwfs-plus { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.25); color: #fff; font-size: 15px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0 0 2px; }
+    .kwfs-plus:hover { background: rgba(255,255,255,0.4); }
+    /* ---- Star category section view ---- */
+    .kwfs-back { font-size: 12px; color: #4B5563; font-weight: 600; background: none; border: none; cursor: pointer; padding: 0; }
+    .kwfs-back:hover { color: #111827; }
+    .kwfs-vhead { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; flex-wrap: wrap; }
+    .kwfs-vicon { width: 52px; height: 52px; flex: none; border-radius: 16px; display: flex; align-items: center; justify-content: center;
+      perspective: 800px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 18px rgba(45,62,130,0.16); }
+    .kwfs-vicon svg { width: 40px; height: 40px; transform-style: preserve-3d; }
+    .kwfs-vicon-anim svg { animation: kwfsFloat3d 1.1s cubic-bezier(0.22,1,0.36,1); }
+    .kwfs-vtitle { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.15; }
+    .kwfs-vsubtitle { font-size: 12px; color: #6B7280; }
+    .kwfs-demo-badge { margin-left: auto; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: #92600A;
+      background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+    .kwfs-fstrip { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 8px; }
+    .kwfs-fbtn { font-size: 12px; font-weight: 600; color: #374151; background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(15,23,42,0.1); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
+    .kwfs-fbtn.active { background: #111827; color: #fff; border-color: #111827; }
+    .kwfs-subrow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .kwfs-spill { font-size: 11px; font-weight: 600; color: #4B5563; background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(15,23,42,0.08); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+    .kwfs-spill.active { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
+    .kwfs-search { width: 100%; max-width: 460px; height: 38px; border-radius: 999px; background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(15,23,42,0.1); padding: 0 16px; font-size: 13px; color: #111827; margin-bottom: 16px; }
+    .kwfs-search:focus { outline: none; border-color: rgba(59,130,246,0.5); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
+    .kwfs-vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+    .kwfs-vbox { position: relative; border-radius: 14px; padding: 16px 12px 12px; text-align: center; cursor: pointer;
+      background: rgba(255,255,255,0.85); border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 4px 14px rgba(15,23,42,0.05);
+      transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .kwfs-vbox:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.09); }
+    .kwfs-sample { position: absolute; top: 8px; right: 8px; font-size: 8.5px; font-weight: 700; letter-spacing: 0.05em;
+      color: #92600A; background: #FEF3C7; border: 1px solid #FDE68A; border-radius: 999px; padding: 2px 6px; }
+    .kwfs-vmark { display: flex; justify-content: center; margin-bottom: 8px; }
+    .kwfs-vmark svg { width: 52px; height: 52px; }
+    .kwfs-vname { font-size: 12px; font-weight: 700; color: #111827; line-height: 1.3; }
+    .kwfs-vspec { font-size: 10px; color: #6B7280; margin-top: 2px; }
+    .kwfs-vfoot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .kwfs-vtag { font-size: 10px; border-radius: 6px; padding: 3px 7px; font-weight: 600; }
+    .kwfs-vplus { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(15,23,42,0.14);
+      background: #fff; color: #374151; font-size: 12px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0 0 1px; }
+    .kwfs-vplus:hover { background: #111827; color: #fff; }
+    .kwfs-empty { font-size: 13px; color: #6B7280; padding: 18px 4px; }
+    /* ---- Vendor panel ---- */
+    .kwfs-panel-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+    .kwfs-offer { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(15,23,42,0.07); }
+    .kwfs-offer-name { font-size: 13px; font-weight: 600; color: #111827; }
+    .kwfs-offer-price { font-size: 12px; color: #6B7280; }
+    .kwfs-add { font-size: 11px; font-weight: 700; color: #fff; background: #111827; border: none; border-radius: 999px;
+      padding: 6px 13px; cursor: pointer; flex: none; }
+    .kwfs-add:active { transform: scale(0.96); }
+    .kwfs-bagline { margin-top: 14px; font-size: 12.5px; font-weight: 700; color: #111827;
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(15,23,42,0.08); border-radius: 12px; padding: 10px 12px; }
+    .kwfs-bagnote { font-size: 11px; color: #6B7280; margin-top: 8px; }
+    @media (prefers-reduced-motion: reduce) {
+      .kwfs-card.kwfs-press .kwfs-icon, .kwfs-vicon-anim svg { animation: none; }
+    }
+  </style>
 </head>
 <body class="pb-28">
 
@@ -646,6 +761,25 @@
        MAIN VIEWPORT CONTAINER
   ========================================================= -->
   <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-1">
+
+    <!-- =======================================================
+         FEATURED CATEGORIES — STAR SECTION (additive, 2026-12-15)
+         Rendered by the Star Section script at the end of body.
+         Shows on the home (Real Estate) view only.
+    ======================================================= -->
+    <section id="kwfsSection" aria-label="Featured Categories">
+      <div class="kwfs-head">
+        <div class="kwfs-star-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24"><defs><linearGradient id="kwfsGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient></defs><path d="M12 2.6l2.83 5.94 6.55.8-4.8 4.5 1.27 6.46L12 17.1l-5.85 3.2 1.27-6.46-4.8-4.5 6.55-.8L12 2.6z" fill="url(#kwfsGold)" stroke="rgba(255,255,255,0.85)" stroke-width="0.8"/></svg>
+        </div>
+        <div>
+          <h2 class="kwfs-title">Featured Categories</h2>
+          <p class="kwfs-sub">Every section of Kosher Web in one place — tap a card to open it.</p>
+        </div>
+      </div>
+      <div class="kwfs-row-top" id="kwfsRowTop"></div>
+      <div class="kwfs-grid6" id="kwfsGrid6"></div>
+    </section>
 
     <!-- =======================================================
          VIEW 1: THE HOME OF HOUSING (REAL ESTATE — DEFAULT VIEW)
@@ -1255,6 +1389,13 @@
       </div>
       <p class="text-[11px] text-slate-400">Demo inbox — not connected to a real mailbox. Every message above is a sample.</p>
     </section>
+    <!-- =======================================================
+         VIEW: STAR CATEGORY (Featured Categories section views)
+         Content rendered by the Star Section script.
+    ======================================================= -->
+    <section id="view-starcat" class="hidden glass-card rounded-[28px] p-5 sm:p-7">
+      <div id="kwfsViewRoot"></div>
+    </section>
   </main>
 
 <!-- Privacy Policy — full page (text matches the source build's privacy.html) -->
@@ -1399,6 +1540,13 @@
   ========================================================= -->
   <div id="universalModalOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-md flex items-center justify-center p-4" onclick="closeUniversalModal()">
     <div id="universalModalBody" class="glass-card modal-scale-in rounded-[28px] p-5 sm:p-6 max-w-2xl w-full shadow-2xl border border-white max-h-[88vh] overflow-y-auto" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <!-- =========================================================
+       STAR SECTION — VENDOR PANEL (isolated per-vendor demo bag)
+  ========================================================= -->
+  <div id="kwfsVendorOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-md flex items-center justify-center p-4" onclick="kwfsCloseVendor()">
+    <div id="kwfsVendorPanel" class="glass-card modal-scale-in rounded-[28px] p-5 sm:p-6 max-w-md w-full shadow-2xl border border-white max-h-[88vh] overflow-y-auto" onclick="event.stopPropagation()"></div>
   </div>
 
   <!-- Toast Banner -->
@@ -5016,6 +5164,352 @@ const KW_TOOLS = {
       };
       document.head.appendChild(s);
     })();
+  </script>
+  <script>
+    // =========================================================
+    // FEATURED CATEGORIES — STAR SECTION (additive, 2026-12-15)
+    // Frosted-glass bento cards on the home view + sample vendor
+    // section views with isolated per-vendor demo bags.
+    // All vendor content is SAMPLE data, badged as such.
+    // =========================================================
+    const KWFS_GLASS = 'fill="rgba(255,255,255,0.30)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6" stroke-linejoin="round"';
+    const KWFS_ICONS = {
+      realestate: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M12 47 L48 17 L84 47 L75 47 L48 25.5 L21 47 Z" fill="rgba(255,255,255,0.40)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6" stroke-linejoin="round"/><rect x="24" y="45" width="48" height="34" rx="3" ${KWFS_GLASS}/><rect x="43" y="59" width="10" height="20" rx="2" fill="rgba(255,255,255,0.55)"/><rect x="30" y="54" width="9" height="9" rx="1.5" fill="rgba(255,255,255,0.50)"/><rect x="57" y="54" width="9" height="9" rx="1.5" fill="rgba(255,255,255,0.50)"/><path d="M21 44 L47 23" stroke="rgba(255,255,255,0.75)" stroke-width="3" stroke-linecap="round"/></svg>`,
+      summer: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><g stroke="rgba(255,255,255,0.88)" stroke-width="3.6" stroke-linecap="round"><path d="M48 12v8"/><path d="M48 76v8"/><path d="M12 48h8"/><path d="M76 48h8"/><path d="M22.5 22.5l5.7 5.7"/><path d="M67.8 67.8l5.7 5.7"/><path d="M73.5 22.5l-5.7 5.7"/><path d="M28.2 67.8l-5.7 5.7"/></g><circle cx="48" cy="48" r="16" fill="rgba(255,255,255,0.40)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><circle cx="42.5" cy="42.5" r="5" fill="rgba(255,255,255,0.55)"/></svg>`,
+      music: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><path d="M40 62 V25 L68 19 V55" stroke="rgba(255,255,255,0.92)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="33" cy="65" rx="7.5" ry="5.2" transform="rotate(-18 33 65)" fill="rgba(255,255,255,0.55)"/><ellipse cx="61" cy="58" rx="7.5" ry="5.2" transform="rotate(-18 61 58)" fill="rgba(255,255,255,0.55)"/><circle cx="21" cy="76" r="8.5" ${KWFS_GLASS}/><circle cx="21" cy="76" r="3.2" fill="rgba(255,255,255,0.65)"/><path d="M27 70 L40 56" stroke="rgba(255,255,255,0.85)" stroke-width="3" stroke-linecap="round"/><rect x="76" y="12" width="9" height="19" rx="4.5" fill="rgba(255,255,255,0.50)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><path d="M71 26a9.5 9.5 0 0 0 19 0" stroke="rgba(255,255,255,0.88)" stroke-width="2.4" stroke-linecap="round"/><path d="M80.5 37v7" stroke="rgba(255,255,255,0.88)" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      gifts: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="22" y="44" width="52" height="36" rx="3" ${KWFS_GLASS}/><rect x="17" y="31" width="62" height="13" rx="3" fill="rgba(255,255,255,0.42)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><rect x="44" y="31" width="8" height="49" fill="rgba(255,255,255,0.52)"/><ellipse cx="37" cy="23" rx="8.5" ry="5" transform="rotate(-24 37 23)" fill="rgba(255,255,255,0.48)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><ellipse cx="59" cy="23" rx="8.5" ry="5" transform="rotate(24 59 23)" fill="rgba(255,255,255,0.48)" stroke="rgba(255,255,255,0.92)" stroke-width="1.4"/><circle cx="48" cy="27" r="3.4" fill="rgba(255,255,255,0.65)"/><path d="M24 38h48" stroke="rgba(255,255,255,0.7)" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+      bulk: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><polygon points="24,38 36,24 76,24 64,38" fill="rgba(255,255,255,0.42)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6" stroke-linejoin="round"/><rect x="24" y="38" width="40" height="36" ${KWFS_GLASS}/><polygon points="64,38 76,24 76,60 64,74" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6" stroke-linejoin="round"/><g stroke="rgba(255,255,255,0.95)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M37 65 V51"/><path d="M32.8 56 L37 50.6 L41.2 56"/><path d="M52 65 V51"/><path d="M47.8 56 L52 50.6 L56.2 56"/></g></svg>`,
+      couches: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="27" y="17" width="42" height="33" rx="10" fill="rgba(255,255,255,0.32)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><rect x="16" y="41" width="15" height="25" rx="7" fill="rgba(255,255,255,0.42)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><rect x="65" y="41" width="15" height="25" rx="7" fill="rgba(255,255,255,0.42)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><rect x="27" y="45" width="42" height="17" rx="5" fill="rgba(255,255,255,0.50)" stroke="rgba(255,255,255,0.92)" stroke-width="1.6"/><rect x="34" y="23" width="28" height="10" rx="5" fill="rgba(255,255,255,0.38)"/><path d="M29 66v8 M67 66v8" stroke="rgba(255,255,255,0.88)" stroke-width="3.4" stroke-linecap="round"/></svg>`,
+      appliances: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="31" y="11" width="34" height="73" rx="5" ${KWFS_GLASS}/><path d="M31 34h34" stroke="rgba(255,255,255,0.8)" stroke-width="2"/><path d="M59 19v8 M59 42v13" stroke="rgba(255,255,255,0.9)" stroke-width="3" stroke-linecap="round"/><g stroke="rgba(255,255,255,0.85)" stroke-width="1.8" stroke-linecap="round"><path d="M41 17v11"/><path d="M35.8 19.8l10.4 5.4"/><path d="M46.2 19.8l-10.4 5.4"/></g><rect x="35.5" y="42" width="4" height="34" rx="2" fill="rgba(255,255,255,0.32)"/></svg>`,
+      bags: `<svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="14" y="38" width="68" height="29" rx="14.5" ${KWFS_GLASS}/><path d="M34 39 C34 27 62 27 62 39" stroke="rgba(255,255,255,0.92)" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M21 52.5h54" stroke="rgba(255,255,255,0.65)" stroke-width="2" stroke-linecap="round"/><path d="M27 41v23 M69 41v23" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round"/><path d="M22 45.5 q26 -6.5 52 0" stroke="rgba(255,255,255,0.45)" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`
+    };
+
+    const KWFS_CATS = [
+      { key: 'realestate', name: 'Real Estate', hero: true,
+        gradient: 'linear-gradient(135deg, rgba(56,150,220,0.88), rgba(23,90,168,0.92))',
+        tint: '#EAF3FC', solid: '#1770B8', tagBg: '#E3F0FB', tagColor: '#17598F',
+        chips: ['Spring Valley 10977', 'Monsey', 'New Square', 'Williamsburg'] },
+      { key: 'summer', name: 'Summer', hero: true, viewTitle: 'Summer',
+        subtitle: 'Browse day camps, trips & travel, summer gear, and events',
+        gradient: 'linear-gradient(135deg, rgba(251,176,64,0.90), rgba(56,150,220,0.88))',
+        tint: '#FEF6E0', solid: '#E8930C', tagBg: '#FEF3C7', tagColor: '#92600A',
+        chips: ['Day Camps', 'Trips & Travel', 'Summer Gear', 'Events'],
+        searchPh: 'Search summer, camps, trips, gear...' },
+      { key: 'music', name: 'Music', viewTitle: 'Music Section',
+        subtitle: 'Discover studios, instruments, singers, and choirs',
+        gradient: 'linear-gradient(135deg, rgba(96,125,232,0.86), rgba(61,82,168,0.90))',
+        tint: '#EEF2FC', solid: '#4F67B8', tagBg: '#EEF2FF', tagColor: '#3730A3',
+        chips: ['Studio', 'Instruments', 'Singers', 'Choirs'],
+        subPills: ['All Music', 'Studio & Recording', 'Music Instruments', 'Singers & Choirs', 'Live Ensembles', 'Custom Arrangements'],
+        subMap: { 'Studio & Recording': [{ cat: 'Studio' }], 'Music Instruments': [{ cat: 'Instruments' }],
+          'Singers & Choirs': [{ cat: 'Singers' }, { cat: 'Choirs' }], 'Live Ensembles': [{ tag: 'Live Ensembles' }],
+          'Custom Arrangements': [{ tag: 'Custom Arrangements' }] },
+        searchPh: 'Search music, studios, instruments...' },
+      { key: 'gifts', name: 'Gifts', viewTitle: 'Gifts',
+        subtitle: 'Browse gift shops, custom orders, and ready-to-give presents',
+        gradient: 'linear-gradient(135deg, rgba(226,178,86,0.88), rgba(186,134,42,0.92))',
+        tint: '#FBF3E2', solid: '#B8862D', tagBg: '#FDF3E0', tagColor: '#92600A',
+        chips: ['Expensive Gifts', 'Custom', 'Finished'], searchPh: 'Search gifts, shops, custom orders...' },
+      { key: 'bulk', name: 'Bulk Orders', viewTitle: 'Bulk Orders',
+        subtitle: 'Browse wholesale, bulk discounts, and fulfillment services',
+        gradient: 'linear-gradient(135deg, rgba(46,162,143,0.88), rgba(24,108,94,0.92))',
+        tint: '#E6F4F1', solid: '#1B6E61', tagBg: '#E0F2EE', tagColor: '#14532D',
+        chips: ['Wholesale', 'Bulk Discounts', 'Fulfillment'], searchPh: 'Search bulk, wholesale, fulfillment...' },
+      { key: 'couches', name: 'Couches & Recliners', viewTitle: 'Couches & Recliners',
+        subtitle: 'Browse sectionals, recliners, and custom furniture',
+        gradient: 'linear-gradient(135deg, rgba(226,122,94,0.88), rgba(182,82,56,0.92))',
+        tint: '#FBEDE8', solid: '#B8563D', tagBg: '#FBE3D9', tagColor: '#8C3B21',
+        chips: ['Sectionals', 'Recliners', 'Custom'], searchPh: 'Search couches, sectionals, recliners...' },
+      { key: 'appliances', name: 'Appliances', viewTitle: 'Appliances',
+        subtitle: 'Browse freezers, microwaves, and home equipment',
+        gradient: 'linear-gradient(135deg, rgba(138,158,172,0.88), rgba(98,118,132,0.92))',
+        tint: '#EDF1F4', solid: '#607482', tagBg: '#E8EEF2', tagColor: '#3D4F5C',
+        chips: ['Freezers', 'Microwaves', 'Equipment'], searchPh: 'Search appliances, freezers, microwaves...' },
+      { key: 'bags', name: 'Other Bags', viewTitle: 'Other Bags',
+        subtitle: 'Browse travel bags, backpacks, and custom bags',
+        gradient: 'linear-gradient(135deg, rgba(104,119,133,0.88), rgba(68,81,94,0.92))',
+        tint: '#ECEFF2', solid: '#43515E', tagBg: '#E6EBEF', tagColor: '#2F3D49',
+        chips: ['Travel Bags', 'Backpacks', 'Custom Bags'], searchPh: 'Search bags, backpacks, luggage...' }
+    ];
+
+    // Sample vendors per category: [name, chipCategory, specialty, tags?]
+    const KWFS_VENDORS = {
+      music: [
+        ['Harmony Recording Studio', 'Studio', 'Recording'], ['Kol Tov Studios', 'Studio', 'Studio'],
+        ['Melody Lane Instruments', 'Instruments', 'Instruments'], ['Strings & Things Music', 'Instruments', 'Instruments'],
+        ['The Upright Piano Co.', 'Instruments', 'Instruments'], ['Voices United Choir', 'Choirs', 'Choirs'],
+        ['Shira Singers Group', 'Singers', 'Singers'], ['Golden Note Singers', 'Singers', 'Singers', ['Live Ensembles']],
+        ['Tempo Sound Studio', 'Studio', 'Production', ['Custom Arrangements']], ['Harmony Heights Ensemble', 'Choirs', 'Choirs', ['Live Ensembles']]
+      ],
+      gifts: [
+        ['The Golden Box Gift Co.', 'Expensive Gifts', 'Luxury Gifts'], ['Ribbon & Bow Gifts', 'Finished', 'Gift Shop'],
+        ['Custom Creations Gifts', 'Custom', 'Custom'], ['Elegant Presents Co.', 'Expensive Gifts', 'Luxury Gifts'],
+        ['Wrap It Up Studio', 'Finished', 'Gift Wrapping'], ['Personalized Treasures', 'Custom', 'Engraving'],
+        ['The Present Shelf', 'Finished', 'Gift Shop'], ['Luxe Basket Co.', 'Expensive Gifts', 'Gift Baskets'],
+        ['Made For You Gifts', 'Custom', 'Custom'], ['Celebration Gifts Co.', 'Finished', 'Occasions']
+      ],
+      bulk: [
+        ['Case & Pallet Supply', 'Wholesale', 'Wholesale'], ['Big Box Bargains Co.', 'Bulk Discounts', 'Bulk Deals'],
+        ['ShipReady Fulfillment', 'Fulfillment', 'Fulfillment'], ['Warehouse Direct Co.', 'Wholesale', 'Wholesale'],
+        ['Volume Value Supply', 'Bulk Discounts', 'Bulk Deals'], ['Pack & Send Logistics', 'Fulfillment', 'Shipping'],
+        ['The Case Lot Co.', 'Wholesale', 'Case Lots'], ['Discount Depot Supply', 'Bulk Discounts', 'Bulk Deals'],
+        ['StoreStock Fulfillment', 'Fulfillment', 'Fulfillment'], ['Mega Carton Supply', 'Wholesale', 'Wholesale']
+      ],
+      couches: [
+        ['Comfort Corner Furniture', 'Sectionals', 'Sectionals'], ['Relax Recliners Co.', 'Recliners', 'Recliners'],
+        ['The Sofa Studio', 'Custom', 'Custom'], ['Lounge Living Furniture', 'Sectionals', 'Living Room'],
+        ['EasyRest Recliners', 'Recliners', 'Recliners'], ['Homestead Furniture Co.', 'Sectionals', 'Furniture'],
+        ['Tailored Sofas Co.', 'Custom', 'Upholstery'], ['CloudSeat Furniture', 'Recliners', 'Recliners'],
+        ['Grand Living Room Co.', 'Sectionals', 'Sectionals'], ['The Custom Couch Co.', 'Custom', 'Custom']
+      ],
+      appliances: [
+        ['FrostLine Appliances', 'Freezers', 'Freezers'], ['QuickHeat Microwave Co.', 'Microwaves', 'Microwaves'],
+        ['HomePro Equipment', 'Equipment', 'Equipment'], ['DeepFreeze Supply', 'Freezers', 'Freezers'],
+        ['MicroWave World', 'Microwaves', 'Microwaves'], ['The Appliance Depot', 'Equipment', 'Appliances'],
+        ['ChillBox Freezers', 'Freezers', 'Freezers'], ['SpeedCook Co.', 'Microwaves', 'Microwaves'],
+        ['KitchenWorks Equipment', 'Equipment', 'Kitchen'], ['Polar Appliance Co.', 'Freezers', 'Freezers']
+      ],
+      bags: [
+        ['Journey Travel Bags', 'Travel Bags', 'Travel'], ['Campus Backpacks Co.', 'Backpacks', 'Backpacks'],
+        ['Made-to-Order Bags', 'Custom Bags', 'Custom'], ['Voyager Luggage Co.', 'Travel Bags', 'Luggage'],
+        ['TrailPack Backpacks', 'Backpacks', 'Backpacks'], ['The Duffel Depot', 'Travel Bags', 'Duffels'],
+        ['Scholar Bags Co.', 'Backpacks', 'School Bags'], ['Bespoke Bag Studio', 'Custom Bags', 'Custom'],
+        ['RollAway Travel Co.', 'Travel Bags', 'Travel'], ['Everyday Carry Co.', 'Backpacks', 'Backpacks']
+      ],
+      summer: [
+        ['Sunshine Day Camp', 'Day Camps', 'Day Camp'], ['Camp Adventure Co.', 'Day Camps', 'Day Camp'],
+        ['Happy Trails Trips', 'Trips & Travel', 'Trips'], ['Family Getaway Planners', 'Trips & Travel', 'Travel'],
+        ['SunGear Outfitters', 'Summer Gear', 'Gear'], ['Splash Supply Co.', 'Summer Gear', 'Swim Gear'],
+        ['Summer Nights Events', 'Events', 'Events'], ['The Backyard Party Co.', 'Events', 'Parties'],
+        ['Little Explorers Camp', 'Day Camps', 'Day Camp'], ['Cool Breeze Travel', 'Trips & Travel', 'Travel']
+      ]
+    };
+
+    // Sample offering pools per category: [item, basePrice]
+    const KWFS_ITEMS = {
+      music: [['Studio hour', 65], ['Instrument rental (week)', 45], ['Private lesson', 55], ['Event performance', 350], ['Recording session', 180], ['Instrument setup & tuning', 40]],
+      gifts: [['Luxury gift basket', 120], ['Custom engraved gift', 85], ['Ready-to-give gift box', 54], ['Premium wrapping service', 18], ['Gift card bundle', 100]],
+      bulk: [['Case lot (24 units)', 210], ['Pallet deal', 780], ['Bulk discount bundle', 340], ['Fulfillment per order', 6], ['Storage per pallet / month', 45]],
+      couches: [['3-seat sectional', 1450], ['Power recliner', 899], ['Custom sofa order', 2100], ['Loveseat', 760], ['Throw pillow set', 65]],
+      appliances: [['Chest freezer 7 cu ft', 329], ['Countertop microwave', 129], ['Upright freezer 14 cu ft', 649], ['Commercial mixer', 289], ['Extended warranty plan', 49]],
+      bags: [['Rolling duffel 32in', 89], ['School backpack', 42], ['Custom embroidered bag', 74], ['Travel organizer set', 36], ['Leather-look weekender', 118]],
+      summer: [['Day camp week', 295], ['Family day trip', 140], ['Beach gear bundle', 58], ['Event booking deposit', 150], ['Summer activity pass', 75]]
+    };
+
+    // ---------------------------------------------------------
+    // STAR SECTION — STATE & RENDERING
+    // ---------------------------------------------------------
+    const kwfsActiveChip = {}; KWFS_CATS.forEach(c => { kwfsActiveChip[c.key] = 0; });
+    let kwfsView = { key: null, strip: 'All', sub: 0, query: '' };
+    const kwfsBags = {}; // vendorId -> { count, total } — isolated per vendor
+    let kwfsCurrentVendor = null;
+
+    function kwfsCat(key) { return KWFS_CATS.find(c => c.key === key); }
+    function kwfsEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function kwfsSubPills(cat) { return cat.subPills || (['All ' + cat.name].concat(cat.chips)); }
+    function kwfsInitials(name) {
+      const words = name.replace(/^The\s+/i, '').split(/\s+/).filter(Boolean);
+      return ((words[0] || 'K')[0] + ((words[1] || '')[0] || '')).toUpperCase();
+    }
+    function kwfsMarkSvg(cat, name) {
+      return `<svg viewBox="0 0 52 52" aria-hidden="true"><rect x="2" y="2" width="48" height="48" rx="14" fill="${cat.solid}"/><circle cx="41" cy="11" r="8" fill="rgba(255,255,255,0.25)"/><circle cx="11" cy="42" r="5" fill="rgba(255,255,255,0.18)"/><text x="26" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff" font-family="inherit">${kwfsEsc(kwfsInitials(name))}</text></svg>`;
+    }
+
+    function kwfsCardHtml(cat) {
+      const chips = cat.chips.map((c, i) =>
+        `<button type="button" class="kwfs-chip${i === kwfsActiveChip[cat.key] ? ' active' : ''}" onclick="kwfsChipTap(event,'${cat.key}',${i})">${kwfsEsc(c)}</button>`).join('');
+      return `<article class="kwfs-card${cat.hero ? ' kwfs-card-hero' : ''}" style="background:${cat.gradient}" data-kwfs-card="${cat.key}" onclick="kwfsOpenCard('${cat.key}',event)">
+        <div class="kwfs-card-top">
+          <span class="kwfs-card-id"><span class="kwfs-mini">${KWFS_ICONS[cat.key]}</span><span class="kwfs-catname">${kwfsEsc(cat.name)}</span></span>
+          <button type="button" class="kwfs-toggle${kwfsActiveChip[cat.key] > 0 ? ' on' : ''}" aria-label="Switch ${kwfsEsc(cat.name)} option" onclick="kwfsToggleTap(event,'${cat.key}')"><span class="kwfs-knob"></span></button>
+        </div>
+        <div class="kwfs-icon-wrap"><div class="kwfs-icon">${KWFS_ICONS[cat.key]}</div></div>
+        <div class="kwfs-bottom">
+          <div class="kwfs-bigtitle">${kwfsEsc(cat.name)}</div>
+          <div class="kwfs-chiprow"><div class="kwfs-chips">${chips}</div><button type="button" class="kwfs-plus" aria-label="Open ${kwfsEsc(cat.name)}" onclick="kwfsPlusTap(event,'${cat.key}')">+</button></div>
+        </div>
+      </article>`;
+    }
+
+    function renderKwfsCards() {
+      const top = document.getElementById('kwfsRowTop');
+      const grid = document.getElementById('kwfsGrid6');
+      if (!top || !grid) return;
+      top.innerHTML = KWFS_CATS.filter(c => c.hero).map(kwfsCardHtml).join('');
+      grid.innerHTML = KWFS_CATS.filter(c => !c.hero).map(kwfsCardHtml).join('');
+    }
+
+    function kwfsRefreshCard(key) {
+      const el = document.querySelector(`[data-kwfs-card="${key}"]`);
+      if (el) { const cat = kwfsCat(key); const tmp = document.createElement('div'); tmp.innerHTML = kwfsCardHtml(cat); el.replaceWith(tmp.firstElementChild); }
+    }
+
+    // In-place switching: chip tap selects on the card only — no navigation.
+    function kwfsChipTap(ev, key, idx) { ev.stopPropagation(); kwfsActiveChip[key] = idx; kwfsRefreshCard(key); }
+    // Toggle flips through the card's chips.
+    function kwfsToggleTap(ev, key) { ev.stopPropagation(); const cat = kwfsCat(key); kwfsActiveChip[key] = (kwfsActiveChip[key] + 1) % cat.chips.length; kwfsRefreshCard(key); }
+    function kwfsPlusTap(ev, key) { ev.stopPropagation(); kwfsOpenCard(key, ev); }
+
+    function kwfsOpenCard(key, ev) {
+      const card = document.querySelector(`[data-kwfs-card="${key}"]`);
+      if (card) { card.classList.remove('kwfs-press'); void card.offsetWidth; card.classList.add('kwfs-press'); setTimeout(() => card.classList.remove('kwfs-press'), 1050); }
+      if (key === 'realestate') {
+        switchMainView('realestate');
+        try { document.getElementById('view-realestate').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ }
+        return;
+      }
+      kwfsOpenCategory(key);
+    }
+
+    // ---------------------------------------------------------
+    // STAR SECTION — CATEGORY VIEW (shared, data-driven)
+    // ---------------------------------------------------------
+    function kwfsOpenCategory(key) {
+      kwfsView = { key, strip: 'All', sub: 0, query: '' };
+      renderKwfsView();
+      switchMainView('starcat');
+      const cat = kwfsCat(key);
+      document.body.classList.add('kwfs-tint');
+      document.body.style.setProperty('--kwfs-tint', cat.tint);
+    }
+
+    function kwfsBackToSections() {
+      switchMainView('realestate');
+      try { document.getElementById('kwfsSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ }
+    }
+
+    function renderKwfsView() {
+      const cat = kwfsCat(kwfsView.key);
+      const root = document.getElementById('kwfsViewRoot');
+      if (!cat || !root) return;
+      const stripBtns = ['All'].concat(cat.chips).map(s =>
+        `<button type="button" class="kwfs-fbtn${kwfsView.strip === s ? ' active' : ''}" onclick="kwfsSetStrip('${kwfsEsc(s)}')">${kwfsEsc(s)}</button>`).join('');
+      const subBtns = kwfsSubPills(cat).map((s, i) =>
+        `<button type="button" class="kwfs-spill${kwfsView.sub === i ? ' active' : ''}" onclick="kwfsSetSub(${i})">${kwfsEsc(s)}</button>`).join('');
+      root.innerHTML = `
+        <button type="button" class="kwfs-back" onclick="kwfsBackToSections()">← All Sections</button>
+        <div class="kwfs-vhead">
+          <div class="kwfs-vicon kwfs-vicon-anim" style="background:${cat.gradient}">${KWFS_ICONS[cat.key]}</div>
+          <div><h3 class="kwfs-vtitle">${kwfsEsc(cat.viewTitle)}</h3><p class="kwfs-vsubtitle">${kwfsEsc(cat.subtitle)}</p></div>
+          <span class="kwfs-demo-badge">Sample vendors — demo</span>
+        </div>
+        <div class="kwfs-fstrip">${stripBtns}</div>
+        <div class="kwfs-subrow">${subBtns}</div>
+        <input type="text" class="kwfs-search" id="kwfsSearchInput" placeholder="${kwfsEsc(cat.searchPh)}" value="${kwfsEsc(kwfsView.query)}" oninput="kwfsSetQuery(this.value)" />
+        <div class="kwfs-vgrid" id="kwfsVendorGrid"></div>
+        <p class="kwfs-empty hidden" id="kwfsEmptyNote">No sample vendors match — try another filter or search.</p>`;
+      renderKwfsVendorGrid();
+    }
+
+    function kwfsVendorList(cat) {
+      return (KWFS_VENDORS[cat.key] || []).map((v, i) => ({ id: cat.key + '-' + i, idx: i, name: v[0], cat: v[1], spec: v[2], tags: v[3] || [] }));
+    }
+
+    function kwfsVendorMatch(cat, v) {
+      if (kwfsView.strip !== 'All' && v.cat !== kwfsView.strip) return false;
+      if (kwfsView.sub !== 0) {
+        const sub = kwfsSubPills(cat)[kwfsView.sub];
+        const targets = cat.subMap ? cat.subMap[sub] : null;
+        if (targets) {
+          if (!targets.some(t => t.cat ? v.cat === t.cat : v.tags.includes(t.tag))) return false;
+        } else if (v.cat !== sub) return false;
+      }
+      if (kwfsView.query) {
+        const q = kwfsView.query.toLowerCase();
+        if (!((v.name + ' ' + v.spec + ' ' + v.cat).toLowerCase().includes(q))) return false;
+      }
+      return true;
+    }
+
+    function renderKwfsVendorGrid() {
+      const cat = kwfsCat(kwfsView.key);
+      const grid = document.getElementById('kwfsVendorGrid');
+      if (!cat || !grid) return;
+      const list = kwfsVendorList(cat).filter(v => kwfsVendorMatch(cat, v));
+      grid.innerHTML = list.map(v => `
+        <div class="kwfs-vbox" data-kwfs-vendor="${v.id}" onclick="kwfsOpenVendor('${cat.key}',${v.idx})">
+          <span class="kwfs-sample">Sample</span>
+          <div class="kwfs-vmark">${kwfsMarkSvg(cat, v.name)}</div>
+          <p class="kwfs-vname">${kwfsEsc(v.name)}</p>
+          <p class="kwfs-vspec">${kwfsEsc(v.spec)}</p>
+          <div class="kwfs-vfoot"><span class="kwfs-vtag" style="background:${cat.tagBg};color:${cat.tagColor}">${kwfsEsc(v.cat)}</span><button type="button" class="kwfs-vplus" aria-label="Open ${kwfsEsc(v.name)}" onclick="event.stopPropagation(); kwfsOpenVendor('${cat.key}',${v.idx})">+</button></div>
+        </div>`).join('');
+      const empty = document.getElementById('kwfsEmptyNote');
+      if (empty) empty.classList.toggle('hidden', list.length > 0);
+    }
+
+    function kwfsSetStrip(s) { kwfsView.strip = s; renderKwfsView(); const inp = document.getElementById('kwfsSearchInput'); if (inp && kwfsView.query) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+    function kwfsSetSub(i) { kwfsView.sub = i; renderKwfsView(); }
+    function kwfsSetQuery(q) { kwfsView.query = q; renderKwfsVendorGrid(); }
+
+    // ---------------------------------------------------------
+    // STAR SECTION — VENDOR PANEL & ISOLATED DEMO BAG
+    // ---------------------------------------------------------
+    function kwfsOfferings(catKey, idx) {
+      const pool = KWFS_ITEMS[catKey] || [];
+      const picks = [0, 2, 3].map(off => pool[(idx + off) % pool.length]).filter(Boolean);
+      const seen = new Set(); const out = [];
+      picks.forEach(p => { if (!seen.has(p[0])) { seen.add(p[0]); out.push({ name: p[0], price: p[1] + ((idx * 7) % 4) * 5 }); } });
+      return out;
+    }
+
+    function kwfsBagLineHtml(vendorName) {
+      const bag = (kwfsCurrentVendor && kwfsBags[kwfsCurrentVendor.id]) || { count: 0, total: 0 };
+      return `Bag at ${kwfsEsc(vendorName)}: ${bag.count} item${bag.count === 1 ? '' : 's'} · $${bag.total}`;
+    }
+
+    function kwfsOpenVendor(catKey, idx) {
+      const cat = kwfsCat(catKey);
+      const v = kwfsVendorList(cat).find(x => x.idx === idx);
+      if (!v) return;
+      kwfsCurrentVendor = { id: v.id, catKey, idx, name: v.name, items: kwfsOfferings(catKey, idx) };
+      const panel = document.getElementById('kwfsVendorPanel');
+      panel.innerHTML = `
+        <div class="kwfs-panel-head">
+          <div class="kwfs-vmark" style="margin:0">${kwfsMarkSvg(cat, v.name)}</div>
+          <div style="flex:1;min-width:0">
+            <p style="font-size:16px;font-weight:700;color:#111827;line-height:1.25">${kwfsEsc(v.name)} <span class="kwfs-sample" style="position:static;vertical-align:2px">Sample</span></p>
+            <p style="font-size:11.5px;color:#6B7280">${kwfsEsc(v.spec)} · ${kwfsEsc(v.cat)}</p>
+          </div>
+          <button type="button" onclick="kwfsCloseVendor()" aria-label="Close" style="width:30px;height:30px;border-radius:50%;border:1px solid rgba(15,23,42,0.12);background:#fff;font-size:15px;cursor:pointer;flex:none">×</button>
+        </div>
+        <p style="font-size:11px;color:#6B7280">Sample offerings — demo prices.</p>
+        <div>${kwfsCurrentVendor.items.map((it, i) => `
+          <div class="kwfs-offer"><div><p class="kwfs-offer-name">${kwfsEsc(it.name)}</p><p class="kwfs-offer-price">$${it.price}</p></div><button type="button" class="kwfs-add" onclick="kwfsAddToBag(${i})">Add to bag</button></div>`).join('')}
+        </div>
+        <div class="kwfs-bagline" id="kwfsBagLine">${kwfsBagLineHtml(v.name)}</div>
+        <p class="kwfs-bagnote">Sample vendor — demo checkout. This bag belongs only to this vendor; nothing is really ordered or charged.</p>`;
+      document.getElementById('kwfsVendorOverlay').classList.remove('hidden');
+    }
+
+    function kwfsAddToBag(itemIdx) {
+      if (!kwfsCurrentVendor) return;
+      const it = kwfsCurrentVendor.items[itemIdx];
+      if (!it) return;
+      const bag = kwfsBags[kwfsCurrentVendor.id] || (kwfsBags[kwfsCurrentVendor.id] = { count: 0, total: 0 });
+      bag.count += 1; bag.total += it.price;
+      const line = document.getElementById('kwfsBagLine');
+      if (line) line.textContent = kwfsBagLineHtml(kwfsCurrentVendor.name);
+    }
+
+    function kwfsCloseVendor() { document.getElementById('kwfsVendorOverlay').classList.add('hidden'); kwfsCurrentVendor = null; }
+
+    // ---------------------------------------------------------
+    // STAR SECTION — VIEW INTEGRATION (additive wrapper)
+    // Star Section shows on the home (realestate) view only;
+    // the category canvas tint clears on any other view.
+    // ---------------------------------------------------------
+    const kwfsOrigSwitchMainView = switchMainView;
+    switchMainView = function (viewName) {
+      kwfsOrigSwitchMainView(viewName);
+      const scEl = document.getElementById('view-starcat');
+      if (scEl && viewName !== 'starcat') scEl.classList.add('hidden');
+      const star = document.getElementById('kwfsSection');
+      if (star) star.classList.toggle('hidden', viewName !== 'realestate');
+      if (viewName !== 'starcat') { document.body.classList.remove('kwfs-tint'); document.body.style.removeProperty('--kwfs-tint'); }
+    };
+
+    renderKwfsCards();
   </script>
 </body>
 </html>
