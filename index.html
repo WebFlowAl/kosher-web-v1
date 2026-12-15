@@ -594,10 +594,6 @@
     .kwfs-fbtn { font-size: 12px; font-weight: 600; color: #374151; background: rgba(255,255,255,0.85);
       border: 1px solid rgba(15,23,42,0.1); border-radius: 999px; padding: 6px 13px; cursor: pointer; }
     .kwfs-fbtn.active { background: #111827; color: #fff; border-color: #111827; }
-    .kwfs-subrow { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-    .kwfs-spill { font-size: 11px; font-weight: 600; color: #4B5563; background: rgba(255,255,255,0.6);
-      border: 1px solid rgba(15,23,42,0.08); border-radius: 999px; padding: 5px 11px; cursor: pointer; }
-    .kwfs-spill.active { background: #EEF2FF; color: #3730A3; border-color: #C7D2FE; }
     .kwfs-search { width: 100%; max-width: 460px; height: 38px; border-radius: 999px; background: rgba(255,255,255,0.9);
       border: 1px solid rgba(15,23,42,0.1); padding: 0 16px; font-size: 13px; color: #111827; margin-bottom: 16px; }
     .kwfs-search:focus { outline: none; border-color: rgba(59,130,246,0.5); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
@@ -5182,10 +5178,6 @@ const KW_TOOLS = {
         gradient: 'linear-gradient(135deg, rgba(96,125,232,0.86), rgba(61,82,168,0.90))',
         tint: '#EEF2FC', solid: '#4F67B8', tagBg: '#EEF2FF', tagColor: '#3730A3',
         chips: ['Studio', 'Instruments', 'Singers', 'Choirs'],
-        subPills: ['All Music', 'Studio & Recording', 'Music Instruments', 'Singers & Choirs', 'Live Ensembles', 'Custom Arrangements'],
-        subMap: { 'Studio & Recording': [{ cat: 'Studio' }], 'Music Instruments': [{ cat: 'Instruments' }],
-          'Singers & Choirs': [{ cat: 'Singers' }, { cat: 'Choirs' }], 'Live Ensembles': [{ tag: 'Live Ensembles' }],
-          'Custom Arrangements': [{ tag: 'Custom Arrangements' }] },
         searchPh: 'Search music, studios, instruments...' },
       { key: 'gifts', name: 'Gifts', viewTitle: 'Gifts',
         subtitle: 'Browse gift shops, custom orders, and ready-to-give presents',
@@ -5214,14 +5206,14 @@ const KW_TOOLS = {
         chips: ['Travel Bags', 'Backpacks', 'Custom Bags'], searchPh: 'Search bags, backpacks, luggage...' }
     ];
 
-    // Sample vendors per category: [name, chipCategory, specialty, tags?]
+    // Sample vendors per category: [name, chipCategory, specialty]
     const KWFS_VENDORS = {
       music: [
         ['Harmony Recording Studio', 'Studio', 'Recording'], ['Kol Tov Studios', 'Studio', 'Studio'],
         ['Melody Lane Instruments', 'Instruments', 'Instruments'], ['Strings & Things Music', 'Instruments', 'Instruments'],
         ['The Upright Piano Co.', 'Instruments', 'Instruments'], ['Voices United Choir', 'Choirs', 'Choirs'],
-        ['Shira Singers Group', 'Singers', 'Singers'], ['Golden Note Singers', 'Singers', 'Singers', ['Live Ensembles']],
-        ['Tempo Sound Studio', 'Studio', 'Production', ['Custom Arrangements']], ['Harmony Heights Ensemble', 'Choirs', 'Choirs', ['Live Ensembles']]
+        ['Shira Singers Group', 'Singers', 'Singers'], ['Golden Note Singers', 'Singers', 'Singers'],
+        ['Tempo Sound Studio', 'Studio', 'Production'], ['Harmony Heights Ensemble', 'Choirs', 'Choirs']
       ],
       gifts: [
         ['The Golden Box Gift Co.', 'Expensive Gifts', 'Luxury Gifts'], ['Ribbon & Bow Gifts', 'Finished', 'Gift Shop'],
@@ -5282,13 +5274,12 @@ const KW_TOOLS = {
     // STAR SECTION — STATE & RENDERING
     // ---------------------------------------------------------
     const kwfsActiveChip = {}; KWFS_CATS.forEach(c => { kwfsActiveChip[c.key] = 0; });
-    let kwfsView = { key: null, strip: 'All', sub: 0, query: '' };
+    let kwfsView = { key: null, strip: 'All', query: '' };
     const kwfsBags = {}; // vendorId -> { count, total } — isolated per vendor
     let kwfsCurrentVendor = null;
 
     function kwfsCat(key) { return KWFS_CATS.find(c => c.key === key); }
     function kwfsEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function kwfsSubPills(cat) { return cat.subPills || (['All ' + cat.name].concat(cat.chips)); }
     function kwfsInitials(name) {
       const words = name.replace(/^The\s+/i, '').split(/\s+/).filter(Boolean);
       return ((words[0] || 'K')[0] + ((words[1] || '')[0] || '')).toUpperCase();
@@ -5347,7 +5338,7 @@ const KW_TOOLS = {
     // STAR SECTION — CATEGORY VIEW (shared, data-driven)
     // ---------------------------------------------------------
     function kwfsOpenCategory(key) {
-      kwfsView = { key, strip: 'All', sub: 0, query: '' };
+      kwfsView = { key, strip: 'All', query: '' };
       renderKwfsView();
       switchMainView('starcat');
       const cat = kwfsCat(key);
@@ -5366,8 +5357,6 @@ const KW_TOOLS = {
       if (!cat || !root) return;
       const stripBtns = ['All'].concat(cat.chips).map(s =>
         `<button type="button" class="kwfs-fbtn${kwfsView.strip === s ? ' active' : ''}" onclick="kwfsSetStrip('${kwfsEsc(s)}')">${kwfsEsc(s)}</button>`).join('');
-      const subBtns = kwfsSubPills(cat).map((s, i) =>
-        `<button type="button" class="kwfs-spill${kwfsView.sub === i ? ' active' : ''}" onclick="kwfsSetSub(${i})">${kwfsEsc(s)}</button>`).join('');
       root.innerHTML = `
         <button type="button" class="kwfs-back" onclick="kwfsBackToSections()">← All Sections</button>
         <div class="kwfs-vhead">
@@ -5376,7 +5365,6 @@ const KW_TOOLS = {
           <span class="kwfs-demo-badge">Sample vendors — demo</span>
         </div>
         <div class="kwfs-fstrip">${stripBtns}</div>
-        <div class="kwfs-subrow">${subBtns}</div>
         <input type="text" class="kwfs-search" id="kwfsSearchInput" placeholder="${kwfsEsc(cat.searchPh)}" value="${kwfsEsc(kwfsView.query)}" oninput="kwfsSetQuery(this.value)" />
         <div class="kwfs-vgrid" id="kwfsVendorGrid"></div>
         <p class="kwfs-empty hidden" id="kwfsEmptyNote">No sample vendors match — try another filter or search.</p>`;
@@ -5384,18 +5372,11 @@ const KW_TOOLS = {
     }
 
     function kwfsVendorList(cat) {
-      return (KWFS_VENDORS[cat.key] || []).map((v, i) => ({ id: cat.key + '-' + i, idx: i, name: v[0], cat: v[1], spec: v[2], tags: v[3] || [] }));
+      return (KWFS_VENDORS[cat.key] || []).map((v, i) => ({ id: cat.key + '-' + i, idx: i, name: v[0], cat: v[1], spec: v[2] }));
     }
 
     function kwfsVendorMatch(cat, v) {
       if (kwfsView.strip !== 'All' && v.cat !== kwfsView.strip) return false;
-      if (kwfsView.sub !== 0) {
-        const sub = kwfsSubPills(cat)[kwfsView.sub];
-        const targets = cat.subMap ? cat.subMap[sub] : null;
-        if (targets) {
-          if (!targets.some(t => t.cat ? v.cat === t.cat : v.tags.includes(t.tag))) return false;
-        } else if (v.cat !== sub) return false;
-      }
       if (kwfsView.query) {
         const q = kwfsView.query.toLowerCase();
         if (!((v.name + ' ' + v.spec + ' ' + v.cat).toLowerCase().includes(q))) return false;
@@ -5421,7 +5402,6 @@ const KW_TOOLS = {
     }
 
     function kwfsSetStrip(s) { kwfsView.strip = s; renderKwfsView(); const inp = document.getElementById('kwfsSearchInput'); if (inp && kwfsView.query) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
-    function kwfsSetSub(i) { kwfsView.sub = i; renderKwfsView(); }
     function kwfsSetQuery(q) { kwfsView.query = q; renderKwfsVendorGrid(); }
 
     // ---------------------------------------------------------
