@@ -539,21 +539,6 @@
       transition: transform 0.25s ease, box-shadow 0.25s ease; }
     .kwfs-card:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 16px 32px rgba(45,62,130,0.22); }
     .kwfs-card-hero { min-height: 250px; }
-    .kwfs-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .kwfs-card-id { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .kwfs-mini { width: 27px; height: 27px; flex: none; border-radius: 9px; background: rgba(255,255,255,0.22);
-      border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; }
-    .kwfs-mini svg { width: 19px; height: 19px; }
-    .kwfs-catname { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kwfs-toggle { width: 38px; height: 20px; flex: none; border-radius: 999px; border: none;
-      background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.14));
-      backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%);
-      box-shadow: inset 0 1px 1px rgba(255,255,255,0.65), 0 4px 10px rgba(0,0,0,0.16);
-      position: relative; cursor: pointer; padding: 0; }
-    .kwfs-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff, rgba(255,255,255,0.78));
-      box-shadow: 0 2px 5px rgba(0,0,0,0.25); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1); }
-    .kwfs-toggle.on .kwfs-knob { transform: translateX(18px); }
     .kwfs-icon-wrap { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; perspective: 800px; padding: 8px 0 4px; }
     .kwfs-icon { height: 80px; display: flex; align-items: center; justify-content: center; transform-style: preserve-3d;
       filter: drop-shadow(0 5px 9px rgba(15,23,42,0.14)); }
@@ -569,16 +554,6 @@
     }
     .kwfs-bottom { margin-top: auto; }
     .kwfs-bigtitle { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.2; margin-bottom: 8px; }
-    .kwfs-chiprow { display: flex; align-items: flex-end; gap: 6px; }
-    .kwfs-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
-    .kwfs-chip { height: 22px; padding: 0 9px; border-radius: 999px; font-size: 10px; line-height: 1; color: #fff;
-      background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.25); cursor: pointer;
-      display: inline-flex; align-items: center; transition: background 0.2s ease, color 0.2s ease; }
-    .kwfs-chip.active { background: #fff; color: #111827; font-weight: 700; border-color: #fff; }
-    .kwfs-plus { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35);
-      background: rgba(255,255,255,0.25); color: #fff; font-size: 15px; line-height: 1; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; padding: 0 0 2px; }
-    .kwfs-plus:hover { background: rgba(255,255,255,0.4); }
     /* ---- Star category section view ---- */
     .kwfs-back { font-size: 12px; color: #4B5563; font-weight: 600; background: none; border: none; cursor: pointer; padding: 0; }
     .kwfs-back:hover { color: #111827; }
@@ -5464,7 +5439,6 @@ const KW_TOOLS = {
     // ---------------------------------------------------------
     // STAR SECTION — STATE & RENDERING
     // ---------------------------------------------------------
-    const kwfsActiveChip = {}; KWFS_CATS.forEach(c => { kwfsActiveChip[c.key] = 0; });
     let kwfsView = { key: null, strip: 'All', query: '' };
     const kwfsBags = {}; // vendorId -> { count, total } — isolated per vendor
     let kwfsCurrentVendor = null;
@@ -5484,17 +5458,10 @@ const KW_TOOLS = {
     const KWFS_SITE_VICON_IMG = '<img class="kwfs-vicon-img" src="assets/samech-glass.png" alt="ס Websites">';
 
     function kwfsCardHtml(cat) {
-      const chips = cat.chips.map((c, i) =>
-        `<button type="button" class="kwfs-chip${i === kwfsActiveChip[cat.key] ? ' active' : ''}" onclick="kwfsChipTap(event,'${cat.key}',${i})">${kwfsEsc(c)}</button>`).join('');
       return `<article class="kwfs-card${cat.hero ? ' kwfs-card-hero' : ''}" style="background:${cat.gradient}" data-kwfs-card="${cat.key}" onclick="kwfsOpenCard('${cat.key}',event)">
-        <div class="kwfs-card-top">
-          <span class="kwfs-card-id"><span class="kwfs-mini">${KWFS_ICONS[cat.key]}</span><span class="kwfs-catname">${kwfsEsc(cat.name)}</span></span>
-          <button type="button" class="kwfs-toggle${kwfsActiveChip[cat.key] > 0 ? ' on' : ''}" aria-label="Switch ${kwfsEsc(cat.name)} option" onclick="kwfsToggleTap(event,'${cat.key}')"><span class="kwfs-knob"></span></button>
-        </div>
         <div class="kwfs-icon-wrap"><div class="kwfs-icon">${cat.key === 'websites' ? KWFS_SITE_ICON_IMG : KWFS_ICONS[cat.key]}</div></div>
         <div class="kwfs-bottom">
           <div class="kwfs-bigtitle">${kwfsEsc(cat.name)}</div>
-          <div class="kwfs-chiprow"><div class="kwfs-chips">${chips}</div><button type="button" class="kwfs-plus" aria-label="Open ${kwfsEsc(cat.name)}" onclick="kwfsPlusTap(event,'${cat.key}')">+</button></div>
         </div>
       </article>`;
     }
@@ -5506,17 +5473,6 @@ const KW_TOOLS = {
       top.innerHTML = KWFS_CATS.filter(c => c.hero).map(kwfsCardHtml).join('');
       grid.innerHTML = KWFS_CATS.filter(c => !c.hero).map(kwfsCardHtml).join('');
     }
-
-    function kwfsRefreshCard(key) {
-      const el = document.querySelector(`[data-kwfs-card="${key}"]`);
-      if (el) { const cat = kwfsCat(key); const tmp = document.createElement('div'); tmp.innerHTML = kwfsCardHtml(cat); el.replaceWith(tmp.firstElementChild); }
-    }
-
-    // In-place switching: chip tap selects on the card only — no navigation.
-    function kwfsChipTap(ev, key, idx) { ev.stopPropagation(); kwfsActiveChip[key] = idx; kwfsRefreshCard(key); }
-    // Toggle flips through the card's chips.
-    function kwfsToggleTap(ev, key) { ev.stopPropagation(); const cat = kwfsCat(key); kwfsActiveChip[key] = (kwfsActiveChip[key] + 1) % cat.chips.length; kwfsRefreshCard(key); }
-    function kwfsPlusTap(ev, key) { ev.stopPropagation(); kwfsOpenCard(key, ev); }
 
     function kwfsOpenCard(key, ev) {
       const card = document.querySelector(`[data-kwfs-card="${key}"]`);
