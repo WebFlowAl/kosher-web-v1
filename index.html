@@ -797,6 +797,61 @@
         </div>
       </div><!-- /reHeaderMapWrap -->
 
+      <!-- Live Listings by ZIP (owner spec 2026-12-14 night): entering a ZIP
+           opens two options — "Similar areas" (our own covered areas nearest
+           the ZIP; no API, never limited) and "Search the web" (live RentCast
+           listings via the chat back end's GET /listings). The web search is
+           limited per visitor: 5 presses, then a 2-hour rest, then the
+           counter resets (localStorage — per device, see NOTES.md). Until
+           the RentCast key is connected on the back end, the web search
+           honestly shows its pending message. -->
+      <div id="kwZipBlock" class="mt-5 rounded-2xl bg-white border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center shrink-0">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L21 21"/><path d="M7.8 10.6l2.7-2.3 2.7 2.3v3.1a.6.6 0 0 1-.6.6h-1.4v-2h-1.4v2H8.4a.6.6 0 0 1-.6-.6v-3.1z" fill="#1a73e8" stroke="none"/></svg>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-xs font-bold text-slate-900">Live Listings by ZIP</h3>
+            <p class="text-[11px] text-slate-500">Real for-sale listings for any ZIP code — from our covered areas, or the live web feed.</p>
+          </div>
+          <span class="ml-auto shrink-0 px-2 py-0.5 rounded-full bg-sky-50 border border-sky-100 text-sky-700 text-[10px] font-bold tracking-wide">LIVE</span>
+        </div>
+        <div class="flex items-center gap-2 mt-3.5">
+          <input
+            id="kwZipInput"
+            type="text"
+            inputmode="numeric"
+            autocomplete="postal-code"
+            maxlength="5"
+            placeholder="Enter a 5-digit ZIP — e.g. 10977"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();kwZipGo();}"
+            class="flex-1 min-w-0 px-4 py-2 rounded-full bg-white border border-slate-200 text-xs text-slate-800 shadow-sm focus:outline-none"
+          />
+          <button id="kwZipGoBtn" type="button" onclick="kwZipGo()" class="px-5 py-2 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold shrink-0 transition-colors">Go</button>
+        </div>
+        <p id="kwZipError" class="hidden mt-2 text-[11px] font-medium text-rose-600"></p>
+        <div id="kwZipOptions" class="hidden mt-3.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="kwZipSimilarBtn" type="button" onclick="kwZipSimilar()" class="px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold shadow-sm transition-colors">Similar areas</button>
+            <button id="kwZipWebBtn" type="button" onclick="kwZipWebSearch()" class="px-4 py-2 rounded-full bg-[#1a73e8] hover:bg-[#1765cc] text-white text-xs font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed">Search the web</button>
+            <span id="kwZipTries" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="kwZipSimilar" class="hidden mt-3"></div>
+          <p id="kwZipMsg" class="hidden mt-3 text-[11px] font-medium text-slate-600"></p>
+        </div>
+      </div>
+
+      <!-- Live results (via RentCast) — shown INSTEAD of the sample list while
+           open, under their own heading; Close returns to the normal list. -->
+      <div id="kwLiveWrap" class="hidden mt-5">
+        <div class="flex items-center justify-between gap-3 pb-2 border-b border-slate-200/70">
+          <h3 id="kwLiveTitle" class="text-sm font-bold text-slate-900">Live results</h3>
+          <button type="button" onclick="kwLiveClose()" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold shrink-0">✕ Close</button>
+        </div>
+        <div id="kwLiveResults" class="divide-y divide-slate-200/70"></div>
+        <p class="text-[11px] text-slate-400 pt-2">Live listings come from the RentCast feed and belong to their listing brokers — details as reported by the feed.</p>
+      </div>
+
       <!-- Property Listings Stack -->
       <div id="reListingsContainer" class="divide-y divide-slate-200/70">
         <!-- Rendered via JS -->
@@ -2386,6 +2441,249 @@
     } else {
       renderListingsMap();
     }
+
+    // --- Live Listings by ZIP (owner spec 2026-12-14 night) ---
+    // "Search the web" calls the chat back end's GET /listings, which calls
+    // RentCast server-side — the API key lives ONLY in the back end's
+    // environment, never in this page. Until the key is connected the back
+    // end answers 503 { error: "api_key_not_connected" } (and before the
+    // endpoint is deployed it 404s); both, and any unreachable back end,
+    // show the one honest pending message below — never fake results.
+    //
+    // Visitor limit (owner's exact rule): the same visitor may press
+    // "Search the web" 5 times; after the 5th press the button locks for
+    // 2 hours; then the counter resets to 5. Presses are counted when the
+    // button is pressed, whatever the back end answers. The press log is
+    // localStorage — PER DEVICE (this browser only); it is not an account
+    // limit. "Similar areas" is never limited.
+    const KW_ZIP_PENDING_MSG = 'Live search turns on as soon as the API key is connected.';
+    const KW_ZIP_LS_KEY = 'kwLiveSearchLogV1';
+    const KW_ZIP_MAX_TRIES = 5;
+    const KW_ZIP_LOCK_MS = 2 * 60 * 60 * 1000;
+    let kwZipCurrent = '';
+
+    // Covered areas nearest a ZIP — our own areas from the listings data,
+    // nearest first. ZIPs outside the table get the honest "not covered"
+    // note and keep the web search.
+    const KW_ZIP_AREA_TABLE = {
+      '10977': ['Spring Valley, NY 10977', 'Spring Valley / Route 59', 'Monsey, NY', 'New Square, NY'],
+      '10952': ['Monsey, NY', 'Spring Valley, NY 10977', 'Spring Valley / Route 59', 'New Square, NY'],
+      '10956': ['New Square, NY', 'Monsey, NY', 'Spring Valley, NY 10977', 'Spring Valley / Route 59'],
+      '10901': ['Spring Valley / Route 59', 'Monsey, NY', 'Spring Valley, NY 10977'],
+      '10954': ['Spring Valley / Route 59', 'Spring Valley, NY 10977', 'Monsey, NY'],
+      '11249': ['Williamsburg, Brooklyn'],
+      '11211': ['Williamsburg, Brooklyn'],
+      '11205': ['Williamsburg, Brooklyn'],
+      '11206': ['Williamsburg, Brooklyn']
+    };
+
+    function kwZipEsc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
+
+    function kwZipLog() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KW_ZIP_LS_KEY) || '[]');
+        return Array.isArray(raw) ? raw.filter((n) => typeof n === 'number' && isFinite(n)) : [];
+      } catch (e) { return []; }
+    }
+
+    function kwZipSaveLog(log) {
+      try { localStorage.setItem(KW_ZIP_LS_KEY, JSON.stringify(log)); } catch (e) { /* storage unavailable — limit simply won't persist */ }
+    }
+
+    // State of the visitor's live-search allowance. Once 5 presses are on
+    // the log, the lock runs from the 5th press; past it, the log clears
+    // and the visitor is back to a full 5.
+    function kwZipLimitState() {
+      const log = kwZipLog();
+      if (log.length >= KW_ZIP_MAX_TRIES) {
+        const lockUntil = log[KW_ZIP_MAX_TRIES - 1] + KW_ZIP_LOCK_MS;
+        const now = Date.now();
+        if (now < lockUntil) return { locked: true, remainingMs: lockUntil - now, left: 0 };
+        kwZipSaveLog([]);
+        return { locked: false, remainingMs: 0, left: KW_ZIP_MAX_TRIES };
+      }
+      return { locked: false, remainingMs: 0, left: KW_ZIP_MAX_TRIES - log.length };
+    }
+
+    function kwZipFmtRemaining(ms) {
+      const totalMin = Math.max(1, Math.ceil(ms / 60000));
+      return Math.floor(totalMin / 60) + ':' + String(totalMin % 60).padStart(2, '0');
+    }
+
+    function kwZipRestingText(state) {
+      return 'Live search is resting — try again in ' + kwZipFmtRemaining(state.remainingMs);
+    }
+
+    function kwZipRefreshLimitUi() {
+      const btn = document.getElementById('kwZipWebBtn');
+      const tries = document.getElementById('kwZipTries');
+      const state = kwZipLimitState();
+      if (btn) btn.disabled = state.locked;
+      if (!tries) return;
+      // While locked, the resting note lives next to the button; the
+      // message line keeps whatever the last press answered.
+      tries.textContent = state.locked
+        ? kwZipRestingText(state)
+        : state.left + ' of ' + KW_ZIP_MAX_TRIES + ' live searches left on this device';
+    }
+
+    function kwZipGo() {
+      const input = document.getElementById('kwZipInput');
+      const err = document.getElementById('kwZipError');
+      const opts = document.getElementById('kwZipOptions');
+      const similar = document.getElementById('kwZipSimilar');
+      const msg = document.getElementById('kwZipMsg');
+      const zip = (input ? input.value : '').trim();
+      const wrap = document.getElementById('kwLiveWrap');
+      if (wrap && !wrap.classList.contains('hidden')) kwLiveClose();
+      if (similar) { similar.classList.add('hidden'); similar.innerHTML = ''; }
+      if (msg) { msg.classList.add('hidden'); msg.textContent = ''; }
+      if (!/^\d{5}$/.test(zip)) {
+        kwZipCurrent = '';
+        if (err) {
+          err.textContent = 'Please enter a valid 5-digit ZIP code.';
+          err.classList.remove('hidden');
+        }
+        if (opts) opts.classList.add('hidden');
+        return;
+      }
+      kwZipCurrent = zip;
+      if (err) err.classList.add('hidden');
+      if (opts) opts.classList.remove('hidden');
+      kwZipRefreshLimitUi();
+    }
+
+    function kwZipSimilar() {
+      const box = document.getElementById('kwZipSimilar');
+      if (!box || !kwZipCurrent) return;
+      box.classList.remove('hidden');
+      const areas = KW_ZIP_AREA_TABLE[kwZipCurrent];
+      if (!areas || !areas.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-500">We don\'t have our own listings near ZIP ' +
+          kwZipEsc(kwZipCurrent) + ' yet — the live web search can still look for you.</p>';
+        return;
+      }
+      const counts = kwMapAreaCounts();
+      const chips = areas.filter((a) => counts[a]).map((a) =>
+        '<button type="button" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold shadow-sm transition-colors" onclick="kwMapViewListings(\'' + a + '\')">' +
+        kwZipEsc(a) + ' · ' + counts[a] + ' listing' + (counts[a] === 1 ? '' : 's') + '</button>'
+      ).join('');
+      box.innerHTML = '<p class="text-[11px] font-semibold text-slate-500 mb-2">Covered areas nearest ZIP ' +
+        kwZipEsc(kwZipCurrent) + ' — tap one to see its listings:</p>' +
+        '<div class="flex flex-wrap gap-2">' + chips + '</div>';
+    }
+
+    async function kwZipWebSearch() {
+      const msg = document.getElementById('kwZipMsg');
+      if (!kwZipCurrent || !msg) return;
+      const before = kwZipLimitState();
+      if (before.locked) {
+        // A press while locked answers with the resting message itself.
+        msg.classList.remove('hidden');
+        msg.textContent = kwZipRestingText(before);
+        kwZipRefreshLimitUi();
+        return;
+      }
+      // The press counts first — the owner's limit is on presses,
+      // whatever the back end answers.
+      const log = kwZipLog();
+      log.push(Date.now());
+      kwZipSaveLog(log);
+      const zip = kwZipCurrent;
+      msg.classList.remove('hidden');
+      msg.textContent = 'Searching live listings for ZIP ' + zip + '…';
+      let data = null;
+      let status = 0;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* noop */ } }, 45000);
+        let res;
+        try {
+          res = await fetch(KW_CHAT.replace(/\/+$/, '') + '/listings?zip=' + encodeURIComponent(zip), { signal: ctrl.signal });
+        } finally { clearTimeout(timer); }
+        status = res.status;
+        try { data = await res.json(); } catch (e) { data = null; }
+      } catch (e) {
+        // Back end unreachable — the feature is simply not on yet.
+        msg.textContent = KW_ZIP_PENDING_MSG;
+        kwZipRefreshLimitUi();
+        return;
+      }
+      if (status === 503 || status === 404 || (data && data.error === 'api_key_not_connected')) {
+        msg.textContent = KW_ZIP_PENDING_MSG;
+        kwZipRefreshLimitUi();
+        return;
+      }
+      if (status !== 200 || !data || !Array.isArray(data.listings)) {
+        msg.textContent = 'The live search could not complete just now — please try again in a little while.';
+        kwZipRefreshLimitUi();
+        return;
+      }
+      msg.classList.add('hidden');
+      kwLiveShowResults(zip, data.listings);
+      kwZipRefreshLimitUi();
+    }
+
+    function kwLiveCardHtml(l) {
+      const price = (typeof l.price === 'number' && l.price > 0)
+        ? '$' + l.price.toLocaleString('en-US') : 'Price on request';
+      const specs = [];
+      if (l.beds != null) specs.push(l.beds + ' bd');
+      if (l.baths != null) specs.push(l.baths + ' ba');
+      if (l.sqft != null) specs.push(Number(l.sqft).toLocaleString('en-US') + ' sq ft');
+      if (l.propertyType) specs.push(kwZipEsc(l.propertyType));
+      const place = [kwZipEsc(l.city), kwZipEsc(l.state)].filter(Boolean).join(', ') +
+        (l.zip ? ' ' + kwZipEsc(l.zip) : '');
+      return '<div class="kw-live-card py-4 flex gap-4 items-start">' +
+        '<div class="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl bg-gradient-to-br from-sky-50 to-slate-100 border border-slate-200 flex items-center justify-center shrink-0" aria-hidden="true">' +
+          '<svg class="w-8 h-8" viewBox="0 0 24 24" fill="none"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke="#1a73e8" stroke-width="1.8" stroke-linejoin="round"/></svg>' +
+        '</div>' +
+        '<div class="flex-1 min-w-0">' +
+          '<div class="flex items-start justify-between gap-3">' +
+            '<h4 class="text-sm font-bold text-slate-900">' + (kwZipEsc(l.address) || 'Address on file') + '</h4>' +
+            '<span class="text-sm font-bold text-[#2563eb] shrink-0">' + price + '</span>' +
+          '</div>' +
+          '<p class="text-xs text-slate-500 mt-0.5">' + place + '</p>' +
+          (specs.length ? '<p class="text-[11px] text-slate-500 mt-1">' + specs.join(' · ') + '</p>' : '') +
+          '<span class="inline-block mt-2 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 text-[10px] font-semibold">Live listing · via RentCast</span>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function kwLiveShowResults(zip, listings) {
+      const wrap = document.getElementById('kwLiveWrap');
+      const title = document.getElementById('kwLiveTitle');
+      const box = document.getElementById('kwLiveResults');
+      const list = document.getElementById('reListingsContainer');
+      const services = document.getElementById('reServicesSubPanel');
+      if (!wrap || !box) return;
+      if (title) title.textContent = 'Live results for ZIP ' + zip;
+      box.innerHTML = listings.length
+        ? listings.map(kwLiveCardHtml).join('')
+        : '<p class="text-xs text-slate-500 py-4">No live listings came back for ZIP ' + kwZipEsc(zip) + ' right now.</p>';
+      wrap.classList.remove('hidden');
+      if (list) list.classList.add('hidden');
+      if (services) services.classList.add('hidden');
+      try { wrap.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ }
+    }
+
+    function kwLiveClose() {
+      const wrap = document.getElementById('kwLiveWrap');
+      if (wrap) wrap.classList.add('hidden');
+      // setReCategory restores the listings/services visibility exactly
+      // as the current category dictates and re-renders the sample list.
+      setReCategory(activeReCategory);
+    }
+
+    // Keep the resting countdown honest while the block sits on screen.
+    setInterval(() => {
+      if (!kwZipCurrent) return;
+      if (kwZipLimitState().locked) kwZipRefreshLimitUi();
+    }, 30000);
 
     function renderRealEstateListings() {
       initReFilterOptions();
