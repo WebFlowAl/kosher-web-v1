@@ -338,11 +338,46 @@
       pointer-events: auto; z-index: 5;
     }
     .kw-pin-chip {
-      background: #1a73e8; color: #fff; font-size: 10px; font-weight: 700;
+      background: linear-gradient(135deg, #5ea1f7 0%, #1a73e8 55%, #1460c4 100%);
+      color: #fff; font-size: 10px; font-weight: 700;
       line-height: 1.25; padding: 3px 8px; border-radius: 9999px;
-      white-space: nowrap; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3), 0 0 10px rgba(26, 115, 232, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      animation: kwPinGlow 2.6s ease-in-out infinite;
     }
-    .kw-pin-icon { width: 18px; height: 18px; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35)); }
+    /* A little glitter: the blue pins breathe with a soft pulsing halo */
+    @keyframes kwPinGlow {
+      0%, 100% { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3), 0 0 7px rgba(26, 115, 232, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+      50% { box-shadow: 0 2px 10px rgba(15, 23, 42, 0.32), 0 0 17px rgba(26, 115, 232, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+    }
+    .kw-pin-icon { width: 18px; height: 18px; filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.35)) drop-shadow(0 0 5px rgba(26, 115, 232, 0.6)); }
+    /* Zero listings match the current filters: the pin dims right down
+       (greyed, not hidden — geography stays readable) and stops glowing.
+       It stays tappable: a tap runs the View-listings jump, which resets
+       the other filters first. */
+    .kw-map-pin.kw-pin-dim { opacity: 0.35; filter: grayscale(0.8); }
+    .kw-map-pin.kw-pin-dim .kw-pin-chip { animation: none; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25); }
+    .kw-map-pin.kw-pin-dim .kw-pin-icon { filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.3)); }
+    /* The pin for the area the listings are currently filtered to —
+       white ring + stronger halo so the pin <-> listings match is clear. */
+    .kw-map-pin.kw-pin-selected { z-index: 8; opacity: 1; filter: none; }
+    .kw-map-pin.kw-pin-selected .kw-pin-chip {
+      background: linear-gradient(135deg, #8dbcff 0%, #1a73e8 45%, #0b4fa3 100%);
+      animation: none; transform: scale(1.14);
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(26, 115, 232, 0.95), 0 0 24px rgba(26, 115, 232, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .kw-map-pin.kw-pin-selected .kw-pin-icon { width: 21px; height: 21px; filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.4)) drop-shadow(0 0 8px rgba(26, 115, 232, 0.9)); }
+    .kw-map-pin.kw-pin-selected .kw-pin-icon path { fill: #0b57d0; }
+    /* Area rows under the expanded map follow the same sync */
+    .kw-map-area-row.kw-area-dim { opacity: 0.5; }
+    .kw-map-area-row.kw-area-selected .kw-area-name { color: #1a73e8; }
+    /* First matching listing after a pin / View-listings jump */
+    .kw-listing-card { scroll-margin-top: 84px; border-radius: 20px; }
+    .kw-first-match { animation: kwFirstMatch 2.4s ease; }
+    @keyframes kwFirstMatch {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(26, 115, 232, 0); }
+      18%, 65% { box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.9), 0 0 26px rgba(26, 115, 232, 0.5); }
+    }
     .kw-map-hint {
       position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%);
       background: rgba(255, 255, 255, 0.94); color: #334155;
@@ -2210,6 +2245,7 @@
     // area with no listings gets no pin. Backdrop is an OpenStreetMap
     // embed (no API key). Expanding the corner box also stacks the header
     // wrapper (.kw-map-open) so the map takes the full section width.
+    // Pins stay in sync with the listings filters — see kwMapMatchCounts.
     const KW_MAP_PIN_POS = {
       'Monsey, NY': { x: 30, y: 54 },
       'New Square, NY': { x: 39, y: 24 },
@@ -2227,27 +2263,67 @@
       return counts;
     }
 
+    // --- Filter <-> Map sync (owner, 2026-12-14) ---
+    // Pin and area-row counts show how many listings in each area match the
+    // CURRENT filters — bedrooms, max price, category pill and search text.
+    // The area filter itself is deliberately left out of the count: the
+    // selected area is marked with the strong pin highlight instead, and
+    // the other pins keep showing what they would offer under the same
+    // filters. With no filters active the counts are the full totals.
+    // An area at zero DIMS (greyed, not hidden — the map's geography stays
+    // readable) and its pin stays tappable: a tap runs the View-listings
+    // jump, which resets the other filters first.
+    function kwOtherFiltersActive() {
+      return reFilters.minBeds > 0 || reFilters.maxPrice > 0 ||
+        reSearchText.trim() !== '' || activeReCategory !== 'All Properties';
+    }
+
+    function kwMapMatchCounts() {
+      let list = activeReCategory === 'All Properties'
+        ? propertiesData.slice()
+        : propertiesData.filter(p => p.category === activeReCategory);
+      if (reFilters.minBeds > 0) list = list.filter(p => (parseFloat(p.specs && p.specs.beds) || 0) >= reFilters.minBeds);
+      if (reFilters.maxPrice > 0) list = list.filter(p => rePriceNum(p) <= reFilters.maxPrice);
+      const q = reSearchText.trim().toLowerCase();
+      if (q) list = list.filter(p => `${p.title} ${p.location} ${p.category}`.toLowerCase().includes(q));
+      const counts = {};
+      propertiesData.forEach(p => { counts[reAreaOf(p)] = 0; });
+      list.forEach(p => { counts[reAreaOf(p)] += 1; });
+      return counts;
+    }
+
+    function syncListingsMap() { renderListingsMap(); }
+
     function renderListingsMap() {
       const pinsEl = document.getElementById('kwMapPins');
       const listEl = document.getElementById('kwMapAreaList');
       if (!pinsEl || !listEl) return;
-      const counts = kwMapAreaCounts();
-      const areas = Object.keys(counts).sort((a, b) => (counts[b] - counts[a]) || a.localeCompare(b));
+      const totals = kwMapAreaCounts();
+      const counts = kwMapMatchCounts();
+      const filtered = kwOtherFiltersActive();
+      const selectedArea = reFilters.area;
+      const areas = Object.keys(totals).sort((a, b) => (totals[b] - totals[a]) || a.localeCompare(b));
       pinsEl.innerHTML = areas.map((area, i) => {
         const pos = KW_MAP_PIN_POS[area] || { x: 50, y: 55 + (i * 5) };
         const n = counts[area];
         const shortArea = area.split(',')[0];
-        return `<button type="button" class="kw-map-pin" data-area="${area}" style="left:${pos.x}%; top:${pos.y}%" onclick="kwMapPinTap(event, this.getAttribute('data-area'))" aria-label="Show listings in ${area}" title="${area} · ${n} listing${n === 1 ? '' : 's'}">
+        const cls = 'kw-map-pin' + (n === 0 ? ' kw-pin-dim' : '') + (selectedArea === area ? ' kw-pin-selected' : '');
+        return `<button type="button" class="${cls}" data-area="${area}" data-match="${n}" style="left:${pos.x}%; top:${pos.y}%" onclick="kwMapPinTap(event, this.getAttribute('data-area'))" aria-label="Show listings in ${area}" title="${area} · ${n} listing${n === 1 ? '' : 's'}">
           <span class="kw-pin-chip"><span class="kw-chip-full">${area} · ${n} listing${n === 1 ? '' : 's'}</span><span class="kw-chip-short">${shortArea} · ${n}</span></span>
           <svg class="kw-pin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8a6.9 6.9 0 0 0-6.9 6.9c0 5 6.9 13.5 6.9 13.5s6.9-8.5 6.9-13.5A6.9 6.9 0 0 0 12 1.8zm0 9.4a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="#1a73e8"/></svg>
         </button>`;
       }).join('');
       listEl.innerHTML = areas.map(area => {
         const n = counts[area];
-        return `<div class="kw-map-area-row flex items-center gap-3 py-3" data-area="${area}">
+        const t = totals[area];
+        const countText = (filtered && n !== t)
+          ? `${n} of ${t} sample listing${t === 1 ? '' : 's'} match your filters`
+          : `${t} sample listing${t === 1 ? '' : 's'} available`;
+        const rowCls = 'kw-map-area-row flex items-center gap-3 py-3' + (n === 0 ? ' kw-area-dim' : '') + (selectedArea === area ? ' kw-area-selected' : '');
+        return `<div class="${rowCls}" data-area="${area}">
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-bold text-slate-800">${area}</p>
-            <p class="text-[11px] text-slate-500">${n} sample listing${n === 1 ? '' : 's'} available</p>
+            <p class="kw-area-name text-sm font-bold text-slate-800">${area}</p>
+            <p class="text-[11px] text-slate-500">${countText}</p>
           </div>
           <button type="button" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-700 text-white text-[11px] font-semibold shrink-0" onclick="kwMapViewListings(this.closest('.kw-map-area-row').getAttribute('data-area'))">View listings</button>
         </div>`;
@@ -2272,9 +2348,11 @@
 
     function kwMapPinTap(ev, area) {
       if (ev) ev.stopPropagation();
-      const box = document.getElementById('kwMapBox');
-      if (box && box.classList.contains('expanded')) kwMapViewListings(area);
-      else kwMapToggle(true);
+      // A pin tap is a jump in BOTH map states (owner, 2026-12-14): apply
+      // the area and land on its first listing. stopPropagation keeps the
+      // compact box's expand-tap from swallowing the pin tap — the rest of
+      // the box still expands on tap as before.
+      kwMapViewListings(area);
     }
 
     function kwMapViewListings(area) {
@@ -2285,8 +2363,22 @@
       const sel = document.getElementById('reFilterArea');
       if (sel) sel.value = area;
       setReFilter('area', area);
-      const sec = document.getElementById('view-realestate');
-      if (sec) { try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ } }
+      kwLandOnFirstListing();
+    }
+
+    // Land on the first listing of the filtered row: scroll it to the top
+    // of the viewport and flash a blue ring so the match is unmistakable.
+    function kwLandOnFirstListing() {
+      const container = document.getElementById('reListingsContainer');
+      if (!container) return;
+      const first = container.querySelector('.kw-listing-card');
+      if (!first) return;
+      first.classList.add('kw-first-match');
+      const jump = () => { try { first.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { /* scroll is cosmetic */ } };
+      jump();
+      // Re-land once the map-collapse transition has settled the layout.
+      setTimeout(jump, 620);
+      setTimeout(() => first.classList.remove('kw-first-match'), 2600);
     }
 
     if (document.readyState === 'loading') {
@@ -2306,12 +2398,13 @@
         countEl.textContent = `Showing ${filtered.length} of ${baseCount} listings`;
       }
       syncReFilterUi();
+      syncListingsMap();
       if (!filtered.length) {
         container.innerHTML = '<p class="text-xs text-slate-500 py-6">No listings match your search and filters.</p>';
         return;
       }
       container.innerHTML = filtered.map((prop, idx) => `
-        <div class="py-5 first:pt-5 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        <div class="kw-listing-card py-5 first:pt-5 last:pb-1 grid grid-cols-1 md:grid-cols-12 gap-5 items-center" data-prop-id="${prop.id}">
           <!-- Left: Wide Rounded Property Image Carousel + Title/Location + Blue Price -->
           <div class="md:col-span-8">
             <div class="relative h-40 sm:h-48 rounded-2xl overflow-hidden bg-slate-200 group cursor-pointer" onclick="openExpandedPropertyLightbox('${prop.id}')">
