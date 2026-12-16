@@ -450,12 +450,185 @@
       background: #fef7e0; color: #b06000; border: 1px solid #f5d98b;
       font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
     }
-    .kw-deal-chip {
-      padding: 7px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600;
-      background: #fff; border: 1px solid #e2e8f0; color: #475569; cursor: pointer;
-      transition: all 0.16s ease; white-space: nowrap;
+    /* ===== Today's Specials — NEW DESIGN (owner's Gemini version, 2026-12-16),
+       scoped to #view-deals; real data + honest copy preserved ===== */
+    #view-deals .kwd-header {
+      display: flex; flex-direction: column; gap: 16px;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 20px; position: relative;
     }
-    .kw-deal-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    @media (min-width: 768px) {
+      #view-deals .kwd-header { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    #view-deals .kwd-header-left { display: flex; align-items: flex-start; gap: 14px; }
+    #view-deals .kwd-icon-box {
+      width: 44px; height: 44px; min-width: 44px; border-radius: 16px; background: #10b981;
+      display: flex; align-items: center; justify-content: center; color: #fff;
+      box-shadow: 0 6px 14px -3px rgba(16, 185, 129, 0.35);
+    }
+    #view-deals .kwd-title {
+      margin: 0; font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -0.025em; line-height: 1.25;
+    }
+    @media (min-width: 640px) { #view-deals .kwd-title { font-size: 24px; } }
+    #view-deals .kwd-subtitle { margin: 2px 0 0; font-size: 12px; color: #64748b; }
+    #view-deals .kwd-header-controls {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative;
+    }
+    /* Cash-back wallet pill (demo visualization — see the demo note under the grid) */
+    #view-deals .kwd-wallet-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #059669; font-size: 12px; font-weight: 700; white-space: nowrap;
+      transition: transform 0.25s var(--spring-ease), background 0.2s ease;
+    }
+    #view-deals .kwd-wallet-pill.bump { transform: scale(1.08); background: rgba(16, 185, 129, 0.18); }
+    #view-deals .kwd-search-wrap { position: relative; flex: 1; min-width: 180px; }
+    @media (min-width: 640px) { #view-deals .kwd-search-wrap { flex: 0 0 256px; width: 256px; } }
+    #view-deals .kwd-search-input {
+      width: 100%; border-radius: 9999px; padding: 8px 32px 8px 16px; background: #fff;
+      border: 1px solid #e2e8f0; font-family: inherit; font-size: 12px; color: #1e293b;
+      box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05); outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    #view-deals .kwd-search-input:focus { border-color: #4285f4; box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.14); }
+    #view-deals .kwd-search-clear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; padding: 2px; display: none;
+    }
+    #view-deals .kwd-search-clear.visible { display: block; }
+    #view-deals .kwd-filter-btn {
+      position: relative; width: 36px; height: 36px; min-width: 36px; border-radius: 50%;
+      background: #fff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
+      color: #5f6368; cursor: pointer; box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      transition: transform 0.16s var(--spring-ease), border-color 0.16s ease;
+    }
+    #view-deals .kwd-filter-btn:hover { border-color: #cbd5e1; }
+    #view-deals .kwd-filter-btn:active { transform: scale(0.94); }
+    #view-deals .kwd-filter-dot {
+      position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%;
+      background: #1a73e8; opacity: 0; transform: scale(0.4);
+      transition: opacity 0.18s ease, transform 0.22s var(--spring-ease);
+    }
+    #view-deals .kwd-filter-dot.active { opacity: 1; transform: scale(1); }
+    /* Animated filter panel */
+    #view-deals .kwd-filter-panel {
+      position: absolute; top: 100%; right: 0; width: 288px; max-width: 86vw; margin-top: 8px;
+      border-radius: 16px; padding: 16px; z-index: 40;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+      opacity: 0; transform: translateY(-6px) scale(0.97); pointer-events: none;
+      transition: opacity 0.2s var(--smooth-ease), transform 0.22s var(--spring-ease);
+    }
+    #view-deals .kwd-filter-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    #view-deals .kwd-filter-header {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(226, 232, 240, 0.7); padding-bottom: 8px;
+    }
+    #view-deals .kwd-filter-title { font-size: 12px; font-weight: 700; color: #0f172a; }
+    #view-deals .kwd-filter-close {
+      width: 28px; height: 28px; border-radius: 50%; border: none; background: #f1f5f9; color: #475569;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px;
+      transition: background 0.15s ease;
+    }
+    #view-deals .kwd-filter-close:hover { background: #e2e8f0; }
+    #view-deals .kwd-filter-body { margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+    #view-deals .kwd-field-label { display: block; font-size: 11px; font-weight: 600; color: #64748b; }
+    #view-deals .kwd-select {
+      margin-top: 4px; width: 100%; padding: 8px 12px; border-radius: 12px; background: #fff;
+      border: 1px solid #e2e8f0; font-family: inherit; font-size: 12px; color: #1e293b; outline: none;
+    }
+    #view-deals .kwd-select:focus { border-color: #4285f4; }
+    #view-deals .kwd-reset-btn {
+      width: 100%; padding: 8px 0; border-radius: 9999px; border: none; background: #0f172a; color: #fff;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: transform 0.15s var(--spring-ease), opacity 0.15s ease;
+    }
+    #view-deals .kwd-reset-btn:active { transform: scale(0.96); }
+    /* Category chips + Deal Scout row */
+    #view-deals .kwd-nav-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    #view-deals .kwd-chips-row {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto;
+      scrollbar-width: none; -ms-overflow-style: none; padding: 2px 0;
+    }
+    #view-deals .kwd-chips-row::-webkit-scrollbar { display: none; }
+    #view-deals .kwd-chip {
+      padding: 7px 14px; border-radius: 9999px; font-family: inherit; font-size: 12px; font-weight: 600;
+      background: #fff; border: 1px solid #e2e8f0; color: #475569; white-space: nowrap; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    #view-deals .kwd-chip:hover { border-color: #cbd5e1; color: #0f172a; }
+    #view-deals .kwd-chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+    /* Deal Scout companion pill */
+    #view-deals .kwd-scout-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 6px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92); border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); cursor: pointer;
+      transition: transform 0.2s var(--spring-ease);
+    }
+    #view-deals .kwd-scout-pill:hover { transform: translateY(-1px); }
+    #view-deals .kwd-scout-bot {
+      position: relative; width: 32px; height: 36px; display: flex; align-items: center; justify-content: center;
+    }
+    #view-deals .kwd-scout-aura {
+      position: absolute; inset: 2px; border-radius: 50%;
+      background: conic-gradient(from 45deg, rgba(66,133,244,0.45), rgba(52,168,83,0.45), rgba(251,188,5,0.45), rgba(234,67,53,0.45), rgba(66,133,244,0.45));
+      filter: blur(5px); animation: kwdSpinAura 5s linear infinite;
+    }
+    @keyframes kwdSpinAura { to { transform: rotate(360deg); } }
+    #view-deals .kwd-scout-text {
+      font-size: 11px; font-weight: 600; color: #475569; max-width: 240px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #view-deals .kwd-result-count { font-size: 11px; color: #94a3b8; margin-top: -12px; }
+    /* Deals grid + cards */
+    #view-deals .kwd-deals-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { #view-deals .kwd-deals-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { #view-deals .kwd-deals-grid { grid-template-columns: repeat(3, 1fr); } }
+    #view-deals .kwd-deal-card {
+      border-radius: 24px; padding: 16px;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: transform 0.24s var(--spring-ease), box-shadow 0.24s var(--smooth-ease), border-color 0.2s ease;
+      animation: kwdCardIn 0.35s var(--smooth-ease) backwards;
+    }
+    #view-deals .kwd-deal-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -8px rgba(15, 23, 42, 0.09); border-color: #fff;
+    }
+    @keyframes kwdCardIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    #view-deals .kwd-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #view-deals .kwd-store-tag {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.025em; color: #059669;
+    }
+    #view-deals .kwd-save-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.12); color: #059669; white-space: nowrap;
+    }
+    #view-deals .kwd-product-title {
+      margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.375;
+    }
+    #view-deals .kwd-price-row { margin-top: 6px; display: flex; align-items: baseline; gap: 6px; }
+    #view-deals .kwd-price-now { font-size: 14px; font-weight: 800; color: #0f172a; }
+    #view-deals .kwd-price-old { font-size: 12px; text-decoration: line-through; color: #94a3b8; }
+    #view-deals .kwd-compare-line { margin-top: 2px; font-size: 11px; color: #64748b; }
+    #view-deals .kwd-claim-btn {
+      width: 100%; padding: 8px 0; border-radius: 9999px; border: none; background: #0f172a; color: #fff;
+      font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: transform 0.14s var(--spring-ease), background 0.2s ease;
+    }
+    #view-deals .kwd-claim-btn:hover { background: #1e293b; }
+    #view-deals .kwd-claim-btn:active { transform: scale(0.95); }
+    #view-deals .kwd-claim-btn.claimed { background: #059669; }
+    #view-deals .kwd-empty-state {
+      grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: #64748b; font-size: 13px;
+    }
+    /* Flying cash-back coin (appended to <body> during the claim animation) */
+    .kwd-flying-coin {
+      position: fixed; width: 18px; height: 18px; border-radius: 50%; background: #10b981; color: #fff;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45); pointer-events: none; z-index: 999;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
     #appDrawer {
       position: fixed; inset: 0; z-index: 75;
       background: rgba(255, 255, 255, 0.97);
@@ -1210,88 +1383,126 @@
          VIEW 2: DEALS & IT HARDWARE HUB (BOTTOM DOCK ICON 1 - GREEN TAG)
     ======================================================= -->
     <section id="view-deals" class="hidden glass-card rounded-[28px] p-5 sm:p-7 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/70">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-sm shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <!-- Header: title + wallet pill + search + animated filter panel (new design 2026-12-16) -->
+      <div class="kwd-header">
+        <div class="kwd-header-left">
+          <div class="kwd-icon-box" aria-hidden="true">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>
             </svg>
           </div>
           <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Today's Specials — Real Deals &amp; Cash Back</h1>
-            <p class="text-xs text-slate-500 mt-0.5">Real specials pulled from partner stores · Prices as of the Dec 6 pull · 2% cash back through our links</p>
+            <h1 class="kwd-title">Today's Specials — Real Deals &amp; Cash Back</h1>
+            <p class="kwd-subtitle">Real specials pulled from partner stores · Prices as of the Dec 6 pull · 2% cash back through our links</p>
           </div>
         </div>
-        <div class="relative flex items-center gap-2">
-          <input
-            id="dealsSearchInput"
-            type="text"
-            placeholder="Search specials..."
-            oninput="setDealsSearch(this.value)"
-            class="px-4 py-2 rounded-full bg-white border border-slate-200 text-xs text-slate-800 shadow-sm focus:outline-none w-full sm:w-64"
-          />
+        <div class="kwd-header-controls">
+          <!-- Cash-back wallet pill (demo visualization — see the demo note under the grid) -->
+          <div class="kwd-wallet-pill" id="kwWalletPill" title="Estimated cash back from claimed offers">
+            <span>+$<span id="kwWalletAmount">0.00</span></span>
+          </div>
+          <div class="kwd-search-wrap">
+            <input
+              id="kwDealsSearch"
+              type="text"
+              placeholder="Search specials..."
+              aria-label="Search specials"
+              class="kwd-search-input"
+            />
+            <button type="button" id="kwDealsSearchClear" class="kwd-search-clear" aria-label="Clear search">&times;</button>
+          </div>
           <button
-            id="dealsFilterBtn"
+            id="kwDealsFilterBtn"
             type="button"
-            onclick="toggleDealsFilterPanel()"
-            class="relative w-9 h-9 rounded-full bg-white hover:bg-[#e8f0fe] border border-slate-200 shadow-sm flex items-center justify-center shrink-0 transition-all"
+            class="kwd-filter-btn"
             title="Filter specials"
             aria-label="Filter specials"
+            aria-expanded="false"
           >
-            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2.2" fill="#ffffff"/>
-            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="#ffffff"/>
-            <line x1="4" y1="18" x2="20" y2="18"/><circle cx="7" cy="18" r="2.2" fill="#ffffff"/>
-          </svg>
-            <span id="dealsFilterDot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-[#1a73e8]"></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14" />
+              <line x1="4" y1="10" x2="4" y2="3" />
+              <line x1="12" y1="21" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12" y2="3" />
+              <line x1="20" y1="21" x2="20" y2="16" />
+              <line x1="20" y1="12" x2="20" y2="3" />
+              <line x1="1" y1="14" x2="7" y2="14" />
+              <line x1="9" y1="8" x2="15" y2="8" />
+              <line x1="17" y1="16" x2="23" y2="16" />
+            </svg>
+            <span id="kwDealsFilterDot" class="kwd-filter-dot"></span>
           </button>
 
           <!-- Deals Filter Panel (category / store / max price — from the specials data) -->
-          <div id="dealsFilterPanel" class="hidden absolute right-0 top-full mt-2 w-72 max-w-[86vw] glass-card rounded-2xl p-4 shadow-xl z-40">
-            <div class="flex items-center justify-between pb-2 border-b border-slate-200/70">
-              <h3 class="text-xs font-bold text-slate-900">Filter Specials</h3>
-              <button type="button" onclick="toggleDealsFilterPanel(true)" class="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-xs" aria-label="Close filters">✕</button>
+          <div id="kwDealsFilterPanel" class="glass-card kwd-filter-panel" role="dialog" aria-label="Filter Specials">
+            <div class="kwd-filter-header">
+              <span class="kwd-filter-title">Filter Specials</span>
+              <button type="button" id="kwDealsFilterClose" class="kwd-filter-close" aria-label="Close filters">&times;</button>
             </div>
-            <div class="space-y-3 pt-3">
-              <label class="block">
-                <span class="text-[11px] font-semibold text-slate-500">Category</span>
-                <select id="dealsFilterCategory" onchange="filterDealsCategory(this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none">
+            <div class="kwd-filter-body">
+              <label class="kwd-field-label">
+                Category
+                <select id="kwDealsFilterCategory" class="kwd-select">
                   <option value="all">All categories</option>
                   <option value="home">Home</option>
                   <option value="grocery">Grocery</option>
                   <option value="judaica">Judaica</option>
+                  <option value="electronics">Electronics</option>
+                  <option value="travel">Travel</option>
                 </select>
               </label>
-              <label class="block">
-                <span class="text-[11px] font-semibold text-slate-500">Store</span>
-                <select id="dealsFilterStore" onchange="setDealsStoreFilter(this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none"></select>
+              <label class="kwd-field-label">
+                Store
+                <select id="kwDealsFilterStore" class="kwd-select"></select>
               </label>
-              <label class="block">
-                <span class="text-[11px] font-semibold text-slate-500">Max Price</span>
-                <select id="dealsFilterPrice" onchange="setDealsMaxPrice(this.value)" class="mt-1 w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none">
+              <label class="kwd-field-label">
+                Max Price
+                <select id="kwDealsFilterPrice" class="kwd-select">
                   <option value="0">Any price</option>
                   <option value="25">Up to $25</option>
                   <option value="100">Up to $100</option>
                   <option value="500">Up to $500</option>
                 </select>
               </label>
-              <button type="button" onclick="resetDealsFilters()" class="w-full py-2 rounded-full bg-slate-900 text-white text-xs font-bold">Reset Filters</button>
+              <button type="button" id="kwDealsFilterReset" class="kwd-reset-btn">Reset Filters</button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Real wired specials (Dec-6 pipeline pull) with category filters -->
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="dealFilterChips">
-        <button class="kw-deal-chip active" data-dealcat="all" onclick="filterDealsCategory('all')">All Specials</button>
-        <button class="kw-deal-chip" data-dealcat="home" onclick="filterDealsCategory('home')">Home</button>
-        <button class="kw-deal-chip" data-dealcat="grocery" onclick="filterDealsCategory('grocery')">Grocery</button>
-        <button class="kw-deal-chip" data-dealcat="judaica" onclick="filterDealsCategory('judaica')">Judaica</button>
-        <button class="kw-deal-chip" data-dealcat="electronics" onclick="filterDealsCategory('electronics')">Electronics</button>
-        <button class="kw-deal-chip" data-dealcat="travel" onclick="filterDealsCategory('travel')">Travel</button>
+      <!-- Category chips + Deal Scout companion -->
+      <div class="kwd-nav-row">
+        <div class="kwd-chips-row" id="kwDealsChips">
+          <button type="button" class="kwd-chip active" data-cat="all">All Specials</button>
+          <button type="button" class="kwd-chip" data-cat="home">Home</button>
+          <button type="button" class="kwd-chip" data-cat="grocery">Grocery</button>
+          <button type="button" class="kwd-chip" data-cat="judaica">Judaica</button>
+          <button type="button" class="kwd-chip" data-cat="electronics">Electronics</button>
+          <button type="button" class="kwd-chip" data-cat="travel">Travel</button>
+        </div>
+        <div class="kwd-scout-pill" id="kwScoutPill" title="Tap for top deal insight">
+          <div class="kwd-scout-bot">
+            <div class="kwd-scout-aura"></div>
+            <svg width="28" height="32" viewBox="0 0 60 68" style="position:relative;z-index:2;">
+              <path d="M18 22 C18 11, 23 7, 30 7 C37 7, 42 11, 42 22 L42 38 C42 48, 37 53, 30 53 C23 53, 18 48, 18 38 Z" fill="rgba(255,255,255,0.85)" stroke="#111318" stroke-width="2.4"/>
+              <ellipse cx="30" cy="20" rx="9" ry="7.5" fill="#FFFFFF" stroke="#111318" stroke-width="2"/>
+              <circle cx="26.5" cy="20" r="2.2" fill="#4285F4"/>
+              <circle cx="33.5" cy="20" r="2.2" fill="#34A853"/>
+              <path d="M18 31 Q11 36 12 42" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M42 31 Q49 36 48 42" fill="none" stroke="#111318" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="12" cy="43" r="3.2" fill="#111318"/>
+              <circle cx="48" cy="43" r="3.2" fill="#111318"/>
+              <path d="M25 53 L25 60 M35 53 L35 60" stroke="#111318" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="19" y="59" width="8" height="4.5" rx="2.2" fill="#FFFFFF" stroke="#111318" stroke-width="2"/>
+              <rect x="33" y="59" width="8" height="4.5" rx="2.2" fill="#FFFFFF" stroke="#111318" stroke-width="2"/>
+            </svg>
+          </div>
+          <span class="kwd-scout-text" id="kwScoutTip">Tap Claim Offer to track your 2% cash back</span>
+        </div>
       </div>
-      <p id="dealsResultCount" class="text-[11px] text-slate-400"></p>
-      <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <p id="dealsResultCount" class="kwd-result-count"></p>
+      <div id="dealsGrid" class="kwd-deals-grid"></div>
       <p class="text-[11px] text-slate-400">Claiming a deal inside this build is a <strong>demo</strong> — the cash-back engine is not live yet, so no real cash back is credited here. Prices can change on the store's own site.</p>
     </section>
 
@@ -3273,123 +3484,278 @@
     // 5. DEALS & IT HARDWARE
     // ---------------------------------------------------------
     // ---------------------------------------------------------
-    // 5. REAL DEALS — the wired specials (Dec-6 pipeline pull)
+    // 5. REAL DEALS — the wired specials (Dec-6 pipeline pull); NEW DESIGN 2026-12-16
     // ---------------------------------------------------------
-    let selectedDealFilter = 'all';
+    // --- Today's Specials — NEW DESIGN (owner's Gemini version, 2026-12-16),
+    //     wired to the REAL dealsData (Dec-6 pipeline pull, defined below).
+    //     Wallet pill + flying coin are a demo visualization — see the demo
+    //     note under the grid. Tips are computed from the real data only. ---
+    const kwDealsState = {
+      category: 'all',
+      store: 'all',
+      maxPrice: 0,
+      search: '',
+      claimedIds: new Set(),
+      walletTotal: 0
+    };
+    let kwDealsElsCache = null;
+    let kwDealsWired = false;
+    let kwDealsStoresReady = false;
+    let kwScoutTipsCache = null;
+    let kwScoutTipIdx = 0;
 
-    // --- Deals search + filter panel (owner spec 2026-12-14) ---
-    // Filters run over the existing specials data only (category / store / price).
-    let dealsSearchText = '';
-    let dealsStoreFilter = 'all';
-    let dealsMaxPrice = 0;
+    function kwDealEls() {
+      if (kwDealsElsCache) return kwDealsElsCache;
+      kwDealsElsCache = {
+        grid: document.getElementById('dealsGrid'),
+        count: document.getElementById('dealsResultCount'),
+        chips: document.getElementById('kwDealsChips'),
+        search: document.getElementById('kwDealsSearch'),
+        searchClear: document.getElementById('kwDealsSearchClear'),
+        filterBtn: document.getElementById('kwDealsFilterBtn'),
+        filterDot: document.getElementById('kwDealsFilterDot'),
+        filterPanel: document.getElementById('kwDealsFilterPanel'),
+        filterClose: document.getElementById('kwDealsFilterClose'),
+        catSel: document.getElementById('kwDealsFilterCategory'),
+        storeSel: document.getElementById('kwDealsFilterStore'),
+        priceSel: document.getElementById('kwDealsFilterPrice'),
+        resetBtn: document.getElementById('kwDealsFilterReset'),
+        walletPill: document.getElementById('kwWalletPill'),
+        walletAmount: document.getElementById('kwWalletAmount'),
+        scoutPill: document.getElementById('kwScoutPill'),
+        scoutTip: document.getElementById('kwScoutTip')
+      };
+      return kwDealsElsCache;
+    }
 
     function dealPriceNum(d) { return parseFloat(String(d.price || '').replace(/[^0-9.]/g, '')) || 0; }
+    function dealWasNum(d) { return parseFloat(String(d.was || '').replace(/[^0-9.]/g, '')) || 0; }
 
     function initDealsFilterOptions() {
-      const storeSel = document.getElementById('dealsFilterStore');
-      if (!storeSel || storeSel.options.length) return;
+      const storeSel = kwDealEls().storeSel;
+      if (!storeSel || kwDealsStoresReady) return;
+      kwDealsStoresReady = true;
       const stores = [...new Set(dealsData.map(d => d.store))].sort();
       storeSel.innerHTML = '<option value="all">All stores</option>' + stores.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
     }
 
     function getFilteredDeals() {
-      const q = dealsSearchText.trim().toLowerCase();
+      const q = kwDealsState.search.trim().toLowerCase();
       return dealsData.filter(d =>
-        (selectedDealFilter === 'all' || d.category === selectedDealFilter) &&
-        (dealsStoreFilter === 'all' || d.store === dealsStoreFilter) &&
-        (dealsMaxPrice <= 0 || dealPriceNum(d) <= dealsMaxPrice) &&
+        (kwDealsState.category === 'all' || d.category === kwDealsState.category) &&
+        (kwDealsState.store === 'all' || d.store === kwDealsState.store) &&
+        (kwDealsState.maxPrice <= 0 || dealPriceNum(d) <= kwDealsState.maxPrice) &&
         (!q || `${d.title} ${d.store} ${d.category}`.toLowerCase().includes(q))
       );
     }
 
-    function syncDealsFilterUi() {
-      const dot = document.getElementById('dealsFilterDot');
-      if (dot) dot.classList.toggle('hidden', !(dealsStoreFilter !== 'all' || dealsMaxPrice > 0));
+    function kwDealsSyncFilterUi() {
+      const e = kwDealEls();
+      const active = kwDealsState.store !== 'all' || kwDealsState.maxPrice > 0 || kwDealsState.category !== 'all';
+      if (e.filterDot) e.filterDot.classList.toggle('active', active);
+      if (e.chips) e.chips.querySelectorAll('.kwd-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.getAttribute('data-cat') === kwDealsState.category);
+      });
+      if (e.catSel) e.catSel.value = kwDealsState.category;
     }
-
-    function setDealsSearch(value) {
-      dealsSearchText = value || '';
-      renderDeals();
-    }
-
-    function setDealsStoreFilter(value) {
-      dealsStoreFilter = value;
-      renderDeals();
-    }
-
-    function setDealsMaxPrice(value) {
-      dealsMaxPrice = parseFloat(value) || 0;
-      renderDeals();
-    }
-
-    function toggleDealsFilterPanel(forceClose) {
-      const panel = document.getElementById('dealsFilterPanel');
-      if (!panel) return;
-      if (forceClose === true) panel.classList.add('hidden');
-      else panel.classList.toggle('hidden');
-    }
-
-    function resetDealsFilters() {
-      dealsSearchText = '';
-      dealsStoreFilter = 'all';
-      dealsMaxPrice = 0;
-      const si = document.getElementById('dealsSearchInput');
-      if (si) si.value = '';
-      const ss = document.getElementById('dealsFilterStore');
-      if (ss) ss.value = 'all';
-      const ps = document.getElementById('dealsFilterPrice');
-      if (ps) ps.value = '0';
-      filterDealsCategory('all');
-    }
-
 
     function renderDeals() {
-      const grid = document.getElementById('dealsGrid');
+      const e = kwDealEls();
+      const grid = e.grid;
       if (!grid) return;
+      kwDealsWire();
       initDealsFilterOptions();
       const filtered = getFilteredDeals();
-      const countEl = document.getElementById('dealsResultCount');
-      if (countEl) countEl.textContent = `Showing ${filtered.length} of ${dealsData.length} specials`;
-      syncDealsFilterUi();
+      if (e.count) e.count.textContent = `Showing ${filtered.length} of ${dealsData.length} specials`;
+      kwDealsSyncFilterUi();
       if (!filtered.length) {
-        const extraFilters = dealsSearchText.trim() !== '' || dealsStoreFilter !== 'all' || dealsMaxPrice > 0;
-        grid.innerHTML = `<p class="text-xs text-slate-500 col-span-full">${extraFilters ? 'No specials match your search and filters.' : 'No specials in this category yet.'}</p>`;
+        const extraFilters = kwDealsState.search.trim() !== '' || kwDealsState.store !== 'all' || kwDealsState.maxPrice > 0;
+        grid.innerHTML = `<div class="kwd-empty-state">${extraFilters ? 'No specials match your search and filters.' : 'No specials in this category yet.'}</div>`;
         return;
       }
-      grid.innerHTML = filtered.map(deal => `
-        <div class="glass-card rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-3">
+      grid.innerHTML = filtered.map((deal, idx) => {
+        const price = dealPriceNum(deal);
+        const was = dealWasNum(deal);
+        const pct = was > price && price > 0 ? Math.round(((was - price) / was) * 100) : 0;
+        const claimed = kwDealsState.claimedIds.has(deal.id);
+        return `
+        <article class="glass-card kwd-deal-card" style="animation-delay: ${idx * 28}ms" data-deal-id="${deal.id}">
           <div>
-            <p class="text-[10.5px] font-bold text-emerald-600 uppercase tracking-wide">${esc(deal.cashback)} · ${esc(deal.store)}</p>
-            <h4 class="font-bold text-slate-900 text-sm leading-snug mt-1">${esc(deal.title)}</h4>
-            <p class="text-sm mt-1.5"><span class="font-extrabold text-slate-900">${esc(deal.price)}</span>${deal.was ? ` <span class="line-through text-slate-400 text-xs">${esc(deal.was)}</span>` : ''}</p>
-            ${deal.compare ? `<p class="text-[11px] text-slate-500 mt-0.5">${esc(deal.compare)}</p>` : ''}
+            <div class="kwd-card-top">
+              <span class="kwd-store-tag">${esc(deal.cashback)} · ${esc(deal.store)}</span>
+              ${pct > 0 ? `<span class="kwd-save-badge">-${pct}%</span>` : ''}
+            </div>
+            <h4 class="kwd-product-title">${esc(deal.title)}</h4>
+            <p class="kwd-price-row"><span class="kwd-price-now">${esc(deal.price)}</span>${deal.was ? ` <span class="kwd-price-old">${esc(deal.was)}</span>` : ''}</p>
+            ${deal.compare ? `<p class="kwd-compare-line">${esc(deal.compare)}</p>` : ''}
           </div>
-          <button onclick="openClaimModal(${deal.id})" class="w-full py-2 rounded-full bg-slate-900 text-white text-xs font-bold active:scale-95 transition">Claim Offer</button>
-        </div>`).join('');
+          <button type="button" class="kwd-claim-btn${claimed ? ' claimed' : ''}" data-claim-id="${deal.id}">${claimed ? '2% Cash Back Active ✓' : 'Claim Offer'}</button>
+        </article>`;
+      }).join('');
     }
 
-    function filterDealsCategory(cat) {
-      selectedDealFilter = cat;
-      document.querySelectorAll('#dealFilterChips .kw-deal-chip').forEach(chip => {
-        chip.classList.toggle('active', chip.getAttribute('data-dealcat') === cat);
+    function kwFlyCoinToWallet(sourceEl, cashBackEarned) {
+      const e = kwDealEls();
+      if (!e.walletPill) return;
+      const addToWallet = () => {
+        kwDealsState.walletTotal += cashBackEarned;
+        if (e.walletAmount) e.walletAmount.textContent = kwDealsState.walletTotal.toFixed(2);
+        e.walletPill.classList.remove('bump');
+        void e.walletPill.offsetWidth;
+        e.walletPill.classList.add('bump');
+      };
+      if (!sourceEl) { addToWallet(); return; }
+      const start = sourceEl.getBoundingClientRect();
+      const end = e.walletPill.getBoundingClientRect();
+      const coin = document.createElement('div');
+      coin.className = 'kwd-flying-coin';
+      coin.textContent = '$';
+      coin.style.left = (start.left + start.width / 2 - 9) + 'px';
+      coin.style.top = (start.top + start.height / 2 - 9) + 'px';
+      document.body.appendChild(coin);
+      requestAnimationFrame(() => {
+        const dx = (end.left + end.width / 2) - (start.left + start.width / 2);
+        const dy = (end.top + end.height / 2) - (start.top + start.height / 2);
+        coin.style.transform = `translate(${dx}px, ${dy}px) scale(0.55)`;
+        coin.style.opacity = '0.2';
       });
-      const catSel = document.getElementById('dealsFilterCategory');
-      if (catSel) catSel.value = cat;
-      renderDeals();
+      setTimeout(() => { coin.remove(); addToWallet(); }, 620);
     }
 
+    function kwDealsClaim(deal, sourceEl) {
+      if (!deal || kwDealsState.claimedIds.has(deal.id)) return;
+      kwDealsState.claimedIds.add(deal.id);
+      const btn = sourceEl || document.querySelector(`#dealsGrid .kwd-claim-btn[data-claim-id="${deal.id}"]`);
+      if (btn) { btn.classList.add('claimed'); btn.textContent = '2% Cash Back Active ✓'; }
+      const cashBack = +(dealPriceNum(deal) * 0.02).toFixed(2);
+      kwFlyCoinToWallet(btn, cashBack);
+      const tip = kwDealEls().scoutTip;
+      if (tip) tip.textContent = `+$${cashBack.toFixed(2)} cash back locked on ${deal.store}`;
+    }
+
+    // The site's global search calls switchMainView('deals') + openClaimModal(id):
+    // in the new design there is no popup — reset the filters so the deal's card
+    // is on screen, scroll to it, and claim it in the new UI.
     function openClaimModal(dealId) {
       const deal = dealsData.find(d => d.id === dealId);
       if (!deal) return;
-      openKwModal('Claim Offer', `
-        <p class="text-[10.5px] font-bold text-emerald-600 uppercase tracking-wide">${esc(deal.cashback)} · ${esc(deal.store)}</p>
-        <h4 class="font-bold text-slate-900 text-sm leading-snug mt-1">${esc(deal.title)}</h4>
-        <p class="text-sm mt-1.5"><span class="font-extrabold text-slate-900">${esc(deal.price)}</span>${deal.was ? ` <span class="line-through text-slate-400 text-xs">${esc(deal.was)}</span>` : ''}</p>
-        <div class="mt-3 rounded-2xl bg-amber-50 border border-amber-200/70 p-3">
-          <p class="text-xs text-amber-800 leading-relaxed"><span class="kw-demo-pill">Demo</span>&nbsp; The rewards engine is not live yet, so claiming here is a demo only — no real cash back is credited. When the engine connects, this button will track the purchase through our store link.</p>
-        </div>
-        <button onclick="closeUniversalModal()" class="mt-4 w-full py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold">Got it</button>`)
-      
+      const e = kwDealEls();
+      kwDealsState.category = 'all';
+      kwDealsState.store = 'all';
+      kwDealsState.maxPrice = 0;
+      kwDealsState.search = '';
+      if (e.search) e.search.value = '';
+      if (e.searchClear) e.searchClear.classList.remove('visible');
+      if (e.storeSel) e.storeSel.value = 'all';
+      if (e.priceSel) e.priceSel.value = '0';
+      renderDeals();
+      const card = document.querySelector(`#dealsGrid [data-deal-id="${deal.id}"]`);
+      if (card && card.scrollIntoView) {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { /* scroll is cosmetic */ }
+      }
+      kwDealsClaim(deal, card ? card.querySelector('.kwd-claim-btn') : null);
+    }
+
+    // Deal Scout tips — computed from the real 38 specials only, nothing invented.
+    function kwScoutTips() {
+      if (kwScoutTipsCache) return kwScoutTipsCache;
+      const tips = [];
+      let best = null;
+      let bestSave = 0;
+      dealsData.forEach(d => {
+        const s = dealWasNum(d) - dealPriceNum(d);
+        if (s > bestSave) { bestSave = s; best = d; }
+      });
+      if (best) tips.push(`${best.title} saves $${bestSave.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+      const tea = dealsData.find(d => d.id === 1);
+      if (tea && dealWasNum(tea) > dealPriceNum(tea)) {
+        const pct = Math.round(((dealWasNum(tea) - dealPriceNum(tea)) / dealWasNum(tea)) * 100);
+        tips.push(`Tea Lights are ${pct}% off at ${tea.store}`);
+      }
+      tips.push('Tap Claim Offer to track your 2% cash back');
+      tips.push('Filter by store or max price to narrow the list');
+      kwScoutTipsCache = tips;
+      return tips;
+    }
+
+    function kwSearchHints() {
+      return ['Search specials...', "Try 'Aluminum pans'...", "Try 'Coffee urn'...", "Try 'Tealight candles'..."];
+    }
+
+    function kwRotateScoutTip() {
+      const e = kwDealEls();
+      if (!e.scoutTip) return;
+      const tips = kwScoutTips();
+      kwScoutTipIdx = (kwScoutTipIdx + 1) % tips.length;
+      e.scoutTip.textContent = tips[kwScoutTipIdx];
+    }
+
+    function kwDealsWire() {
+      if (kwDealsWired) return;
+      kwDealsWired = true;
+      const e = kwDealEls();
+      if (e.chips) e.chips.addEventListener('click', (ev) => {
+        const chip = ev.target.closest('.kwd-chip');
+        if (!chip) return;
+        kwDealsState.category = chip.getAttribute('data-cat') || 'all';
+        renderDeals();
+      });
+      if (e.grid) e.grid.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.kwd-claim-btn');
+        if (!btn) return;
+        const deal = dealsData.find(d => d.id === Number(btn.getAttribute('data-claim-id')));
+        kwDealsClaim(deal, btn);
+      });
+      if (e.search) e.search.addEventListener('input', () => {
+        kwDealsState.search = e.search.value || '';
+        if (e.searchClear) e.searchClear.classList.toggle('visible', kwDealsState.search.length > 0);
+        renderDeals();
+      });
+      if (e.searchClear) e.searchClear.addEventListener('click', () => {
+        kwDealsState.search = '';
+        e.search.value = '';
+        e.searchClear.classList.remove('visible');
+        e.search.focus();
+        renderDeals();
+      });
+      if (e.filterBtn && e.filterPanel) e.filterBtn.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        const open = e.filterPanel.classList.toggle('open');
+        e.filterBtn.setAttribute('aria-expanded', String(open));
+      });
+      if (e.filterClose && e.filterPanel) e.filterClose.addEventListener('click', () => {
+        e.filterPanel.classList.remove('open');
+        if (e.filterBtn) e.filterBtn.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('click', (ev) => {
+        if (e.filterPanel && e.filterPanel.classList.contains('open') &&
+            !e.filterPanel.contains(ev.target) && !(e.filterBtn && e.filterBtn.contains(ev.target))) {
+          e.filterPanel.classList.remove('open');
+          if (e.filterBtn) e.filterBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      if (e.catSel) e.catSel.addEventListener('change', () => { kwDealsState.category = e.catSel.value; renderDeals(); });
+      if (e.storeSel) e.storeSel.addEventListener('change', () => { kwDealsState.store = e.storeSel.value; renderDeals(); });
+      if (e.priceSel) e.priceSel.addEventListener('change', () => { kwDealsState.maxPrice = parseFloat(e.priceSel.value) || 0; renderDeals(); });
+      if (e.resetBtn) e.resetBtn.addEventListener('click', () => {
+        kwDealsState.category = 'all';
+        kwDealsState.store = 'all';
+        kwDealsState.maxPrice = 0;
+        kwDealsState.search = '';
+        if (e.search) e.search.value = '';
+        if (e.searchClear) e.searchClear.classList.remove('visible');
+        if (e.storeSel) e.storeSel.value = 'all';
+        if (e.priceSel) e.priceSel.value = '0';
+        renderDeals();
+      });
+      if (e.scoutPill) e.scoutPill.addEventListener('click', () => kwRotateScoutTip());
+      setInterval(() => {
+        kwRotateScoutTip();
+        if (e.search && document.activeElement !== e.search && !kwDealsState.search) {
+          const hints = kwSearchHints();
+          e.search.placeholder = hints[kwScoutTipIdx % hints.length];
+        }
+      }, 3000);
     }
 
     // ---------------------------------------------------------
