@@ -2276,7 +2276,7 @@
       <div class="glass-card rounded-3xl p-5 shadow-sm">
         <h3 class="font-bold text-slate-900 text-sm mb-1">Cash-Back Estimator</h3>
         <p class="text-xs text-slate-500 mb-3">Monthly spend: <strong class="text-slate-800" id="spendVal">$3,500</strong> → estimated yearly value <strong class="text-emerald-600" id="estVal">$1,090</strong></p>
-        <input id="spendRange" type="range" min="250" max="10000" step="250" value="3500" oninput="updateEstimator(this.value)" class="w-full accent-blue-600" />
+        <input id="spendRange" type="range" aria-label="Monthly spend amount" min="250" max="10000" step="250" value="3500" oninput="updateEstimator(this.value)" class="w-full accent-blue-600" />
       </div>
       <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
       <div id="cardCompareBox"></div>
@@ -2387,7 +2387,7 @@
             <button type="button" data-pin="1">1</button><button type="button" data-pin="2">2</button><button type="button" data-pin="3">3</button>
             <button type="button" data-pin="4">4</button><button type="button" data-pin="5">5</button><button type="button" data-pin="6">6</button>
             <button type="button" data-pin="7">7</button><button type="button" data-pin="8">8</button><button type="button" data-pin="9">9</button>
-            <button type="button" data-pin="clr">C</button><button type="button" data-pin="0">0</button><button type="button" data-pin="del">⌫</button>
+            <button type="button" data-pin="clr">C</button><button type="button" data-pin="0">0</button><button type="button" data-pin="del" aria-label="Delete digit">⌫</button>
           </div>
           <p class="kwm-lock-msg" id="kwmLockMsg"></p>
         </div>
@@ -2548,7 +2548,7 @@
         <h2>Changes to this policy</h2>
         <p>If this policy changes, the updated version will be posted on this page with a new "last updated" date.</p>
         <h2>Contact</h2>
-        <p>Questions about this policy: contact Kosher Web at <em>[contact email — to be added by the site owner]</em>.</p>
+        <p>Questions about this policy: contact Kosher Web at <a href="mailto:kosherweb305@gmail.com">kosherweb305@gmail.com</a>.</p>
         <p class="legal-muted" style="margin-top:24px"><a onclick="closeLegalPage('privacy')">← Back to Kosher Web</a> · <a onclick="closeLegalPage('privacy');openLegalPage('disclosure')">Affiliate Disclosure</a></p>
       </div>
     </div>
@@ -4034,7 +4034,7 @@
               <button
                 onclick="event.stopPropagation(); stepPropertyPhoto('${prop.id}', -1)"
                 class="liquid-glass-arrow absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center"
-                title="Previous photo"
+                title="Previous photo" aria-label="Previous photo"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
               </button>
@@ -4043,7 +4043,7 @@
               <button
                 onclick="event.stopPropagation(); stepPropertyPhoto('${prop.id}', 1)"
                 class="liquid-glass-arrow absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center"
-                title="Next photo"
+                title="Next photo" aria-label="Next photo"
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
               </button>
@@ -4239,15 +4239,15 @@
             <h3 class="text-base font-bold text-slate-900">${prop.title}</h3>
             <p class="text-xs text-slate-500">${prop.location} · <strong class="text-blue-600">${prop.price}</strong></p>
           </div>
-          <button onclick="closeUniversalModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+          <button onclick="closeUniversalModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
         </div>
         <div class="relative h-64 sm:h-80 rounded-2xl overflow-hidden bg-slate-900">
           <span class="kw-sample-badge absolute top-3 left-3 z-10 shadow">Sample listing</span>
-          <img id="lightbox-img" src="${prop.photos[prop.photoIndex]}" class="w-full h-full object-cover ken-burns-active" />
-          <button onclick="cycleLightboxImg('${prop.id}', -1)" class="liquid-glass-arrow absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center">
+          <img id="lightbox-img" src="${prop.photos[prop.photoIndex]}" alt="${prop.title}" class="w-full h-full object-cover ken-burns-active" />
+          <button onclick="cycleLightboxImg('${prop.id}', -1)" aria-label="Previous photo" class="liquid-glass-arrow absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
-          <button onclick="cycleLightboxImg('${prop.id}', 1)" class="liquid-glass-arrow absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center">
+          <button onclick="cycleLightboxImg('${prop.id}', 1)" aria-label="Next photo" class="liquid-glass-arrow absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full flex items-center justify-center">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
@@ -4270,6 +4270,7 @@
       const lbImg = document.getElementById('lightbox-img');
       if (prop && lbImg) {
         lbImg.src = prop.photos[prop.photoIndex];
+        lbImg.alt = prop.title;
         lbImg.classList.remove('ken-burns-active');
         void lbImg.offsetWidth;
         lbImg.classList.add('ken-burns-active');
@@ -4291,7 +4292,7 @@
                 <h3 class="text-base font-extrabold text-slate-900">${prop.brokerNames[0]}</h3>
               </div>
             </div>
-            <button onclick="closeUniversalModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
+            <button onclick="closeUniversalModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">✕</button>
           </div>
           <div class="mt-4 p-4 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2 text-xs">
             <div class="flex justify-between"><span class="text-slate-500">Property:</span><strong class="text-slate-900">${prop.title}</strong></div>
@@ -4737,7 +4738,7 @@
     }
 
     function renderSkverDirectory() {
-      const q = (document.getElementById('skverSearchField')?.value || '').trim().toLowerCase();
+      const q = (document.getElementById('skverDirectorySearch')?.value || '').trim().toLowerCase();
       const sections = buildDirSections()
         .map(sec => ({ ...sec, providers: sec.providers.filter(p => !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || sec.title.toLowerCase().includes(q)) }))
         .filter(sec => sec.providers.length > 0);
@@ -5217,7 +5218,7 @@
  },
  {
   "id": 9,
-  "title": "Esquirla 20 Pack Aluminum Pans, Disposable Table Deep Pans Great for Indoor Outdoot Use - BBQ Party, Baking, Cooking, Heating, Storing -13.58x8.86",
+  "title": "Esquirla 20 Pack Aluminum Pans, Disposable Table Deep Pans Great for Indoor Outdoor Use - BBQ Party, Baking, Cooking, Heating, Storing -13.58x8.86",
   "store": "Walmart - Esquirla",
   "category": "home",
   "price": "$16.84",
@@ -5947,7 +5948,7 @@
   "category": "Pharmacy",
   "address": "728 N Main St, New Square, NY",
   "phone": "(845) 354-9320",
-  "website": "http://www.pharmacyplus.com/"
+  "website": "https://www.pharmacyplus.com/"
  },
  {
   "name": "Lincoln Outerwear",
@@ -5982,21 +5983,21 @@
   "category": "Groceries",
   "address": "27 Orchard St, Monsey, NY",
   "phone": "(845) 425-2266",
-  "website": "http://www.rocklandkosher.com/"
+  "website": "https://www.rocklandkosher.com/"
  },
  {
   "name": "Newday Market",
   "category": "Groceries",
   "address": "320 Saddle River Rd, Monsey, NY",
   "phone": "(845) 414-3000",
-  "website": "http://www.newdaymonsey.com/"
+  "website": "https://www.newdaymonsey.com/"
  },
  {
   "name": "Mottys Supermarket",
   "category": "Groceries",
   "address": "18 College Rd, Monsey, NY",
   "phone": "(845) 356-5310",
-  "website": "http://www.mottyskosher.com/"
+  "website": "https://www.mottyskosher.com/"
  },
  {
   "name": "De Best Market",
@@ -6024,7 +6025,7 @@
   "category": "Pharmacy",
   "address": "240 N Main St, Spring Valley, NY",
   "phone": "(845) 624-5200",
-  "website": "http://medwizrx.com/"
+  "website": "https://medwizrx.com/"
  },
  {
   "name": "Eckerson Drugs",
@@ -6045,7 +6046,7 @@
   "category": "Groceries",
   "address": "20 Mezritch Rd, Spring Valley, NY",
   "phone": "(845) 354-5400",
-  "website": "http://www.pineapplekosher.com/"
+  "website": "https://www.pineapplekosher.com/"
  },
  {
   "name": "M&S Kollel Grocery",
@@ -6931,7 +6932,7 @@ const KW_TOOLS = {
           {"name": "Coach Metropolitan Workbag", "shortName": "Coach Metropolitan Workbag", "chip": "Expensive Gifts", "type": "Leather briefcase / work bag", "summary": "Coach's streamlined glovetanned-leather work bag with a 16-inch laptop sleeve, priced on coach.com.", "specs": ["Crafted of glovetanned leather", "Interior sleeve holds a 16\" laptop", "Multifunctional pockets for daily essentials", "Dual-zipper lock, top handles and detachable webbing strap"], "price": "$495.00", "store": "Coach", "sourceUrl": "https://www.coach.com/products/metropolitan-workbag/CY795.html?frp=CY795+BLK", "img": "assets/items/gifts/coach-metropolitan-workbag.jpg", "imgKind": "photo"},
           {"name": "Diptyque Holiday Edition Set of 5 Miniature Candles - Pre-composed", "shortName": "Diptyque Set of 5 Miniature Candles", "chip": "Expensive Gifts", "type": "Luxury candle gift set", "summary": "Diptyque's limited-edition holiday set of five miniature candles, priced on Diptyque's US site.", "specs": ["Limited edition, holiday set", "Set of 5 miniature candles, pre-composed", "Miniature size 1.2 oz each"], "price": "$118.00", "store": "NICHE BEAUTY", "sourceUrl": "https://www.niche-beauty.com/en-us/products/diptyque-set-of-5-miniature-candles-holiday-edition-pre-composed/302-754?origin=recommended", "img": "assets/items/gifts/diptyque-set-of-5-miniature-candles.jpg", "imgKind": "photo"},
           {"name": "Diptyque Baies (Berries) Classic Candle", "shortName": "Diptyque Baies Classic Candle", "chip": "Expensive Gifts", "type": "Luxury scented candle", "summary": "Diptyque's best-selling Baies classic candle, blackcurrant and rose, priced on Diptyque's US site.", "specs": ["Classic size 6.7 oz (190g)", "Scent notes of fresh-picked blackcurrants with rose accents", "Classic size listed at about 50 hours burn time", "Made in France and refillable"], "price": "$90.00", "store": "Diptyque Paris", "sourceUrl": "https://us.diptyqueparis.com/en-us/products/classic-candle-baies-berries-b2", "img": "assets/items/gifts/diptyque-baies-classic-candle.jpg", "imgKind": "photo"},
-          {"name": "Reed & Barton Handled 16in Cocktail Serving Tray in Fine Silverplate", "shortName": "Reed & Barton Silverplate Serving Tray", "chip": "Expensive Gifts", "type": "Silverplate serving tray", "summary": "Reed & Barton's handled 16-inch silverplate cocktail tray, priced at SendAFrame.", "specs": ["16-inch handled serving tray", "Fine silverplate", "Elegantly braided border", "Baroque handles"], "price": "$119.95", "store": "SendAFrame", "sourceUrl": "https://wwww.sendaframe.com/i30/item:40640", "img": "assets/items/gifts/reed-barton-silver-tray.jpg", "imgKind": "photo"},
+          {"name": "Reed & Barton Handled 16in Cocktail Serving Tray in Fine Silverplate", "shortName": "Reed & Barton Silverplate Serving Tray", "chip": "Expensive Gifts", "type": "Silverplate serving tray", "summary": "Reed & Barton's handled 16-inch silverplate cocktail tray, priced at SendAFrame.", "specs": ["16-inch handled serving tray", "Fine silverplate", "Elegantly braided border", "Baroque handles"], "price": "$119.95", "store": "SendAFrame", "sourceUrl": "https://www.sendaframe.com/i30/item:40640", "img": "assets/items/gifts/reed-barton-silver-tray.jpg", "imgKind": "photo"},
           {"name": "Manopoulos 15-inch Walnut and Oak Backgammon Set - Brown (GammonVillage Exclusive)", "shortName": "Manopoulos Walnut & Oak Backgammon Set", "chip": "Expensive Gifts", "type": "Wooden backgammon set", "summary": "Manopoulos handcrafted 15-inch walnut and oak backgammon set, made for US retailer GammonVillage. Replaces the AUD-priced ChessWorld Australia 3-in-1 listing (see corrections report).", "specs": ["15-inch walnut and oak wood case, brown", "Size closed 15\" x 9\" x 2-1/8\"; open 15\" x 18\" x 1-1/16\"", "Designed with Manopoulos craftsmen, exclusive to GammonVillage", "GammonVillage Item #5386; list price $230.00"], "price": "$185.00", "store": "GammonVillage", "sourceUrl": "https://www.gammonvillage.com/backgammon-shop/backgammon-sets/backgammon-boards-wood-medium/15inch_walnut_and_oak_backgammon_set_brown.cfm", "img": "assets/items/gifts/manopoulos-walnut-oak-backgammon-set.jpg", "imgKind": "photo"},
           {"name": "Things Remembered Engraved Floral Jeweled Wedding Gift Set", "shortName": "Things Remembered Engraved Wedding Gift Set", "chip": "Custom", "type": "Engraved wedding gift set", "summary": "Things Remembered's engravable flutes and cake set in a lined gift box, sale-priced at David's Bridal.", "specs": ["Includes two flutes, a cake knife and a cake server", "Made of glass, pewter alloy and stainless steel", "Flutes engrave up to 4 lines of 20 characters; server up to 3 lines of 30; knife up to 2 lines of 30", "Comes in a lined gift box"], "price": "$261.25", "store": "David's Bridal", "sourceUrl": "https://www.davidsbridal.com/product/engraved-floral-jeweled-wedding-gift-set-43992", "img": "assets/items/gifts/things-remembered-engraved-wedding-set.jpg", "imgKind": "photo"},
           {"name": "Things Remembered Engraved Wedding Flute and Cake Server Set", "shortName": "Things Remembered Flute & Cake Server Set", "chip": "Custom", "type": "Engraved wedding gift set", "summary": "Things Remembered's engravable five-piece infinity wedding set — flutes, cake server and knife, and a keepsake ornament — at David's Bridal. Replaces the Etsy Lyndon dessert set, whose product photo could not be retrieved (see corrections report).", "specs": ["Set of 5: pair of champagne flutes, cake server, serving knife and keepsake ornament", "Flutes engrave up to 4 lines of 20 characters; server and knife up to 3 lines of 30", "Exclusively designed by Things Remembered", "Comes in a custom gift box"], "price": "$198.00", "store": "David's Bridal", "sourceUrl": "https://www.davidsbridal.com/product/engraved-wedding-flute-and-cake-server-set-41685", "img": "assets/items/gifts/things-remembered-flute-cake-server-set.jpg", "imgKind": "photo"},
@@ -7574,7 +7575,7 @@ const KW_TOOLS = {
         return div.innerHTML;
       } catch (e) { return esc(html); }
     }
-    function stripTags(html) { var d = document.createElement('div'); d.innerHTML = String(html || ''); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+    function stripTags(html) { var d = document.createElement('div'); d.innerHTML = String(html || '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/(p|div|li|ul|ol|h[1-6]|blockquote|tr)>/gi, ' '); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
 
     /* ---------------- sample data (seed) ---------------- */
     var LABELS = [
@@ -8394,12 +8395,12 @@ const KW_TOOLS = {
           '<div class="kwm-toolbar-rt" role="toolbar" aria-label="Formatting">' +
             '<button type="button" class="kwm-rt-circle" data-wact="focusbody" title="Write message" aria-label="Write message">✉</button>' +
             '<button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="strikeThrough"><s>S</s></button>' +
-            '<select data-role="fontsize" title="Font size"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Huge</option></select>' +
-            '<input type="color" data-role="fontcolor" value="#202124" title="Text color" style="width:28px;height:28px;border:none;background:none;padding:0">' +
+            '<select data-role="fontsize" title="Font size" aria-label="Font size"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Huge</option></select>' +
+            '<input type="color" data-role="fontcolor" value="#202124" title="Text color" aria-label="Text color" style="width:28px;height:28px;border:none;background:none;padding:0">' +
             '<button type="button" data-cmd="insertUnorderedList" title="Bulleted list">•≡</button><button type="button" data-cmd="insertOrderedList" title="Numbered list">1≡</button>' +
             '<button type="button" data-cmd="formatBlock" data-arg="blockquote" title="Quote">❝</button><button type="button" data-cmd="removeFormat" title="Remove formatting">T̶x</button>' +
             '<button type="button" data-wact="template" title="Templates">📄</button>' +
-            '<input type="file" multiple class="hidden" data-role="file">' +
+            '<input type="file" multiple class="hidden" data-role="file" aria-label="Attach files">' +
           '</div>' +
           '<div class="kwm-editor" contenteditable="true" data-ph="Write your message (demo)…"></div>' +
           '<div class="kwm-comp-atts" data-role="atts"></div>' +
@@ -8408,7 +8409,7 @@ const KW_TOOLS = {
           '<button type="button" class="kwm-foot-ico" data-wact="attach" title="Attach files" aria-label="Attach files">📎</button>' +
           '<button type="button" class="kwm-foot-ico" data-wact="image" title="Insert image" aria-label="Insert image">🖼</button>' +
           '<button type="button" class="kwm-foot-ico" data-wact="link" title="Insert link" aria-label="Insert link">🔗</button>' +
-          '<select data-role="signature" title="Signature" style="font-size:11.5px;padding:5px;border:1px solid var(--kwm-line);border-radius:8px">' + state.settings.signatures.map(function (s) { return '<option value="' + s.id + '"' + (s.id === state.settings.signatureId ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
+          '<select data-role="signature" title="Signature" aria-label="Signature" style="font-size:11.5px;padding:5px;border:1px solid var(--kwm-line);border-radius:8px">' + state.settings.signatures.map(function (s) { return '<option value="' + s.id + '"' + (s.id === state.settings.signatureId ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
           '<span class="kwm-foot-note" data-role="saved"></span>' +
           '<span class="kwm-foot-note" data-role="attsize"></span>' +
           '<span class="kwm-send-group" style="margin-left:auto"><button type="button" class="kwm-send-main" data-wact="send">➤ Send</button><button type="button" class="kwm-send-arrow" data-wact="schedule" aria-label="Schedule send">▾</button></span>' +
@@ -8544,7 +8545,7 @@ const KW_TOOLS = {
       var el = winEl(win); if (!el) return;
       var box = el.querySelector('[data-role="atts"]');
       box.innerHTML = win.attachments.map(function (a, i) {
-        return '<div class="kwm-comp-att">' + (a.thumb ? '<img src="' + a.thumb + '" alt="">' : '<span class="kwm-att-ico" style="background:#5f6368;width:26px;height:26px;border-radius:50%;font-size:8px">' + esc((a.type || 'file').slice(0, 3).toUpperCase()) + '</span>') +
+        return '<div class="kwm-comp-att">' + (a.thumb ? '<img src="' + a.thumb + '" alt="Attachment preview">' : '<span class="kwm-att-ico" style="background:#5f6368;width:26px;height:26px;border-radius:50%;font-size:8px">' + esc((a.type || 'file').slice(0, 3).toUpperCase()) + '</span>') +
           '<span style="flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(a.name) + '</span><span style="color:#80868b">' + esc(fmtBytes(a.size)) + '</span>' +
           (win.mode === 'forward' ? '<label style="font-size:11px"><input type="checkbox" data-keep="' + i + '"' + (a.keep !== false ? ' checked' : '') + '> keep</label>' : '') +
           '<span class="kwm-att-prog"><i style="width:' + (a.progress == null ? 100 : a.progress) + '%"></i></span>' +
