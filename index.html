@@ -1257,6 +1257,194 @@
       #view-messages * { animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
     }
   </style>
+  <style id="kwbmStyle">
+    /* =========================================================
+       BOT MOTION (kwbm) — styling for the shared motion engine
+       (window.kwBotMotion) that drives the hand-drawn companion
+       bots. Owner video, 2026-12-16: the bot "changes position
+       when needed". The engine sets transform on the bot root
+       (.kwbm-mover), a data-kwbm-pose attribute for arm poses,
+       and .kwbm-act-* classes for whole-body actions. All motion
+       is transform/opacity only, spring easing throughout.
+       ========================================================= */
+    .kwbm-mover { transition: transform 600ms cubic-bezier(0.22,1.35,0.36,1); will-change: transform; }
+    .kwbm-noanim { transition: none !important; }
+    .kwbm-walking .kwm-bot-svg, .kwbm-walking .kwe-bot-svg { animation: kwbmWalkBob 0.3s ease-in-out infinite; }
+    @keyframes kwbmWalkBob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+    .kwbm-act-bounce .kwm-bot-svg, .kwbm-act-bounce .kwe-bot-svg { animation: kwbmBounceSvg 0.6s cubic-bezier(0.22,1.35,0.36,1) both; }
+    @keyframes kwbmBounceSvg { 0%,100% { transform: translateY(0); } 35% { transform: translateY(-8px); } 62% { transform: translateY(0); } 80% { transform: translateY(-3px); } }
+    .kwbm-act-jump .kwm-bot-svg, .kwbm-act-jump .kwe-bot-svg { animation: kwbmJumpSvg 0.65s cubic-bezier(0.22,1.35,0.36,1) both; }
+    @keyframes kwbmJumpSvg { 0% { transform: translateY(0) scaleY(1); } 18% { transform: translateY(2px) scaleY(0.9); } 48% { transform: translateY(-17px) scaleY(1.04); } 78% { transform: translateY(0) scaleY(0.94); } 100% { transform: translateY(0) scaleY(1); } }
+    .kwbm-act-crouch .kwm-bot-svg, .kwbm-act-crouch .kwe-bot-svg { animation: kwbmCrouchSvg 0.7s ease-in-out both; }
+    @keyframes kwbmCrouchSvg { 0%,100% { transform: translateY(0) scaleY(1); } 35%,65% { transform: translateY(6px) scaleY(0.8); } }
+    .kwbm-act-dance .kwm-bot-svg, .kwbm-act-dance .kwe-bot-svg { animation: kwbmDanceSvg 1.4s ease-in-out both; }
+    @keyframes kwbmDanceSvg { 0%,100% { transform: rotate(0deg) translateY(0); } 15% { transform: rotate(-5deg) translateY(-4px); } 30% { transform: rotate(4deg) translateY(0); } 45% { transform: rotate(-4deg) translateY(-5px); } 60% { transform: rotate(5deg) translateY(0); } 78% { transform: rotate(-3deg) translateY(-3px); } }
+
+    /* Messages bot poses — arms are SVG paths; transform origins in
+       viewBox px, the same pattern as the existing .wave rule. */
+    .kwm-bot .kwm-bot-arm, .kwm-bot .kwm-bot-arm2 { transition: transform 0.35s cubic-bezier(0.22,1.35,0.36,1); }
+    .kwm-bot[data-kwbm-pose="point-left"] .kwm-bot-arm { transform: rotate(-52deg); transform-origin: 22px 78px; }
+    .kwm-bot[data-kwbm-pose="point-right"] .kwm-bot-arm2 { transform: rotate(24deg); transform-origin: 92px 70px; }
+    .kwm-bot[data-kwbm-pose="hands-up"] .kwm-bot-arm { transform: rotate(-125deg); transform-origin: 22px 78px; }
+    .kwm-bot[data-kwbm-pose="hands-up"] .kwm-bot-arm2 { transform: rotate(-18deg); transform-origin: 92px 70px; }
+    .kwm-bot[data-kwbm-pose="hands-down"] .kwm-bot-arm { transform: rotate(14deg); transform-origin: 22px 78px; }
+    .kwm-bot[data-kwbm-pose="hands-down"] .kwm-bot-arm2 { transform: rotate(58deg); transform-origin: 92px 70px; }
+
+    /* Email bot poses (staged build) — arms are SVG groups with
+       fill-box origins, matching the existing .kwe-bot-arm setup.
+       The card sits to the bot's left, so point-left aims at it. */
+    .kwe-bot-arm-l { transform-box: fill-box; transform-origin: 50% 10%; transition: transform 300ms cubic-bezier(0.34,1.56,0.64,1); }
+    .kwe-bot[data-kwbm-pose="point-left"] .kwe-bot-arm-l { transform: rotate(118deg); }
+    .kwe-bot[data-kwbm-pose="point-right"] .kwe-bot-arm { transform: rotate(-118deg); }
+    .kwe-bot[data-kwbm-pose="hands-up"] .kwe-bot-arm-l { transform: rotate(135deg); }
+    .kwe-bot[data-kwbm-pose="hands-up"] .kwe-bot-arm { transform: rotate(-135deg); }
+    .kwe-bot[data-kwbm-pose="hands-down"] .kwe-bot-arm-l { transform: rotate(-8deg); }
+    .kwe-bot[data-kwbm-pose="hands-down"] .kwe-bot-arm { transform: rotate(8deg); }
+    .kwe-bot[data-kwbm-pose="wave"] .kwe-bot-arm { animation: kweBotWaveArm 0.45s ease-in-out 3; }
+    @keyframes kweBotWaveArm { 0%,100% { transform: rotate(-102deg); } 50% { transform: rotate(-146deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kwbm-mover { transition: none !important; }
+      .kwbm-walking .kwm-bot-svg, .kwbm-walking .kwe-bot-svg,
+      .kwbm-act-bounce .kwm-bot-svg, .kwbm-act-bounce .kwe-bot-svg,
+      .kwbm-act-jump .kwm-bot-svg, .kwbm-act-jump .kwe-bot-svg,
+      .kwbm-act-crouch .kwm-bot-svg, .kwbm-act-crouch .kwe-bot-svg,
+      .kwbm-act-dance .kwm-bot-svg, .kwbm-act-dance .kwe-bot-svg,
+      .kwe-bot[data-kwbm-pose="wave"] .kwe-bot-arm { animation: none !important; }
+      .kwm-bot .kwm-bot-arm, .kwm-bot .kwm-bot-arm2, .kwe-bot-arm-l { transition: none !important; }
+    }
+  </style>
+  <script>
+  /* ============================================================
+     BOT MOTION ENGINE (kwbm) — shared by the hand-drawn companion
+     bots (the Messages bot in both builds; the email-section bot
+     in the staged build). Owner video, 2026-12-16 ("Kosher Web
+     Live Companion — Full Motion & Dance Stage"): the companion
+     changes position WHEN NEEDED and performs short moves —
+     travel to named positions, arm poses, bounce / jump / crouch
+     / dance — with a speech bubble. This engine is the site's own
+     implementation of that behavior: vanilla JS, transform and
+     opacity only, spring easing cubic-bezier(0.22,1.35,0.36,1).
+
+     window.kwBotMotion(root, opts) -> instance:
+       goTo(name)     promise; walks the bot to a named position
+       teleport(name) jump-cut to a position (no transition)
+       pose(name)     set/clear an arm pose (data-kwbm-pose attr)
+       act(name)      promise; bounce | jump | crouch | dance
+       perform(steps) promise; queued sequence of steps, never
+                      overlapping: {go:name} {pose:name, hold:ms}
+                      {act:name} {say:text, ms} {wait:ms} or a
+                      function(api) executed in order
+       say(text, ms)  via the bot's own bubble (opts.say)
+       position()     current position name; busy(); reduced()
+     opts: { positions: {name: {x, y}}, say: fn(text, ms) }.
+     Positions are px offsets from the bot's home spot, inside
+     its own stage — the bot never roams the page.
+     prefers-reduced-motion: no travel and no dance — the bot
+     stays home; the speech bubble still works.
+     ============================================================ */
+  (function () {
+    'use strict';
+    if (window.kwBotMotion) return;
+    function reducedMotion() {
+      try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+      catch (e) { return false; }
+    }
+    var ACT_MS = { bounce: 620, jump: 670, crouch: 720, dance: 1450 };
+    window.kwBotMotion = function (root, opts) {
+      opts = opts || {};
+      if (!root) return null;
+      var positions = opts.positions || {};
+      if (!positions.home) positions.home = { x: 0, y: 0 };
+      var sayFn = typeof opts.say === 'function' ? opts.say : function () {};
+      root.classList.add('kwbm-mover');
+      var cur = 'home', poseName = null, queue = [], running = false;
+      function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+      function applyPos(name, instant) {
+        var p = positions[name] || positions.home;
+        if (instant) root.classList.add('kwbm-noanim');
+        root.style.transform = 'translate(' + p.x + 'px, ' + p.y + 'px)';
+        if (instant) { void root.offsetWidth; root.classList.remove('kwbm-noanim'); }
+        cur = name;
+      }
+      function goDur(name) {
+        var a = positions[cur] || positions.home, b = positions[name] || positions.home;
+        var d = Math.sqrt(Math.pow(b.x - a.x, 2) + Math.pow(b.y - a.y, 2));
+        return Math.max(240, Math.min(640, Math.round(d * 9)));
+      }
+      function goTo(name) {
+        if (!positions[name]) name = 'home';
+        if (reducedMotion() || name === cur) return Promise.resolve();
+        var dur = goDur(name);
+        root.classList.add('kwbm-walking');
+        root.style.transitionDuration = dur + 'ms';
+        applyPos(name, false);
+        return wait(dur).then(function () { root.classList.remove('kwbm-walking'); });
+      }
+      function teleport(name) {
+        if (!positions[name]) name = 'home';
+        if (reducedMotion()) return;
+        applyPos(name, true);
+      }
+      function pose(name) {
+        poseName = name || null;
+        if (poseName) root.setAttribute('data-kwbm-pose', poseName);
+        else root.removeAttribute('data-kwbm-pose');
+      }
+      function act(name) {
+        if (reducedMotion()) return Promise.resolve();
+        if (name === 'dance') return dance();
+        var ms = ACT_MS[name];
+        if (!ms) return Promise.resolve();
+        root.classList.add('kwbm-act-' + name);
+        return wait(ms).then(function () { root.classList.remove('kwbm-act-' + name); });
+      }
+      function dance() {
+        root.classList.add('kwbm-act-dance');
+        pose('hands-up');
+        var chain = goTo('dance-left')
+          .then(function () { pose('hands-down'); return goTo('dance-right'); })
+          .then(function () { pose('hands-up'); return goTo('home'); });
+        return Promise.all([chain, wait(ACT_MS.dance)]).then(function () {
+          root.classList.remove('kwbm-act-dance');
+          pose(null);
+        });
+      }
+      function runStep(step) {
+        if (typeof step === 'function') { try { step(api); } catch (e) {} return Promise.resolve(); }
+        if (!step) return Promise.resolve();
+        if (step.go) return goTo(step.go);
+        if (step.act) return act(step.act);
+        if (step.say) { sayFn(step.say, step.ms); return Promise.resolve(); }
+        if (typeof step.wait === 'number') return wait(step.wait);
+        if ('pose' in step) { pose(step.pose); return step.hold ? wait(step.hold) : Promise.resolve(); }
+        return Promise.resolve();
+      }
+      function pump() {
+        if (running) return;
+        var batch = queue.shift();
+        if (!batch) return;
+        running = true;
+        var chain = Promise.resolve();
+        batch.steps.forEach(function (s) { chain = chain.then(function () { return runStep(s); }); });
+        chain.then(function () { running = false; batch.done(); pump(); });
+      }
+      function perform(steps) {
+        return new Promise(function (resolve) { queue.push({ steps: steps || [], done: resolve }); pump(); });
+      }
+      var api = {
+        goTo: goTo, teleport: teleport, pose: pose, act: act, perform: perform,
+        say: function (t, ms) { sayFn(t, ms); },
+        position: function () { return cur; },
+        poseName: function () { return poseName; },
+        busy: function () { return running || queue.length > 0; },
+        reduced: reducedMotion,
+        root: root
+      };
+      return api;
+    };
+  })();
+  </script>
 </head>
 <body class="pb-28">
 
@@ -7816,6 +8004,7 @@ const KW_TOOLS = {
         '<textarea id="kwmReplyText" placeholder="Write a reply (demo — stays on this device)"></textarea>' +
         '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="kwm-tool-btn" id="kwmReplySend" style="background:#1a73e8;color:#fff;border-color:#1a73e8;padding:7px 16px">Send</button><button type="button" class="kwm-tool-btn" id="kwmReplyAll">Reply All</button></div></div>';
       wireThread(t);
+      if (ev) botPointAtBanner(t.id);
     }
     function wireThread(t) {
       var body = $('kwmThreadBody');
@@ -7945,6 +8134,36 @@ const KW_TOOLS = {
       b.classList.remove('hidden'); b.classList.add('wave');
       botSay('Sent! ✓ (demo)', 3500);
       setTimeout(function () { b.classList.remove('wave'); }, 1700);
+      if (kwmMotion) kwmMotion.perform([{ act: 'bounce' }]);
+    }
+
+    /* Bot motion (kwbm engine, owner video 2026-12-16): the companion
+       changes position when needed — it walks in from the left edge to
+       make its announcement, bounces when a message is sent (botWave
+       above), and steps over to point at a thread's calendar banner. */
+    var kwmMotion = null;
+    if (window.kwBotMotion) {
+      kwmMotion = window.kwBotMotion($('kwmBot'), {
+        positions: { home: { x: 0, y: 0 }, edge: { x: -96, y: 0 }, banner: { x: 22, y: -18 }, 'dance-left': { x: -12, y: 0 }, 'dance-right': { x: 12, y: 0 } },
+        say: function (t, ms) { botSay(t, ms); }
+      });
+      window.kwMessagesBotMotion = kwmMotion;
+    }
+    function botAnnounce(line) {
+      var b = $('kwmBot'); if (!b) return;
+      if (kwmMotion && !kwmMotion.reduced()) {
+        kwmMotion.teleport('edge');
+        botSay(line, 7000);
+        kwmMotion.perform([{ go: 'home' }]);
+      } else botSay(line, 7000);
+    }
+    var kwmBannerPointedFor = null;
+    function botPointAtBanner(threadId) {
+      if (!kwmMotion || kwmBannerPointedFor === threadId) return;
+      var b = $('kwmBot');
+      if (!b || b.classList.contains('hidden')) return;
+      kwmBannerPointedFor = threadId;
+      kwmMotion.perform([{ go: 'banner' }, { pose: 'point-right', hold: 1100 }, { pose: null }, { go: 'home' }]);
     }
 
     /* ---------------- composer ---------------- */
@@ -8555,7 +8774,7 @@ const KW_TOOLS = {
         setTimeout(function () { sk.classList.add('hidden'); list.style.visibility = ''; moveGlider(); }, 600);
       } else { moveGlider(); }
       var urgent = store.folderThreads('inbox').find(function (t) { return t.unread && t.important; });
-      if (urgent) botSay('Urgent: “' + urgent.subject + '” — from ' + urgent.messages[urgent.messages.length - 1].from.name + '.', 7000);
+      if (urgent) botAnnounce('Urgent: “' + urgent.subject + '” — from ' + urgent.messages[urgent.messages.length - 1].from.name + '.', 7000);
     }
     function kwmOnLeave() {
       if (ui.savedTitle) document.title = ui.savedTitle;
