@@ -1012,9 +1012,10 @@
     .kwm-menu button { text-align:left; padding:8px 10px; border-radius:10px; font-size:12.5px; color:var(--kwm-ink); background:none; border:none; cursor:pointer; }
     .kwm-menu button:hover { background:rgba(26,115,232,0.08); }
 
-    .kwm-shell { border-radius:24px; display:grid; grid-template-columns:204px minmax(0,1fr); overflow:hidden; padding:0; }
-    @media (max-width:820px){ .kwm-shell { grid-template-columns:58px minmax(0,1fr); } .kwm-rail .kwm-folder-name, .kwm-rail-label, .kwm-rail-labels, .kwm-rail-note { display:none; } .kwm-folder { justify-content:center; } }
-    .kwm-rail { background:rgba(255,255,255,0.78); border-right:1px solid var(--kwm-line); padding:12px 8px; display:flex; flex-direction:column; gap:2px; }
+    .kwm-shell { position:relative; border-radius:24px; display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden; padding:0; }
+    .kwm-rail { position:absolute; top:0; left:0; bottom:0; width:238px; max-width:82%; z-index:56; background:rgba(255,255,255,0.97); backdrop-filter:blur(24px) saturate(165%); -webkit-backdrop-filter:blur(24px) saturate(165%); border-right:1px solid var(--kwm-line); padding:14px 10px; display:flex; flex-direction:column; gap:2px; overflow-y:auto; transform:translateX(-106%); transition:transform 0.3s cubic-bezier(0.16,1,0.3,1); }
+    .kwm-shell.rail-open .kwm-rail { transform:none; box-shadow:18px 0 44px -12px rgba(15,23,42,0.25); }
+    .kwm-rail-scrim { position:absolute; inset:0; z-index:55; background:rgba(15,23,42,0.20); }
     .kwm-folders { display:flex; flex-direction:column; gap:2px; }
     .kwm-folder { display:flex; align-items:center; gap:9px; width:100%; padding:7px 10px; border-radius:999px; border:none; background:none; cursor:pointer; font-size:12.5px; font-weight:600; color:#3c4043; text-align:left; }
     .kwm-folder:hover { background:rgba(32,33,36,0.05); }
@@ -1026,12 +1027,30 @@
     .kwm-rail-sep { height:1px; background:var(--kwm-line); margin:10px 4px; }
     .kwm-rail-label { font-size:10.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:#80868b; padding:0 10px; margin:0 0 4px; }
     .kwm-rail-labels { display:flex; flex-direction:column; gap:2px; }
-    .kwm-label-chip { display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; padding:2.5px 9px; border-radius:999px; border:1px solid rgba(255,255,255,0.96); width:fit-content; }
+    .kwm-label-chip { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; border:1px solid rgba(255,255,255,0.96); width:fit-content; }
     .kwm-rail-util { margin:2px 4px; padding:6px 10px; border-radius:999px; border:1px solid var(--kwm-line); background:#fff; font-size:11.5px; font-weight:700; color:#c5221f; cursor:pointer; }
     .kwm-rail-note { font-size:10.5px; color:#9aa0a6; padding:8px 10px 0; margin:0; }
 
-    .kwm-main { padding:14px 14px 16px; min-width:0; display:flex; flex-direction:column; gap:10px; }
+    .kwm-main { padding:16px 16px 18px; min-width:0; display:flex; flex-direction:column; gap:12px; }
     .kwm-toolbar { display:flex; gap:8px; align-items:center; }
+    .kwm-chrome { flex-wrap:wrap; gap:10px; }
+    .kwm-burger { position:relative; flex:none; width:42px; height:42px; border-radius:50%; border:1px solid var(--kwm-line); background:rgba(255,255,255,0.92); color:#3c4043; font-size:16px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(15,23,42,0.05); }
+    .kwm-burger:hover { background:#fff; }
+    .kwm-burger-badge { position:absolute; top:-5px; right:-5px; min-width:19px; height:19px; padding:0 5px; border-radius:999px; background:#d93025; color:#fff; font-size:10.5px; font-weight:800; line-height:15px; text-align:center; border:2px solid #fff; box-sizing:border-box; }
+    .kwm-folder-pill-wrap { position:relative; flex:none; }
+    .kwm-folder-pill { display:inline-flex; align-items:center; gap:6px; padding:10px 15px; border-radius:999px; border:1px solid var(--kwm-line); background:rgba(255,255,255,0.92); font-size:13.5px; font-weight:700; color:var(--kwm-ink); cursor:pointer; box-shadow:0 2px 8px rgba(15,23,42,0.05); }
+    .kwm-folder-pill:hover { background:#fff; }
+    .kwm-folder-pill .kwm-folder-chev { font-size:10px; color:var(--kwm-sub); }
+    .kwm-folder-menu { position:absolute; left:0; top:calc(100% + 8px); z-index:60; min-width:236px; border-radius:18px; padding:6px; display:flex; flex-direction:column; }
+    .kwm-folder-menu button { display:flex; align-items:center; gap:9px; width:100%; padding:8px 11px; border-radius:999px; border:none; background:none; cursor:pointer; font-size:13px; font-weight:600; color:#3c4043; text-align:left; }
+    .kwm-folder-menu button:hover { background:rgba(32,33,36,0.05); }
+    .kwm-folder-menu button.active { background:#e8f0fe; color:var(--kwm-blue); }
+    .kwm-folder-menu button.active .kwm-folder-count { background:#fff; }
+    .kwm-folder-menu .kwm-folder-count { margin-left:auto; }
+    .kwm-filter-btn { flex:none; display:inline-flex; align-items:center; gap:7px; padding:10px 15px; border-radius:999px; border:1px solid var(--kwm-line); background:rgba(255,255,255,0.92); font-size:13px; font-weight:700; color:#3c4043; cursor:pointer; box-shadow:0 2px 8px rgba(15,23,42,0.05); }
+    .kwm-filter-btn:hover { background:#fff; }
+    .kwm-filter-btn.active { background:#e8f0fe; color:var(--kwm-blue); border-color:rgba(66,133,244,0.4); }
+    .kwm-filter-btn svg { display:block; }
     .kwm-search-wrap { position:relative; flex:1; }
     .kwm-search-icon { position:absolute; left:13px; top:50%; transform:translateY(-50%); color:#80868b; font-size:15px; pointer-events:none; }
     .kwm-search { width:100%; padding:10px 34px 10px 36px; border-radius:999px; border:1px solid var(--kwm-line); background:rgba(255,255,255,0.92); font-size:13px; color:var(--kwm-ink); outline:none; }
@@ -1041,7 +1060,7 @@
     .kwm-pill { padding:5px 12px; border-radius:999px; border:1px solid var(--kwm-line); background:rgba(255,255,255,0.85); font-size:11.5px; font-weight:600; color:#3c4043; cursor:pointer; }
     .kwm-pill.active { background:var(--kwm-blue); border-color:var(--kwm-blue); color:#fff; }
     .kwm-tabs { position:relative; display:flex; gap:2px; border-bottom:1px solid var(--kwm-line); overflow-x:auto; }
-    .kwm-tab { padding:8px 12px; font-size:12.5px; font-weight:600; color:var(--kwm-sub); background:none; border:none; cursor:pointer; white-space:nowrap; }
+    .kwm-tab { padding:10px 14px; font-size:13px; font-weight:600; color:var(--kwm-sub); background:none; border:none; cursor:pointer; white-space:nowrap; }
     .kwm-tab.active { color:var(--kwm-blue); }
     .kwm-tab-glider { position:absolute; bottom:-1px; height:3px; border-radius:3px 3px 0 0; background:var(--kwm-blue); transition:left 0.32s cubic-bezier(0.22,1.35,0.36,1), width 0.32s cubic-bezier(0.22,1.35,0.36,1); }
 
@@ -1056,27 +1075,27 @@
     @keyframes kwmShimmer { to { background-position:-200% 0; } }
 
     /* Rows: .email-row kept for continuity with the previous build. */
-    #view-messages .email-row { position:relative; display:flex; align-items:flex-start; gap:10px; padding:12px 10px; border-bottom:1px solid rgba(15,23,42,0.05); background:rgba(248,250,252,0.7); cursor:pointer; overflow:hidden; }
+    #view-messages .email-row { position:relative; display:flex; align-items:flex-start; gap:12px; padding:16px 14px; border-bottom:1px solid rgba(15,23,42,0.05); background:rgba(248,250,252,0.7); cursor:pointer; overflow:hidden; }
     #view-messages .email-row.unread { background:rgba(255,255,255,0.95); box-shadow:inset 3px 0 0 var(--kwm-blue2); }
     #view-messages .email-row:hover { background:rgba(232,240,254,0.55); }
     #view-messages .email-row.kwm-active-row { outline:2px solid rgba(66,133,244,0.45); outline-offset:-2px; }
-    #view-messages .email-row .email-subject { font-size:13.5px; font-weight:500; color:var(--kwm-ink); }
+    #view-messages .email-row .email-subject { font-size:14px; font-weight:500; color:var(--kwm-ink); }
     #view-messages .email-row.unread .email-subject, #view-messages .email-row.unread .kwm-row-sender { font-weight:700; }
-    .kwm-row-sender { font-size:13px; font-weight:600; color:var(--kwm-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .kwm-row-sender { font-size:13.5px; font-weight:600; color:var(--kwm-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .kwm-row-inner { position:relative; z-index:2; display:flex; align-items:flex-start; gap:10px; width:100%; background:inherit; transition:transform 0.25s cubic-bezier(0.22,1.35,0.36,1); }
     .kwm-swipe-reveal { position:absolute; inset:0; z-index:1; display:flex; align-items:center; padding:0 18px; font-size:12px; font-weight:800; color:#fff; opacity:0; }
     .kwm-swipe-reveal.right { background:#188038; justify-content:flex-start; }
     .kwm-swipe-reveal.left { background:#e37400; justify-content:flex-end; }
     .kwm-avatar-wrap { position:relative; flex:none; }
     #view-messages .avatar-btn { background:none; border:none; padding:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:1px; }
-    #view-messages .avatar-disc { width:38px; height:38px; border-radius:50%; color:#fff; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; transition:transform 0.2s cubic-bezier(0.22,1.35,0.36,1); }
+    #view-messages .avatar-disc { width:44px; height:44px; border-radius:50%; color:#fff; font-weight:700; font-size:16.5px; display:flex; align-items:center; justify-content:center; transition:transform 0.2s cubic-bezier(0.22,1.35,0.36,1); }
     #view-messages .avatar-btn .chevron { font-size:9px; color:#80868b; transition:transform 0.25s ease; line-height:1; }
     #view-messages .email-row.kwm-checked .avatar-disc { background:#188038 !important; transform:scale(1.05); }
     .kwm-row-main { flex:1; min-width:0; }
     .kwm-row-top { display:flex; align-items:baseline; gap:8px; }
     .kwm-row-time { margin-left:auto; font-size:11px; color:var(--kwm-sub); flex:none; white-space:nowrap; }
-    .kwm-row-labels { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
-    .kwm-att-pill { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:600; color:#3c4043; background:rgba(255,255,255,0.9); border:1px solid var(--kwm-line); border-radius:999px; padding:1.5px 8px; margin-top:4px; }
+    .kwm-row-labels { display:flex; gap:5px; flex-wrap:wrap; margin-top:6px; }
+    .kwm-att-pill { display:inline-flex; align-items:center; gap:4px; font-size:10.5px; font-weight:600; color:#3c4043; background:rgba(255,255,255,0.9); border:1px solid var(--kwm-line); border-radius:999px; padding:2px 9px; margin-top:6px; }
     .kwm-pin-ico { color:#e37400; font-size:11px; }
     .kwm-star-btn { flex:none; background:none; border:none; cursor:pointer; font-size:17px; line-height:1; color:#c9cdd2; padding:2px; }
     .kwm-star-btn.on { color:#f9ab00; animation:kwmPop 0.32s cubic-bezier(0.22,1.35,0.36,1); }
@@ -1138,15 +1157,16 @@
     /* Compose */
     .kwm-compose-btn { position:fixed; right:16px; bottom:104px; z-index:65; padding:13px 20px; border-radius:999px; border:1px solid rgba(255,255,255,0.5); background:rgba(24,24,27,0.92); backdrop-filter:blur(14px); color:#fff; font-size:13.5px; font-weight:800; cursor:pointer; box-shadow:0 12px 28px rgba(15,23,42,0.28); }
     .kwm-compose-btn:active { transform:scale(0.96); }
-    .kwm-composer { position:fixed; right:16px; bottom:104px; z-index:75; width:min(480px,94vw); border-radius:20px; display:flex; flex-direction:column; max-height:78vh; animation:kwmRise2 0.24s cubic-bezier(0.22,1.35,0.36,1) both; }
+    .kwm-composer { position:fixed; right:16px; bottom:104px; z-index:75; width:min(660px,94vw); border-radius:22px; display:flex; flex-direction:column; max-height:82vh; background:rgba(255,255,255,0.97); box-shadow:0 24px 60px -12px rgba(15,23,42,0.28), 0 4px 16px rgba(15,23,42,0.10); animation:kwmRise2 0.24s cubic-bezier(0.22,1.35,0.36,1) both; }
     @keyframes kwmRise2 { from { opacity:0; transform:translateY(14px) scale(0.98);} to { opacity:1; transform:none;} }
     .kwm-composer.full { inset:12px; width:auto; max-height:none; }
-    .kwm-composer-head { display:flex; align-items:center; gap:8px; padding:11px 14px; border-bottom:1px solid var(--kwm-line); }
-    .kwm-composer-head b { font-size:13px; color:var(--kwm-ink); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .kwm-composer-head { display:flex; align-items:center; gap:8px; padding:13px 16px; border-bottom:1px solid var(--kwm-line); }
+    .kwm-composer-head b { font-size:14px; color:var(--kwm-ink); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .kwm-comp-env { font-size:16px; color:#5f6368; display:inline-flex; }
     .kwm-composer-head button { width:28px; height:28px; border-radius:50%; border:none; background:rgba(32,33,36,0.06); cursor:pointer; font-size:13px; color:#3c4043; }
-    .kwm-composer-body { padding:10px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+    .kwm-composer-body { padding:12px 16px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
     .kwm-field { display:flex; align-items:flex-start; gap:8px; border-bottom:1px solid rgba(15,23,42,0.06); padding-bottom:7px; }
-    .kwm-field label { font-size:12px; font-weight:700; color:var(--kwm-sub); width:34px; padding-top:6px; flex:none; }
+    .kwm-field label { font-size:12.5px; font-weight:700; color:var(--kwm-sub); width:58px; padding-top:6px; flex:none; }
     .kwm-chips-input { flex:1; display:flex; flex-wrap:wrap; gap:5px; align-items:center; position:relative; }
     .kwm-chips-input input { flex:1; min-width:110px; border:none; outline:none; font-size:13px; padding:5px 2px; background:transparent; }
     .kwm-addr-chip { display:inline-flex; align-items:center; gap:6px; background:#e8f0fe; color:#174ea6; font-size:12px; font-weight:600; border-radius:999px; padding:3px 6px 3px 10px; }
@@ -1156,20 +1176,27 @@
     .kwm-ac-list button { display:flex; gap:8px; align-items:center; width:100%; padding:8px 11px; background:none; border:none; cursor:pointer; font-size:12.5px; text-align:left; }
     .kwm-ac-list button:hover { background:#f1f5fb; }
     .kwm-subject-input { width:100%; border:none; outline:none; font-size:13.5px; font-weight:600; padding:4px 0; background:transparent; }
-    .kwm-toolbar-rt { display:flex; gap:2px; flex-wrap:wrap; padding:5px; border:1px solid var(--kwm-line); border-radius:12px; background:rgba(255,255,255,0.85); }
+    .kwm-toolbar-rt { display:flex; gap:2px; flex-wrap:wrap; align-items:center; padding:5px 8px; border:1px solid var(--kwm-line); border-radius:999px; background:rgba(248,250,252,0.95); }
+    .kwm-toolbar-rt button.kwm-rt-circle { width:34px; height:34px; min-width:34px; border-radius:50%; border:1px solid var(--kwm-line); background:#fff; font-size:14px; color:#5f6368; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 1px 4px rgba(15,23,42,0.08); margin-right:4px; flex:none; }
+    .kwm-contact-pick { flex:none; width:34px; height:34px; border-radius:50%; border:1px solid var(--kwm-line); background:rgba(255,255,255,0.92); font-size:15px; color:#5f6368; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .kwm-contact-pick:hover { background:#fff; }
+    .kwm-foot-ico { width:36px; height:36px; border-radius:50%; border:none; background:none; font-size:16px; color:#5f6368; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+    .kwm-foot-ico:hover { background:rgba(32,33,36,0.06); }
+    .kwm-discard-btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:999px; border:1px solid var(--kwm-line); background:#fff; font-size:13px; font-weight:700; color:#3c4043; cursor:pointer; flex:none; }
+    .kwm-discard-btn:hover { background:rgba(197,34,31,0.06); color:#c5221f; }
     .kwm-toolbar-rt button, .kwm-toolbar-rt select { min-width:28px; height:28px; border-radius:8px; border:none; background:none; cursor:pointer; font-size:12.5px; color:#3c4043; }
     .kwm-toolbar-rt button:hover { background:rgba(26,115,232,0.1); }
-    .kwm-editor { min-height:110px; border:1px solid var(--kwm-line); border-radius:12px; padding:10px 12px; font-size:13.5px; line-height:1.5; outline:none; background:rgba(255,255,255,0.95); overflow-y:auto; }
+    .kwm-editor { min-height:130px; border:none; border-radius:0; padding:6px 2px; font-size:13.5px; line-height:1.5; outline:none; background:transparent; overflow-y:auto; }
     .kwm-editor:empty:before { content:attr(data-ph); color:#9aa0a6; }
     .kwm-comp-atts { display:flex; flex-direction:column; gap:5px; }
     .kwm-comp-att { display:flex; align-items:center; gap:8px; font-size:12px; background:rgba(248,250,252,0.9); border:1px solid var(--kwm-line); border-radius:10px; padding:6px 9px; }
     .kwm-comp-att .kwm-att-prog { flex:1; height:2px; background:rgba(32,33,36,0.1); border-radius:2px; overflow:hidden; }
     .kwm-comp-att .kwm-att-prog i { display:block; height:100%; background:var(--kwm-blue); width:0; transition:width 0.3s ease; }
     .kwm-comp-att img { width:26px; height:26px; border-radius:50%; object-fit:cover; }
-    .kwm-composer-foot { display:flex; align-items:center; gap:8px; padding:10px 14px; border-top:1px solid var(--kwm-line); flex-wrap:wrap; }
+    .kwm-composer-foot { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--kwm-line); flex-wrap:wrap; }
     .kwm-send-group { display:flex; border-radius:999px; overflow:hidden; }
-    .kwm-send-main { padding:9px 18px; border:none; background:var(--kwm-blue); color:#fff; font-size:13px; font-weight:800; cursor:pointer; }
-    .kwm-send-arrow { padding:9px 9px; border:none; border-left:1px solid rgba(255,255,255,0.35); background:var(--kwm-blue); color:#fff; cursor:pointer; }
+    .kwm-send-main { padding:10px 20px; border:none; background:linear-gradient(92deg,#1a73e8 0%,#34a853 100%); color:#fff; font-size:13px; font-weight:800; cursor:pointer; }
+    .kwm-send-arrow { padding:10px 9px; border:none; border-left:1px solid rgba(255,255,255,0.35); background:linear-gradient(92deg,#2b7de0 0%,#34a853 100%); color:#fff; cursor:pointer; }
     .kwm-foot-note { font-size:11px; color:#80868b; }
     .kwm-draft-bar { position:fixed; right:16px; bottom:64px; z-index:64; display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; max-width:94vw; }
     .kwm-draft-chip { padding:7px 13px; border-radius:999px; border:1px solid rgba(255,255,255,0.96); background:rgba(255,255,255,0.92); backdrop-filter:blur(14px); font-size:12px; font-weight:700; color:var(--kwm-ink); cursor:pointer; box-shadow:0 6px 16px rgba(15,23,42,0.12); }
@@ -2036,7 +2063,7 @@
           <h2 class="text-lg sm:text-xl font-bold text-slate-900">Messages</h2>
           <p class="text-xs text-slate-500">Tap the arrow next to a sender's picture to reveal the sender's details.</p>
           <span class="inline-flex items-center mt-2 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[11px] font-bold">Sample messages — demo</span>
-          <span id="kwmOnlineDot" class="kwm-online-dot" title="Connection status (demo data is on this device)">● On-device</span>
+          <span id="kwmOnlineDot" class="kwm-online-dot" title="Connection status (demo data is on this device)">● On-device • Works offline</span>
         </div>
         <div class="kwm-head-actions">
           <button type="button" id="kwmAccountPill" class="kwm-account-pill" aria-haspopup="true" title="Account (demo)">
@@ -2077,7 +2104,8 @@
       </div>
 
       <div id="kwmShell" class="kwm-shell glass-card">
-        <!-- Folder rail -->
+        <div id="kwmRailScrim" class="kwm-rail-scrim hidden"></div>
+        <!-- Folder rail (drawer — toggled by the hamburger button in the chrome row) -->
         <aside class="kwm-rail" aria-label="Mail folders">
           <nav id="kwmFolders" class="kwm-folders"></nav>
           <div class="kwm-rail-sep"></div>
@@ -2091,18 +2119,18 @@
 
         <!-- Main column -->
         <div class="kwm-main" id="kwmMain">
-          <div class="kwm-toolbar">
+          <div class="kwm-toolbar kwm-chrome">
+            <button type="button" id="kwmBurger" class="kwm-burger" aria-label="Show folders">☰<span id="kwmBurgerBadge" class="kwm-burger-badge hidden">0</span></button>
+            <div class="kwm-folder-pill-wrap">
+              <button type="button" id="kwmFolderPill" class="kwm-folder-pill" aria-haspopup="true" aria-label="Choose folder"><span id="kwmFolderPillName">Inbox</span><span id="kwmFolderPillCount">(8)</span><span class="kwm-folder-chev" aria-hidden="true">▾</span></button>
+              <div id="kwmFolderMenu" class="kwm-folder-menu glass-card hidden" role="menu" aria-label="Folders"></div>
+            </div>
             <div class="kwm-search-wrap">
               <span class="kwm-search-icon" aria-hidden="true">⌕</span>
-              <input id="kwmSearch" type="text" class="kwm-search" placeholder="Search mail — try from:, is:unread, has:attachment, after:2026/12/01" aria-label="Search mail" />
+              <input id="kwmSearch" type="text" class="kwm-search" placeholder="Search mail — try from:, is:unread, has:attachment" aria-label="Search mail" />
               <button type="button" id="kwmSearchClear" class="kwm-search-clear hidden" aria-label="Clear search">✕</button>
             </div>
-          </div>
-          <div class="kwm-pills" id="kwmPills" role="group" aria-label="Quick filters">
-            <button type="button" class="kwm-pill" data-pill="unread">Unread</button>
-            <button type="button" class="kwm-pill" data-pill="attachment">Has Attachment</button>
-            <button type="button" class="kwm-pill" data-pill="week">Last 7 Days</button>
-            <button type="button" class="kwm-pill" data-pill="starred">Starred</button>
+            <button type="button" id="kwmFilterBtn" class="kwm-filter-btn" aria-label="Toggle quick filters"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.4" fill="#fff"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.4" fill="#fff"/></svg>Filter</button>
           </div>
           <div class="kwm-tabs" id="kwmTabs" role="tablist" aria-label="Inbox categories">
             <button type="button" class="kwm-tab active" data-tab="primary" role="tab">Primary</button>
@@ -2111,6 +2139,12 @@
             <button type="button" class="kwm-tab" data-tab="receipts" role="tab">Receipts &amp; Orders</button>
             <button type="button" class="kwm-tab" data-tab="all" role="tab">All Mail</button>
             <span class="kwm-tab-glider" id="kwmTabGlider" aria-hidden="true"></span>
+          </div>
+          <div class="kwm-pills" id="kwmPills" role="group" aria-label="Quick filters">
+            <button type="button" class="kwm-pill" data-pill="unread">Unread</button>
+            <button type="button" class="kwm-pill" data-pill="attachment">Has Attachment</button>
+            <button type="button" class="kwm-pill" data-pill="week">Last 7 Days</button>
+            <button type="button" class="kwm-pill" data-pill="starred">Starred</button>
           </div>
 
           <!-- List view -->
@@ -7461,6 +7495,39 @@ const KW_TOOLS = {
       $('kwmRailLabels').innerHTML = LABELS.map(function (l) { return '<span class="kwm-label-chip" style="background:' + l.bg + ';color:' + l.fg + '">' + esc(l.name) + '</span>'; }).join('');
       $('kwmEmptyTrashBtn').classList.toggle('hidden', !(ui.folder === 'trash' && c.trash > 0));
       $('kwmEmptySpamBtn').classList.toggle('hidden', !(ui.folder === 'spam' && c.spam > 0));
+      renderChrome();
+    }
+
+    /* ---------------- header chrome: folder pill, dropdown, burger badge ---------------- */
+    function renderChrome() {
+      var c = store.counts();
+      var cur = FOLDERS[0];
+      FOLDERS.forEach(function (f) { if (f.key === ui.folder) cur = f; });
+      var n = c[ui.folder] || 0;
+      var nameEl = $('kwmFolderPillName'), cntEl = $('kwmFolderPillCount'), badge = $('kwmBurgerBadge'), menu = $('kwmFolderMenu');
+      if (nameEl) nameEl.textContent = cur.name;
+      if (cntEl) cntEl.textContent = '(' + n + ')';
+      if (badge) { badge.textContent = n; badge.classList.toggle('hidden', n === 0); }
+      if (menu) {
+        menu.innerHTML = FOLDERS.map(function (f) {
+          var cnt = c[f.key];
+          var cls = 'kwm-folder-count' + (f.key === 'inbox' && c.inboxUnread ? ' unread' : '');
+          var countHtml = cnt ? '<span class="' + cls + '">' + (f.key === 'inbox' && c.inboxUnread ? c.inboxUnread : cnt) + '</span>' : '';
+          return '<button type="button" role="menuitem" data-mfolder="' + f.key + '"' + (ui.folder === f.key ? ' class="active"' : '') + '><span class="kwm-folder-ico" aria-hidden="true">' + f.icon + '</span><span>' + f.name + '</span>' + countHtml + '</button>';
+        }).join('');
+      }
+    }
+    function closeChromeLayers() {
+      var m = $('kwmFolderMenu'); if (m) m.classList.add('hidden');
+      var sh = $('kwmShell'); if (sh) sh.classList.remove('rail-open');
+      var sc = $('kwmRailScrim'); if (sc) sc.classList.add('hidden');
+    }
+    function setFolder(key) {
+      ui.folder = key;
+      ui.selected = {};
+      if (ui.openThreadId) { ui.openThreadId = null; $('kwmThreadView').classList.add('hidden'); $('kwmListView').classList.remove('hidden'); }
+      closeChromeLayers();
+      renderList(); moveGlider();
     }
 
     /* ---------------- rendering: list ---------------- */
@@ -7901,14 +7968,16 @@ const KW_TOOLS = {
         if (!v) return;
         names.push(v); input.value = ''; drop.classList.add('hidden'); render(); onChange();
       }
-      input.addEventListener('input', function () {
-        var v = input.value.trim().toLowerCase();
-        if (!v) { drop.classList.add('hidden'); return; }
-        var matches = CONTACTS.filter(function (c) { return c.name.toLowerCase().indexOf(v) !== -1 || c.email.toLowerCase().indexOf(v) !== -1; });
+      function renderDrop(matches) {
         if (!matches.length) { drop.classList.add('hidden'); return; }
         drop.innerHTML = matches.map(function (c) { return '<button type="button" data-ac="' + esc(c.name) + '"><span class="avatar-disc" style="background:' + c.color + ';width:24px;height:24px;font-size:11px">' + esc(c.initial) + '</span><span>' + esc(c.name) + '<br><span style="color:#80868b;font-size:11px">' + esc(c.email) + '</span></span></button>'; }).join('');
         drop.classList.remove('hidden');
         drop.querySelectorAll('[data-ac]').forEach(function (b) { b.addEventListener('click', function () { commit(b.getAttribute('data-ac')); input.focus(); }); });
+      }
+      input.addEventListener('input', function () {
+        var v = input.value.trim().toLowerCase();
+        if (!v) { drop.classList.add('hidden'); return; }
+        renderDrop(CONTACTS.filter(function (c) { return c.name.toLowerCase().indexOf(v) !== -1 || c.email.toLowerCase().indexOf(v) !== -1; }));
       });
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(input.value); }
@@ -7916,7 +7985,7 @@ const KW_TOOLS = {
       });
       input.addEventListener('blur', function () { setTimeout(function () { drop.classList.add('hidden'); if (input.value) commit(input.value); }, 150); });
       render();
-      return { getNames: function () { return names.slice(); }, allValid: function () { return names.every(valid); }, commitPending: function () { if (input.value) commit(input.value); } };
+      return { getNames: function () { return names.slice(); }, allValid: function () { return names.every(valid); }, showAll: function () { renderDrop(CONTACTS); input.focus(); }, commitPending: function () { if (input.value) commit(input.value); } };
     }
     function openComposer(opts) {
       opts = opts || {};
@@ -7934,35 +8003,39 @@ const KW_TOOLS = {
       var el = document.createElement('div');
       el.className = 'kwm-composer glass-card'; el.id = 'kwmWin-' + wid;
       el.innerHTML =
-        '<div class="kwm-composer-head"><b>' + esc(opts.subject || 'New message') + '</b>' +
+        '<div class="kwm-composer-head"><span class="kwm-comp-env" aria-hidden="true">✉</span><b>New Message</b>' +
         '<button type="button" data-wact="conf" title="Confidential mode (demo)">' + (win.confidential ? '🔒' : '🔓') + '</button>' +
         '<button type="button" data-wact="min" title="Minimize">—</button>' +
         '<button type="button" data-wact="full" title="Full screen">⤢</button>' +
         '<button type="button" data-wact="close" title="Close (saves draft)">✕</button></div>' +
         '<div class="kwm-composer-body">' +
-          '<div class="kwm-field"><label>To</label><div class="kwm-chips-input" data-field="to"></div></div>' +
+          '<div class="kwm-field"><label>To:</label><div class="kwm-chips-input" data-field="to"></div><button type="button" class="kwm-contact-pick" data-wact="pickcontact" title="Choose from sample contacts" aria-label="Choose from sample contacts">👤</button></div>' +
           '<div style="text-align:right"><button type="button" class="kwm-tool-btn" data-wact="ccbcc" style="border:none;background:none">Cc / Bcc</button></div>' +
-          '<div class="kwm-field hidden" data-ccwrap><label>Cc</label><div class="kwm-chips-input" data-field="cc"></div></div>' +
-          '<div class="kwm-field hidden" data-bccwrap><label>Bcc</label><div class="kwm-chips-input" data-field="bcc"></div></div>' +
-          '<div class="kwm-field"><label>Subj</label><input type="text" class="kwm-subject-input" data-role="subject" placeholder="Subject" value="' + esc(opts.subject || '') + '"></div>' +
+          '<div class="kwm-field hidden" data-ccwrap><label>Cc:</label><div class="kwm-chips-input" data-field="cc"></div></div>' +
+          '<div class="kwm-field hidden" data-bccwrap><label>Bcc:</label><div class="kwm-chips-input" data-field="bcc"></div></div>' +
+          '<div class="kwm-field"><label>Subject:</label><input type="text" class="kwm-subject-input" data-role="subject" placeholder="Subject" value="' + esc(opts.subject || '') + '"></div>' +
           '<div class="kwm-toolbar-rt" role="toolbar" aria-label="Formatting">' +
+            '<button type="button" class="kwm-rt-circle" data-wact="focusbody" title="Write message" aria-label="Write message">✉</button>' +
             '<button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button><button type="button" data-cmd="strikeThrough"><s>S</s></button>' +
             '<select data-role="fontsize" title="Font size"><option value="2">Small</option><option value="3" selected>Normal</option><option value="4">Large</option><option value="5">Huge</option></select>' +
             '<input type="color" data-role="fontcolor" value="#202124" title="Text color" style="width:28px;height:28px;border:none;background:none;padding:0">' +
             '<button type="button" data-cmd="insertUnorderedList" title="Bulleted list">•≡</button><button type="button" data-cmd="insertOrderedList" title="Numbered list">1≡</button>' +
-            '<button type="button" data-cmd="formatBlock" data-arg="blockquote" title="Quote">❝</button><button type="button" data-wact="link" title="Insert link">🔗</button><button type="button" data-cmd="removeFormat" title="Remove formatting">T̶x</button>' +
-            '<button type="button" data-wact="template" title="Templates">📄</button><button type="button" data-wact="attach" title="Attach files">📎</button>' +
+            '<button type="button" data-cmd="formatBlock" data-arg="blockquote" title="Quote">❝</button><button type="button" data-cmd="removeFormat" title="Remove formatting">T̶x</button>' +
+            '<button type="button" data-wact="template" title="Templates">📄</button>' +
             '<input type="file" multiple class="hidden" data-role="file">' +
           '</div>' +
           '<div class="kwm-editor" contenteditable="true" data-ph="Write your message (demo)…"></div>' +
           '<div class="kwm-comp-atts" data-role="atts"></div>' +
         '</div>' +
         '<div class="kwm-composer-foot">' +
-          '<span class="kwm-send-group"><button type="button" class="kwm-send-main" data-wact="send">Send</button><button type="button" class="kwm-send-arrow" data-wact="schedule" aria-label="Schedule send">▾</button></span>' +
+          '<button type="button" class="kwm-foot-ico" data-wact="attach" title="Attach files" aria-label="Attach files">📎</button>' +
+          '<button type="button" class="kwm-foot-ico" data-wact="image" title="Insert image" aria-label="Insert image">🖼</button>' +
+          '<button type="button" class="kwm-foot-ico" data-wact="link" title="Insert link" aria-label="Insert link">🔗</button>' +
           '<select data-role="signature" title="Signature" style="font-size:11.5px;padding:5px;border:1px solid var(--kwm-line);border-radius:8px">' + state.settings.signatures.map(function (s) { return '<option value="' + s.id + '"' + (s.id === state.settings.signatureId ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
           '<span class="kwm-foot-note" data-role="saved"></span>' +
           '<span class="kwm-foot-note" data-role="attsize"></span>' +
-          '<button type="button" class="kwm-tool-btn" data-wact="discard" style="margin-left:auto;color:#c5221f">Discard</button>' +
+          '<span class="kwm-send-group" style="margin-left:auto"><button type="button" class="kwm-send-main" data-wact="send">➤ Send</button><button type="button" class="kwm-send-arrow" data-wact="schedule" aria-label="Schedule send">▾</button></span>' +
+          '<button type="button" class="kwm-discard-btn" data-wact="discard">🗑 Discard</button>' +
         '</div>';
       $('kwmComposerRoot').appendChild(el);
       var editor = el.querySelector('.kwm-editor');
@@ -7971,7 +8044,7 @@ const KW_TOOLS = {
       win.fields.cc = makeChipField(el.querySelector('[data-field="cc"]'), opts.cc || [], function () { win.dirty = true; });
       win.fields.bcc = makeChipField(el.querySelector('[data-field="bcc"]'), opts.bcc || [], function () { win.dirty = true; });
       if ((opts.cc && opts.cc.length) || (opts.bcc && opts.bcc.length)) { el.querySelector('[data-ccwrap]').classList.remove('hidden'); el.querySelector('[data-bccwrap]').classList.remove('hidden'); }
-      el.querySelector('[data-role="subject"]').addEventListener('input', function () { win.dirty = true; el.querySelector('.kwm-composer-head b').textContent = this.value || 'New message'; });
+      el.querySelector('[data-role="subject"]').addEventListener('input', function () { win.dirty = true; });
       editor.addEventListener('input', function () { win.dirty = true; });
       editor.addEventListener('paste', function (e) {
         var files = e.clipboardData && e.clipboardData.files;
@@ -7999,7 +8072,9 @@ const KW_TOOLS = {
           else if (act === 'full') { el.classList.toggle('full'); }
           else if (act === 'conf') { win.confidential = !win.confidential; b.textContent = win.confidential ? '🔒' : '🔓'; showToast(win.confidential ? 'Confidential mode on (demo flag)' : 'Confidential mode off'); win.dirty = true; }
           else if (act === 'ccbcc') { el.querySelector('[data-ccwrap]').classList.toggle('hidden'); el.querySelector('[data-bccwrap]').classList.toggle('hidden'); }
-          else if (act === 'attach') { el.querySelector('[data-role="file"]').click(); }
+          else if (act === 'attach' || act === 'image') { el.querySelector('[data-role="file"]').click(); }
+          else if (act === 'pickcontact') { win.fields.to.showAll(); }
+          else if (act === 'focusbody') { editor.focus(); }
           else if (act === 'link') { var url = window.prompt ? window.prompt('Link URL (demo):', 'https://') : null; if (url) { editor.focus(); try { if (document.execCommand) document.execCommand('createLink', false, url); } catch (e) {} win.dirty = true; } }
           else if (act === 'template') { openTemplatePop(b, win); }
           else if (act === 'send') { sendFromComposer(win); }
@@ -8325,10 +8400,24 @@ const KW_TOOLS = {
     function wireChrome() {
       $('kwmFolders').addEventListener('click', function (e) {
         var b = e.target.closest('[data-folder]'); if (!b) return;
-        ui.folder = b.getAttribute('data-folder');
-        ui.selected = {};
-        if (ui.openThreadId) { ui.openThreadId = null; $('kwmThreadView').classList.add('hidden'); $('kwmListView').classList.remove('hidden'); }
-        renderList(); moveGlider();
+        setFolder(b.getAttribute('data-folder'));
+      });
+      $('kwmBurger').addEventListener('click', function () {
+        var open = $('kwmShell').classList.toggle('rail-open');
+        $('kwmRailScrim').classList.toggle('hidden', !open);
+      });
+      $('kwmRailScrim').addEventListener('click', closeChromeLayers);
+      $('kwmFolderPill').addEventListener('click', function (e) {
+        e.stopPropagation();
+        $('kwmFolderMenu').classList.toggle('hidden');
+      });
+      $('kwmFolderMenu').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-mfolder]'); if (!b) return;
+        setFolder(b.getAttribute('data-mfolder'));
+      });
+      $('kwmFilterBtn').addEventListener('click', function () {
+        var nowHidden = $('kwmPills').classList.toggle('hidden');
+        $('kwmFilterBtn').classList.toggle('active', !nowHidden);
       });
       $('kwmTabs').addEventListener('click', function (e) {
         var b = e.target.closest('[data-tab]'); if (!b) return;
@@ -8403,6 +8492,7 @@ const KW_TOOLS = {
       document.addEventListener('click', function (e) {
         if (!e.target.closest('.kwm-pop') && !e.target.closest('[data-action="snooze"]') && !e.target.closest('[data-bulk]') && !e.target.closest('[data-ttool]')) closePops();
         if (!e.target.closest('.kwm-menu-wrap')) { var m = $('kwmMenu'); if (m) m.classList.add('hidden'); }
+        if (!e.target.closest('.kwm-folder-pill-wrap')) { var fm = $('kwmFolderMenu'); if (fm) fm.classList.add('hidden'); }
       });
       window.addEventListener('resize', moveGlider);
       window.addEventListener('online', function () { updateOnline(); var q = store.flushOutbox(); q.forEach(function (p) { store.deliver(p.payload || p); }); if (q.length) { showToast('Back online — outbox sent (demo)'); renderAll(); } });
@@ -8412,7 +8502,7 @@ const KW_TOOLS = {
     function updateOnline() {
       var dot = $('kwmOnlineDot'); if (!dot) return;
       var on = typeof navigator === 'undefined' || navigator.onLine !== false;
-      dot.textContent = on ? '● On-device' : '● Offline — outbox will queue';
+      dot.textContent = on ? '● On-device • Works offline' : '● Offline — outbox will queue';
       dot.classList.toggle('off', !on);
     }
     function onKeyDown(e) {
@@ -8490,7 +8580,7 @@ const KW_TOOLS = {
     window.kwMailUI = {
       openThread: openThread, closeThread: closeThread, lockNow: lockNow, unlockWith: unlockWith,
       isLocked: function () { return ui.locked; },
-      setFolder: function (f) { ui.folder = f; renderList(); },
+      setFolder: function (f) { setFolder(f); },
       setTab: function (tb) { ui.tab = tb; ui.folder = 'inbox'; renderList(); },
       openComposer: openComposer, ui: ui, renderAll: renderAll
     };
