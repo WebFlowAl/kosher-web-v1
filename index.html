@@ -622,6 +622,39 @@
       font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 9999px;
       background: rgba(16, 185, 129, 0.12); color: #059669; white-space: nowrap;
     }
+    /* Media row (owner's v3 design, 2026-12-16): every card shows the selling
+       store's logo — or the item's own photo when the data carries one. */
+    #view-deals .kwd-card-media-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; }
+    #view-deals .kwd-media-box {
+      position: relative; width: 72px; height: 72px; min-width: 72px; border-radius: 16px;
+      background: #fff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 6px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    #view-deals .kwd-media-box img.kwd-product-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    #view-deals .kwd-store-corner-logo {
+      position: absolute; bottom: 4px; right: 4px; width: 22px; height: 22px; border-radius: 7px;
+      background: #fff; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: center;
+      padding: 2px; box-shadow: 0 2px 5px rgba(15, 23, 42, 0.10);
+    }
+    #view-deals .kwd-store-corner-logo img { width: 100%; height: 100%; object-fit: contain; }
+    #view-deals .kwd-store-fallback {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; width: 100%; height: 100%; gap: 4px;
+    }
+    #view-deals .kwd-store-fallback img { width: 34px; height: 34px; object-fit: contain; border-radius: 6px; }
+    #view-deals .kwd-store-fallback span {
+      font-size: 9px; font-weight: 700; color: #475569; line-height: 1.1; max-width: 100%;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    #view-deals .kwd-store-fallback .kwd-store-initial {
+      width: 34px; height: 34px; border-radius: 10px; background: rgba(66, 133, 244, 0.10); color: #1a73e8;
+      font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    #view-deals .kwd-card-details { flex: 1; min-width: 0; }
+    #view-deals .kwd-card-details .kwd-product-title {
+      margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    #view-deals .kwd-cashback-line { margin: 3px 0 0; font-size: 11px; font-weight: 600; color: #059669; }
     #view-deals .kwd-product-title {
       margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.375;
     }
@@ -4022,6 +4055,81 @@
     function dealPriceNum(d) { return parseFloat(String(d.price || '').replace(/[^0-9.]/g, '')) || 0; }
     function dealWasNum(d) { return parseFloat(String(d.was || '').replace(/[^0-9.]/g, '')) || 0; }
 
+    // --- Card media row (owner's v3 design, 2026-12-16): every deal card
+    //     shows the selling store's logo, or the item's own photo when the
+    //     data carries one (photo path built; today's data has no photos).
+    //     Store domains VERIFIED 2026-12-16: each domain is the store's real
+    //     site and Google's favicon service returns that store's real logo
+    //     for it (not the generic placeholder). Stores NOT in this map —
+    //     lenonlures.com (store unavailable; only the placeholder icon
+    //     exists) and Madison Foods (no real logo on file with the service)
+    //     — get the clean name-only fallback: a wrong logo is worse than
+    //     no logo. Keys are the base store (marketplace seller suffix after
+    //     ' - ' stripped), lower-cased. ---
+    const KW_STORE_DOMAINS = {
+      'tiktok shop': 'tiktok.com',
+      'wayfair': 'wayfair.com',
+      'walmart': 'walmart.com',
+      'restaurant supply': 'restaurantsupply.com',
+      "kohl's": 'kohls.com',
+      'lucky supermarkets': 'luckysupermarkets.com',
+      'casa home living': 'casahomeliving.com',
+      'ebay': 'ebay.com',
+      'freshthyme.com': 'freshthyme.com',
+      'kcupcafe.net': 'kcupcafe.net',
+      'azure standard': 'azurestandard.com',
+      'dierbergs markets': 'dierbergs.com',
+      'dollar general': 'dollargeneral.com',
+      'grayson living': 'graysonliving.com',
+      'judaica spot': 'judaicaspot.com',
+      'katz coffee': 'katzcoffee.com',
+      "lowe's": 'lowes.com',
+      'only tasty goods': 'onlytastygoods.com',
+      'perigold': 'perigold.com',
+      "theisen's": 'theisens.com',
+      'thrive market': 'thrivemarket.com'
+    };
+
+    function kwDealBaseStore(store) {
+      return String(store || '').split(' - ')[0].trim();
+    }
+
+    function kwStoreLogoUrl(store) {
+      const domain = KW_STORE_DOMAINS[kwDealBaseStore(store).toLowerCase()];
+      return domain ? `https://www.google.com/s2/favicons?domain=${domain}&sz=128` : '';
+    }
+
+    function kwStoreFallbackHtml(baseStore, logoUrl) {
+      const name = esc(baseStore);
+      const visual = logoUrl
+        ? `<img src="${logoUrl}" alt="${name}" loading="lazy" data-store-name="${name}" onerror="kwDealImgError(this)" />`
+        : `<span class="kwd-store-initial" aria-hidden="true">${esc(baseStore.charAt(0).toUpperCase())}</span>`;
+      return `<div class="kwd-store-fallback">${visual}<span>${name}</span></div>`;
+    }
+
+    // A logo or photo that fails to load swaps the media box to the clean
+    // name-only fallback — never a broken-image icon.
+    function kwDealImgError(img) {
+      const box = img && img.closest ? img.closest('.kwd-media-box') : null;
+      if (!box) return;
+      box.innerHTML = kwStoreFallbackHtml(img.getAttribute('data-store-name') || '', '');
+    }
+
+    // A failed corner logo on a product photo just removes the corner pill.
+    function kwDealCornerError(img) {
+      const pill = img && img.closest ? img.closest('.kwd-store-corner-logo') : null;
+      if (pill) pill.remove();
+    }
+
+    function kwRenderMediaBox(deal) {
+      const baseStore = kwDealBaseStore(deal.store);
+      const logoUrl = kwStoreLogoUrl(deal.store);
+      if (deal.image) {
+        return `<div class="kwd-media-box"><img class="kwd-product-img" src="${esc(deal.image)}" alt="${esc(deal.title)}" loading="lazy" data-store-name="${esc(baseStore)}" onerror="kwDealImgError(this)" />${logoUrl ? `<span class="kwd-store-corner-logo" title="${esc(baseStore)}"><img src="${logoUrl}" alt="${esc(baseStore)}" loading="lazy" data-store-name="${esc(baseStore)}" onerror="kwDealCornerError(this)" /></span>` : ''}</div>`;
+      }
+      return `<div class="kwd-media-box">${kwStoreFallbackHtml(baseStore, logoUrl)}</div>`;
+    }
+
     function initDealsFilterOptions() {
       const storeSel = kwDealEls().storeSel;
       if (!storeSel || kwDealsStoresReady) return;
@@ -4069,6 +4177,7 @@
         const was = dealWasNum(deal);
         const pct = was > price && price > 0 ? Math.round(((was - price) / was) * 100) : 0;
         const claimed = kwDealsState.claimedIds.has(deal.id);
+        const cashBackAmt = price > 0 ? (price * 0.02).toFixed(2) : '';
         return `
         <article class="glass-card kwd-deal-card" style="animation-delay: ${idx * 28}ms" data-deal-id="${deal.id}">
           <div>
@@ -4076,9 +4185,15 @@
               <span class="kwd-store-tag">${esc(deal.cashback)} · ${esc(deal.store)}</span>
               ${pct > 0 ? `<span class="kwd-save-badge">-${pct}%</span>` : ''}
             </div>
-            <h4 class="kwd-product-title">${esc(deal.title)}</h4>
-            <p class="kwd-price-row"><span class="kwd-price-now">${esc(deal.price)}</span>${deal.was ? ` <span class="kwd-price-old">${esc(deal.was)}</span>` : ''}</p>
-            ${deal.compare ? `<p class="kwd-compare-line">${esc(deal.compare)}</p>` : ''}
+            <div class="kwd-card-media-row">
+              ${kwRenderMediaBox(deal)}
+              <div class="kwd-card-details">
+                <h4 class="kwd-product-title">${esc(deal.title)}</h4>
+                <p class="kwd-price-row"><span class="kwd-price-now">${esc(deal.price)}</span>${deal.was ? ` <span class="kwd-price-old">${esc(deal.was)}</span>` : ''}</p>
+                ${cashBackAmt ? `<p class="kwd-cashback-line">+$${cashBackAmt} cash back on this item</p>` : ''}
+                ${deal.compare ? `<p class="kwd-compare-line">${esc(deal.compare)}</p>` : ''}
+              </div>
+            </div>
           </div>
           <button type="button" class="kwd-claim-btn${claimed ? ' claimed' : ''}" data-claim-id="${deal.id}">${claimed ? '2% Cash Back Active ✓' : 'Claim Offer'}</button>
         </article>`;
