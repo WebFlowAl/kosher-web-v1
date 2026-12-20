@@ -7457,10 +7457,10 @@ const KW_TOOLS = {
 
     // ---------------------------------------------------------
     // KOSHER SHOP \u2014 two $10 sections listed inside \u05e1 Websites
-    // (owner go-live order, 2026-12-20). Real items sourced on
-    // AliExpress, every item listed at a flat $10.00. Storefront
-    // name: Kosher Shop. Sold by Kosher Shop \u00b7 Ships from
-    // AliExpress. Buy buttons open the item's AliExpress listing.
+    // (owner go-live order, 2026-12-20). Real items, every item
+    // listed at a flat $10.00. Storefront name: Kosher Shop.
+    // Sold by Kosher Shop. Buy buttons open the item's listing.
+    // (Owner rule, 2026-12-20: the source is never named to customers.)
     // ---------------------------------------------------------
     const KWSHOP_SECTIONS = [
       { key: 'exercise', name: 'Exercise Equipment', img: 'assets/kosher-shop/exercise-2.webp' },
@@ -7514,7 +7514,7 @@ const KW_TOOLS = {
       root.innerHTML = `
         <button type="button" class="kwshop-back" onclick="kwfsOpenWebsites()">${KWFS_BACK_SVG}<span>Back to \u05e1 Websites</span></button>
         <div class="kwfs-vhead">
-          <div><h3 class="kwfs-vtitle">${kwfsEsc(sec.name)}</h3><p class="kwfs-vsubtitle">Kosher Shop \u00b7 Every item $10.00 \u00b7 Ships from AliExpress</p></div>
+          <div><h3 class="kwfs-vtitle">${kwfsEsc(sec.name)}</h3><p class="kwfs-vsubtitle">Kosher Shop \u00b7 Every item $10.00</p></div>
         </div>
         <div class="kwfs-items-grid">${items.map((p, idx) => `
           <article class="kwfs-prod kwfs-item" role="button" tabindex="0" aria-label="${kwfsEsc(p.name)}" onclick="kwfsOpenShopProduct('${key}', ${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();kwfsOpenShopProduct('${key}', ${idx});}">
@@ -7544,7 +7544,7 @@ const KW_TOOLS = {
           <div>
             <div class="kwshop-store">
               <div class="kwshop-store-logo">K</div>
-              <div><div class="kwshop-store-name">Kosher Shop</div><div class="kwshop-store-sub">Sold by Kosher Shop \u2022 Ships from AliExpress</div></div>
+              <div><div class="kwshop-store-name">Kosher Shop</div><div class="kwshop-store-sub">Sold by Kosher Shop</div></div>
             </div>
             <h1 class="kwshop-title">${kwfsEsc(p.name)}</h1>
             <div class="kwshop-price">$10.00</div>
@@ -7552,22 +7552,21 @@ const KW_TOOLS = {
             <div class="kwshop-box">
               <div class="kwshop-qtyrow"><span class="kwshop-qtylabel">Qty</span><span class="kwshop-qtyctrl"><button type="button" class="kwshop-qtybtn" onclick="kwshopQtyChange(-1)" aria-label="Decrease quantity">\u2212</button><span class="kwshop-qtyval" id="kwshopQtyVal">1</span><button type="button" class="kwshop-qtybtn" onclick="kwshopQtyChange(1)" aria-label="Increase quantity">+</button></span></div>
               <div class="kwshop-row"><span>Item</span><span id="kwshopItemPrice">$10.00</span></div>
-              <div class="kwshop-row"><span>Delivery</span><span>Calculated at checkout on AliExpress</span></div>
+              <div class="kwshop-row"><span>Delivery</span><span>Calculated at checkout</span></div>
               <div class="kwshop-row"><span>Tax</span><span>At checkout</span></div>
               <div class="kwshop-divider"></div>
               <div class="kwshop-total"><span>Total</span><span id="kwshopTotal">$10.00</span></div>
               <div class="kwshop-totalnote">(before tax &amp; shipping)</div>
               <a class="kwshop-buy" href="${kwfsEsc(p.url)}" target="_blank" rel="noopener">Buy Direct &amp; Checkout</a>
-              <div class="kwshop-secure">\uD83D\uDD12 Secure checkout on AliExpress \u00b7 Sold by Kosher Shop</div>
+              <div class="kwshop-secure">\uD83D\uDD12 Secure checkout \u00b7 Sold by Kosher Shop</div>
             </div>
             <div class="kwshop-details" id="kwshopDetails">
               <button type="button" class="kwshop-details-head" onclick="document.getElementById('kwshopDetails').classList.toggle('open')">Product Details <span class="chev">\u25be</span></button>
               <div class="kwshop-details-body">
                 <div class="kwshop-drow"><span>Section</span><span>${kwfsEsc(sec.name)}</span></div>
                 <div class="kwshop-drow"><span>Sold by</span><span>Kosher Shop</span></div>
-                <div class="kwshop-drow"><span>Ships from</span><span>AliExpress</span></div>
                 <div class="kwshop-drow"><span>Listed price</span><span>$10.00 (before tax &amp; shipping)</span></div>
-                <div class="kwshop-drow"><span>View on AliExpress</span><span><a href="${kwfsEsc(p.url)}" target="_blank" rel="noopener">Open listing \u2192</a></span></div>
+                <div class="kwshop-drow"><span>View full listing</span><span><a href="${kwfsEsc(p.url)}" target="_blank" rel="noopener">Open listing \u2192</a></span></div>
               </div>
             </div>
           </div>
