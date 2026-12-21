@@ -1001,6 +1001,7 @@
     .kwfs-site:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,0.09); }
     .kwfs-site-mark { flex: none; display: flex; }
     .kwfs-site-mark svg { width: 44px; height: 44px; }
+    .kwfs-site-mark img.kwfs-site-logo { width: 44px; height: 44px; border-radius: 14px; background: #fff; object-fit: contain; padding: 3px; box-sizing: border-box; border: 1px solid rgba(15,23,42,0.07); }
     .kwfs-site-name { font-size: 13.5px; font-weight: 700; color: #111827; line-height: 1.3; }
     .kwfs-site-cat { font-size: 11px; color: #4B5563; }
     .kwfs-site-open { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; color: #5B3E99;
@@ -4724,7 +4725,7 @@
       let n = 0;
       const mk = (o) => {
         const c = palette[n % palette.length];
-        return { id: 'p' + (++n), initials: o.initials || initialsOf(o.name), bg: c[0], color: c[1],
+        return { id: 'p' + (++n), initials: o.initials || initialsOf(o.name), bg: c[0], color: c[1], logo: o.logo || '',
                  name: o.name, desc: o.desc, phone: o.phone || '', whatsapp: o.whatsapp || '', email: o.email || '', url: o.url || '' };
       };
       const sections = [{
@@ -4738,7 +4739,7 @@
         sections.push({
           id: 'cat-' + idx, title: cat, headerImg: DIR_SECTION_IMGS[idx % DIR_SECTION_IMGS.length],
           heroSummary: `Kosher Web partner stores — ${cat}.`,
-          providers: byCat[cat].map(s => mk({ name: s.name, desc: `${s.category} · ${s.address}`, phone: s.phone || '', url: s.website || '' }))
+          providers: byCat[cat].map(s => mk({ name: s.name, desc: `${s.category} · ${s.address}`, phone: s.phone || '', url: s.website || '', logo: s.logo || '' }))
         });
       });
       dirSectionsCache = sections;
@@ -4772,7 +4773,7 @@
           </div>
 
           <button onclick="openSkverProviderDetail('${sec.id}', '${hero.id}')" class="w-full text-left p-4 flex items-center gap-3.5 hover:bg-slate-50/70 transition">
-            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background:${hero.bg};color:${hero.color}">${hero.initials}</div>
+            ${hero.logo ? `<div class="w-12 h-12 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden"><img src="${hero.logo}" alt="" class="w-full h-full object-contain p-1"></div>` : `<div class="w-12 h-12 rounded-2xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background:${hero.bg};color:${hero.color}">${hero.initials}</div>`}
             <div class="min-w-0 flex-1">
               <p class="font-bold text-slate-900 text-sm truncate">${hero.name}</p>
               <p class="text-xs text-slate-500 truncate">${hero.desc}</p>
@@ -4786,7 +4787,7 @@
             <div class="ticker-track gap-2.5 px-3">
               ${[...tickerItems, ...tickerItems].map(p => `
                 <button onclick="openSkverProviderDetail('${sec.id}', '${p.id}')" class="flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-sm shrink-0 active:scale-95 transition">
-                  <span class="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-extrabold" style="background:${p.bg};color:${p.color}">${p.initials}</span>
+                  ${p.logo ? `<span class="w-6 h-6 rounded-full bg-white border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden"><img src="${p.logo}" alt="" class="w-full h-full object-contain p-[3px]"></span>` : `<span class="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-extrabold" style="background:${p.bg};color:${p.color}">${p.initials}</span>`}
                   <span class="text-[11px] font-semibold text-slate-700 whitespace-nowrap">${p.name}</span>
                 </button>
               `).join('')}
@@ -4815,7 +4816,7 @@
         <div class="flex flex-col gap-2">
           ${sec.providers.map(p => `
             <button onclick="openSkverProviderDetail('${sec.id}', '${p.id}')" class="w-full text-left p-3 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-100 flex items-center gap-3 transition">
-              <span class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${p.bg};color:${p.color}">${p.initials}</span>
+              ${p.logo ? `<span class="w-10 h-10 rounded-xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden"><img src="${p.logo}" alt="" class="w-full h-full object-contain p-1"></span>` : `<span class="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0" style="background:${p.bg};color:${p.color}">${p.initials}</span>`}
               <span class="min-w-0">
                 <span class="block font-bold text-slate-900 text-sm truncate">${p.name}</span>
                 <span class="block text-[11px] text-slate-500 truncate">${p.desc}</span>
@@ -4832,7 +4833,7 @@
       if (!prov) return;
       openKwModal(prov.name, `
         <div class="flex items-center gap-3.5">
-          <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0" style="background:${prov.bg};color:${prov.color}">${prov.initials}</div>
+          ${prov.logo ? `<div class="w-14 h-14 rounded-2xl bg-white border border-slate-200/80 flex items-center justify-center shrink-0 overflow-hidden"><img src="${prov.logo}" alt="" class="w-full h-full object-contain p-1.5"></div>` : `<div class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0" style="background:${prov.bg};color:${prov.color}">${prov.initials}</div>`}
           <div class="min-w-0">
             <h4 class="font-extrabold text-slate-900 text-base leading-tight">${prov.name}</h4>
             <p class="text-xs text-slate-500 mt-0.5">${prov.desc}</p>
@@ -5999,6 +6000,7 @@
  },
  {
   "name": "Rockland Kosher Supermarket",
+  "logo": "assets/logos/rockland-kosher.png",
   "category": "Groceries",
   "address": "27 Orchard St, Monsey, NY",
   "phone": "(845) 425-2266",
@@ -6006,6 +6008,7 @@
  },
  {
   "name": "Newday Market",
+  "logo": "assets/logos/newday-market.png",
   "category": "Groceries",
   "address": "320 Saddle River Rd, Monsey, NY",
   "phone": "(845) 414-3000",
@@ -6013,6 +6016,7 @@
  },
  {
   "name": "Mottys Supermarket",
+  "logo": "assets/logos/mottys.png",
   "category": "Groceries",
   "address": "18 College Rd, Monsey, NY",
   "phone": "(845) 356-5310",
@@ -6034,6 +6038,7 @@
  },
  {
   "name": "Supreme Health Food Center",
+  "logo": "assets/logos/supreme-health.jpg",
   "category": "Health Food",
   "address": "27 Orchard St, Monsey, NY",
   "phone": "(845) 425-6004",
@@ -6041,6 +6046,7 @@
  },
  {
   "name": "Medwiz Pharmacy",
+  "logo": "assets/logos/medwiz.png",
   "category": "Pharmacy",
   "address": "240 N Main St, Spring Valley, NY",
   "phone": "(845) 624-5200",
@@ -6062,6 +6068,7 @@
  },
  {
   "name": "Pineapple Supermarket",
+  "logo": "assets/logos/pineapple.png",
   "category": "Groceries",
   "address": "20 Mezritch Rd, Spring Valley, NY",
   "phone": "(845) 354-5400",
@@ -6146,6 +6153,7 @@
  },
  {
   "name": "Little Caesars",
+  "logo": "assets/logos/little-caesars.png",
   "category": "Pizza",
   "address": "288 North Main St, Spring Valley, NY 10977",
   "phone": "(845) 356-0354",
@@ -6153,6 +6161,7 @@
  },
  {
   "name": "Elevate Jewels",
+  "logo": "assets/logos/elevate-jewels.png",
   "category": "Jewelry",
   "address": "34 Main Street, Suite 213, Monsey, NY 10952",
   "phone": null,
@@ -6169,6 +6178,7 @@
  },
  {
   "name": "WebFlowAI",
+  "logo": "assets/logos/webflowai.png",
   "category": "Websites & AI Services",
   "address": "Online only",
   "phone": null,
@@ -7433,7 +7443,7 @@ const KW_TOOLS = {
     try {
       KWFS_SITES = (typeof storesData !== 'undefined' && Array.isArray(storesData) ? storesData : [])
         .filter(s => s && s.website)
-        .map(s => ({ name: s.name, cat: s.category, url: s.website }));
+        .map(s => ({ name: s.name, cat: s.category, url: s.website, logo: s.logo || '' }));
     } catch (e) { KWFS_SITES = []; }
 
     function kwfsOpenWebsites() {
@@ -7475,7 +7485,7 @@ const KW_TOOLS = {
           <span class="kwfs-site-open">Shop now</span>
         </a>`).join('') + sites.map(s => `
         <a class="kwfs-site" href="${kwfsEsc(s.url)}" target="_blank" rel="noopener">
-          <span class="kwfs-site-mark">${kwfsMarkSvg(cat, s.name)}</span>
+          ${s.logo ? `<span class="kwfs-site-mark"><img class="kwfs-site-logo" src="${kwfsEsc(s.logo)}" alt=""></span>` : `<span class="kwfs-site-mark">${kwfsMarkSvg(cat, s.name)}</span>`}
           <span><span class="kwfs-site-name">${kwfsEsc(s.name)}</span><br/><span class="kwfs-site-cat">${kwfsEsc(s.cat)}</span></span>
           <span class="kwfs-site-open">Visit site</span>
         </a>`).join('');
