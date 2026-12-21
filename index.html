@@ -165,7 +165,7 @@
     .bkw-banner { position: relative; overflow: hidden; border-radius: 20px; min-height: 150px; margin-bottom: 14px; background: rgba(255,255,255,.88); border: 1px solid rgba(226,232,240,.95); box-shadow: 0 12px 28px rgba(15,23,42,.08); animation: bkwIn .2s ease-out both; display: flex; }
     .bkw-bg { position: absolute; inset: 0; }
     .bkw-bg img { width: 100%; height: 100%; object-fit: cover; display: block; animation: bkwKb 16s ease-in-out infinite alternate; will-change: transform; }
-    .bkw-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(255,255,255,.97) 30%, rgba(255,255,255,.72) 62%, rgba(255,255,255,.25) 88%); }
+    .bkw-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(255,250,236,.97) 30%, rgba(255,250,236,.74) 62%, rgba(255,250,236,.28) 88%); }
     .bkw-body { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; padding: 18px; width: 100%; }
     .bkw-tag { display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #92600A; background: #FEF3C7; border: 1px solid #FDE68A; padding: 3px 9px; border-radius: 999px; }
     .bkw-title { font-family: Georgia, 'Times New Roman', serif; font-size: 23px; font-weight: 600; color: #0f172a; line-height: 1.15; margin-top: 8px; }
@@ -4799,17 +4799,14 @@
     function openExpandedTradeModal(sectionId) {
       const sec = buildDirSections().find(s => s.id === sectionId);
       if (!sec) return;
-      const bkNames = sec.providers.map(p => p.name);
-      const bkNameLine = bkNames.length > 1 ? bkNames.slice(0, -1).join(', ') + ' & ' + bkNames[bkNames.length - 1] : (bkNames[0] || '');
       const bkWelcome = /bakery/i.test(sec.title) ? `
         <div class="bkw-banner">
           <span class="bkw-bg"><img src="${sec.headerImg}" alt=""></span>
           <span class="bkw-shade"></span>
           <div class="bkw-body">
-            <span class="bkw-tag">Bakery &middot; Welcome</span>
-            <h4 class="bkw-title">Welcome to Our Bakery</h4>
-            <p class="bkw-text">Come in — the ovens are warm and the shelves are full. Fresh cookies, pastries, and baked goods from our own local bakeries are waiting for you.</p>
-            ${bkNameLine ? `<p class="bkw-text bkw-vendors">With <strong>${bkNameLine}</strong> — tap any bakery below for details &amp; direct contact.</p>` : ''}
+            <span class="bkw-tag">Kosher Shop &middot; Bakery</span>
+            <h4 class="bkw-title">Welcome into our bakery</h4>
+            <p class="bkw-text">Freshly baked jumbo cookies, signature pastry boxes, and event-ready platters — browse cleanly at your own pace with simple direct checkout.</p>
           </div>
         </div>` : '';
       openKwModal(sec.title, `
