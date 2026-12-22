@@ -898,6 +898,13 @@
       }
     };
     const RE_ACC_TITLES = ["Property Description & Highlights", "Interior & Finished Basement", "School District & Community Info"];
+    const LISTING_MAP_QUERIES = [
+      "New Square, NY 10977",
+      "Forshay Road, Monsey, NY 10952",
+      "Williamsburg, Brooklyn, NY 11211",
+      "Route 59, Monsey, NY 10977",
+      "Spring Valley, NY 10977"
+    ];
 
     let reSpinTimer = null;
     window.openListing = function(idx) {
@@ -938,6 +945,9 @@
         `Located in ${l.area} • ${l.zip}.`
       ];
       const mapLabel = ex.mapLabel || `${l.area} • ${l.zip}`;
+      const mapQuery = LISTING_MAP_QUERIES[idx] || `${l.area}, NY ${l.zip}`;
+      const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=14&output=embed`;
+      const mapDir = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`;
       const brokerSub = ex.verified ? "Verified Partner · (845) 555-0190" : `${l.area} • ${l.zip}`;
       const badge = ex.verified ? "Active · Kosher Shop Verified" : "Active Listing";
       const initials = l.broker.split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
@@ -972,10 +982,12 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 ${mapLabel}
               </div>
-              <div class="relative h-[160px] rounded-[14px] overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #f8fafc 100%);">
-                <div class="w-[42px] h-[42px] rounded-full bg-[#111111] text-white flex items-center justify-center" style="box-shadow: 0 8px 20px rgba(0,0,0,0.22);">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-                </div>
+              <div class="relative h-[160px] rounded-[14px] overflow-hidden bg-slate-100">
+                <iframe src="${mapEmbed}" class="w-full h-full block" style="border: 0;" loading="lazy" title="Map" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <a href="${mapDir}" target="_blank" rel="noopener" class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 bg-slate-900 text-white text-[12px] font-semibold px-3 py-1.5 rounded-full hover:opacity-90" style="box-shadow: 0 6px 16px rgba(0,0,0,0.25);">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"/></svg>
+                  Directions
+                </a>
               </div>
             </div>
           </div>
