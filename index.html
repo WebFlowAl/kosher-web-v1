@@ -265,6 +265,16 @@
       .ks-grid { gap: 10px; }
       .ks-tile { padding: 10px; border-radius: 14px; }
     }
+
+    /* Business Directory — letter tiles + clean rows */
+    .dir-tile { width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 700; font-size: 17px; letter-spacing: 0.01em; overflow: hidden; }
+    .dir-tile-logo { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08); padding: 3px; }
+    .dir-tile-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .dir-row { display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.03); padding: 12px 14px; min-width: 0; }
+    .dir-phone { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 13px; font-weight: 600; color: #1A73E8; text-decoration: none; }
+    .dir-phone:hover { text-decoration: underline; }
+    .dir-group-title { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #3c4043; margin: 0 0 10px 2px; }
+    .dir-group-count { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #9aa0a6; }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -537,6 +547,24 @@
       <div id="trades-list" class="space-y-3"></div>
     </section>
 
+
+    <!-- ======================= VIEW: BUSINESS DIRECTORY ======================= -->
+    <section id="view-directory" class="hidden pt-4 space-y-5 spring-in">
+      <div>
+        <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Business Directory</h2>
+        <p class="text-[13.5px] text-slate-500 mt-0.5"><span id="dir-count">200</span> local businesses &bull; Monsey, Spring Valley, New Square &amp; beyond</p>
+      </div>
+      <div class="g-search-pill flex items-center gap-3 px-5 h-[52px] sticky top-[66px] z-20">
+        <svg class="text-slate-500 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="M21 21l-4.3-4.3"></path>
+        </svg>
+        <input id="dir-search" type="text" placeholder="Search businesses, categories, towns..." class="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-slate-800 placeholder:text-slate-400" oninput="filterDirectory()" />
+      </div>
+      <div id="directory-list" class="space-y-7"></div>
+      <p id="dir-empty" class="hidden text-center text-slate-400 py-10 text-[14px]">No businesses match your search.</p>
+    </section>
+
   </main>
 
   <!-- =========================================================================
@@ -607,6 +635,7 @@
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">More</p>
         <button onclick="drawerGo('appliances')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Appliances</button>
         <button onclick="drawerGo('trades')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Websites &amp; Trades Directory</button>
+        <button onclick="drawerGo('directory')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Business Directory</button>
         <button onclick="closeDrawer(); showToast('No unread notifications')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Notifications</button>
         <button onclick="closeDrawer(); showToast('Saved items: 4 bookmarked')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Saved Items</button>
       </div>
@@ -711,6 +740,21 @@
           { name: "Skvere Builds", badge: "Kosher Shop" },
           { name: "WebFlowAI", badge: "Verified" }
         ]
+      },
+      {
+        id: "directory",
+        title: "Business Directory",
+        yiddish: "",
+        desc: "All 200 local businesses \u2022 Search by name, category or town",
+        color: "#7B1FA2",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`,
+        stores: [
+          { name: "A&B Fish", badge: "Grocery & Food" },
+          { name: "gross printing", badge: "Printing & Design" },
+          { name: "Klein's Real Kosher", badge: "Grocery & Food" },
+          { name: "Monsey Trail", badge: "Travel & Tourism" },
+          { name: "Culinary Depot", badge: "Electronics & Repair" }
+        ]
       }
     ];
 
@@ -788,7 +832,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory"];
     let currentView = "home";
     function navigateTo(view) {
       currentView = view;
@@ -1243,6 +1287,75 @@
       `).join("");
     }
 
+
+    // Business Directory — 200 local businesses (name, category, town, phone)
+    const DIRECTORY = [{"n":"A&B Fish - Monsey","c":"Grocery & Food","t":"Monsey","p":"(845) 425-3990","tel":"+18454253990","logo":"assets/directory/ab-fish.png"},{"n":"A&M Judaica and Gifts","c":"Judaica & Sefarim"},{"n":"AccuInfoList","c":"Other"},{"n":"Adler's Insurance","c":"Insurance","t":"Spring Valley"},{"n":"All-ways","c":"Business Services","t":"Elizabeth","p":"(908) 353-4000","tel":"+19083534000"},{"n":"Amigo","c":"Other"},{"n":"AMP partitions","c":"Furniture"},{"n":"Apstone","c":"Kitchens & Cabinetry"},{"n":"Arcwood Hardwood Flooring","c":"Flooring & Tile"},{"n":"Artistic Tile Installation","c":"Flooring & Tile","t":"Monsey","p":"(845) 250-8453","tel":"+18452508453"},{"n":"Aryeh Braun","c":"Real Estate"},{"n":"Astar Home Capital","c":"Financial Services","t":"Monroe","p":"(888) 278-2711","tel":"+18882782711"},{"n":"Automatic","c":"Auto Sales & Service"},{"n":"Avrumy's Security","c":"Security & Fire Safety"},{"n":"Badatz Skver – Kashrus (NSKC)","c":"Other","t":"New Square","p":"(845) 354-5120","tel":"+18453545120"},{"n":"Beigel's","c":"Grocery & Food"},{"n":"Bergen Management","c":"Real Estate"},{"n":"Best Choice Drywall & Painting","c":"Construction"},{"n":"BH Landscaping","c":"Landscaping","t":"Monsey","p":"(845) 354-5296","tel":"+18453545296"},{"n":"BK Custom Woodworks","c":"Kitchens & Cabinetry","p":"(845) 400-4800","tel":"+18454004800"},{"n":"Blaze Foam & Insulation LLC","c":"Construction"},{"n":"Blueline","c":"Other"},{"n":"BlueShift","c":"Cleaning Services"},{"n":"Brainstorm","c":"Marketing & Media","p":"(845) 444-5095","tel":"+18454445095"},{"n":"Brandsmart","c":"Printing & Design"},{"n":"Braun Plumbing & Heating","c":"Plumbing","t":"Spring Valley","p":"(845) 354-6399","tel":"+18453546399"},{"n":"Brooklyn Deck and Patio","c":"Home Improvement","t":"Brooklyn","p":"(347) 212-0637","tel":"+13472120637"},{"n":"BSD Transport Inc.","c":"Transportation & Logistics","t":"Montreal","p":"(514) 418-2933","tel":"+15144182933"},{"n":"Cabo Kitchen & Bath","c":"Kitchens & Cabinetry","t":"New Square","p":"(845) 459-2226","tel":"+18454592226"},{"n":"Capital Roofing & Siding","c":"Construction","p":"(845) 354-3034","tel":"+18453543034"},{"n":"Cleeco","c":"Construction"},{"n":"Clevrock Design","c":"Architecture & Engineering","t":"Spring Valley","p":"(845) 286-2018","tel":"+18452862018"},{"n":"Clover Consulting","c":"Accounting / CPA","p":"(845) 533-6700","tel":"+18455336700"},{"n":"Codomating","c":"Computer & IT"},{"n":"Comfort Auto","c":"Auto Sales & Service","t":"Spring Valley","p":"(845) 694-8255","tel":"+18456948255"},{"n":"Complete Equipment","c":"Business Services","p":"(844) 547-7368","tel":"+18445477368"},{"n":"Credible","c":"Financial Services"},{"n":"Culinary Depot","c":"Electronics & Repair","p":"(888) 981-8162","tel":"+18889818162"},{"n":"Cyberconvoy","c":"Security & Fire Safety"},{"n":"D&D Electric Service Corp.","c":"Electrician","t":"Spring Valley","p":"(845) 354-6684","tel":"+18453546684"},{"n":"Devash Farms","c":"Grocery & Food"},{"n":"Di Woch","c":"Marketing & Media"},{"n":"Diggs Lighting","c":"Furniture","p":"(845) 659-6021","tel":"+18456596021"},{"n":"Document Solutions Unlimited","c":"Printing & Design","t":"Spring Valley","p":"(845) 425-5255","tel":"+18454255255"},{"n":"Dousefire Sprinkler Systems","c":"Security & Fire Safety","t":"Spring Valley","p":"(845) 352-3601","tel":"+18453523601"},{"n":"Draino","c":"Plumbing","t":"Spring Valley","p":"(845) 879-1500","tel":"+18458791500"},{"n":"Dramedy Branding (Pinny Glick)","c":"Marketing & Media"},{"n":"Eagle Adjusters","c":"Insurance","t":"Spring Valley"},{"n":"Eastern Union","c":"Financial Services","t":"Brooklyn","p":"(718) 567-8400","tel":"+17185678400"},{"n":"ElectricAll","c":"Electrician","t":"Monsey","p":"(845) 425-6644","tel":"+18454256644"},{"n":"Elewitz & Co.","c":"Accounting / CPA","t":"Brooklyn","p":"(718) 675-6174","tel":"+17186756174"},{"n":"EnerCode Solutions Inc.","c":"Architecture & Engineering"},{"n":"Enforce Electric","c":"Electrician"},{"n":"Epic Electric Inc","c":"Electrician"},{"n":"Estate Realty Management","c":"Real Estate"},{"n":"EZ Wiring","c":"Electrician","t":"Nanuet","p":"(845) 777-9911","tel":"+18457779911"},{"n":"Fast Forward Permits","c":"Architecture & Engineering","t":"Suffern","p":"(845) 533-4473","tel":"+18455334473"},{"n":"First Fire Sprinklers","c":"Security & Fire Safety","t":"Spring Valley"},{"n":"First Loans","c":"Financial Services"},{"n":"Five Star Pools","c":"Home Improvement"},{"n":"Flex Plumbing","c":"Plumbing","t":"Spring Valley","p":"(845) 213-3539","tel":"+18452133539"},{"n":"Flowmark Plumbing Supply","c":"Plumbing"},{"n":"FluenTalk","c":"Tutoring & Education"},{"n":"FM Home Loans","c":"Financial Services","t":"Brooklyn","p":"(718) 377-7900","tel":"+17183777900"},{"n":"Forward (Commercial Coverage)","c":"Insurance"},{"n":"Forward Media","c":"Marketing & Media","t":"Spring Valley","p":"(845) 678-3113","tel":"+18456783113"},{"n":"Front","c":"Home Improvement"},{"n":"FSI Five Star Interiors","c":"Construction","t":"Spring Valley","p":"(845) 268-9100","tel":"+18452689100"},{"n":"Funding Source","c":"Financial Services"},{"n":"Glass Pro New York","c":"Home Improvement"},{"n":"Go Green Pest Control","c":"Pest Control","t":"Spring Valley","p":"(845) 354-6100","tel":"+18453546100"},{"n":"Gold Shtreimel","c":"Judaica & Sefarim","p":"(845) 362-4000","tel":"+18453624000"},{"n":"Goldklang Architecture","c":"Architecture & Engineering"},{"n":"Goldmine","c":"Financial Services"},{"n":"Grand & Essex Events","c":"Catering"},{"n":"Greatgate Fencing","c":"Home Improvement"},{"n":"Green & Co. CPAs","c":"Accounting / CPA","t":"Monsey","p":"(845) 573-3000","tel":"+18455733000"},{"n":"Greenland Management","c":"Real Estate"},{"n":"gross printing","c":"Printing & Design","t":"Spring Valley","p":"(845) 362-0664","tel":"+18453620664"},{"n":"Handy Equip","c":"Transportation & Logistics"},{"n":"High Bar Fitness","c":"Other","p":"(845) 304-8838","tel":"+18453048838"},{"n":"Hoffman's Homestyle Products","c":"Grocery & Food"},{"n":"HSS Commercial Kitchen Equipment","c":"Electronics & Repair","t":"Brooklyn"},{"n":"ICT Mortgage Team","c":"Financial Services"},{"n":"IG PPC","c":"Marketing & Media"},{"n":"Imperial Marble & Granite","c":"Kitchens & Cabinetry"},{"n":"Impress","c":"Printing & Design"},{"n":"Incline","c":"Business Services"},{"n":"Inn House Realty","c":"Real Estate"},{"n":"Jacob Frieder CPA, PC","c":"Accounting / CPA"},{"n":"Jay Developers","c":"Real Estate"},{"n":"JB Party Rentals","c":"Event Planning","p":"(845) 243-7727","tel":"+18452437727"},{"n":"Jey Furniture","c":"Furniture"},{"n":"Kaufman's Furniture Repair","c":"Furniture"},{"n":"Kentco","c":"Kitchens & Cabinetry","t":"Brooklyn","p":"(718) 387-0606","tel":"+17183870606"},{"n":"Kitchenco","c":"Kitchens & Cabinetry","t":"Spring Valley","p":"(845) 362-2144","tel":"+18453622144"},{"n":"Kitchenette","c":"Kitchens & Cabinetry"},{"n":"Klein's Real Kosher","c":"Grocery & Food","t":"Brooklyn","p":"(718) 435-0124","tel":"+17184350124"},{"n":"Korn's Torah Truck","c":"Judaica & Sefarim","p":"(845) 642-7204","tel":"+18456427204"},{"n":"Lacquer Design Group","c":"Kitchens & Cabinetry","t":"Spring Valley"},{"n":"Lease It","c":"Auto Sales & Service","p":"(845) 354-1234","tel":"+18453541234"},{"n":"Lehasig Training","c":"Tutoring & Education","t":"Brooklyn","p":"(844) 534-2744","tel":"+18445342744"},{"n":"Lifesize Plans","c":"Architecture & Engineering","p":"(332) 244-4050","tel":"+13322444050"},{"n":"Lion Rock Brokerage Group","c":"Insurance","t":"Brooklyn"},{"n":"Luach Hatzibur","c":"Marketing & Media","p":"(845) 425-4300","tel":"+18454254300"},{"n":"Luxuride","c":"Travel & Tourism","p":"(845) 400-4000","tel":"+18454004000"},{"n":"Luxury Interior Decorating Corp","c":"Furniture"},{"n":"M. Kohn & Co.","c":"Accounting / CPA"},{"n":"M&D Plumbing and Heating","c":"Plumbing","t":"Monsey"},{"n":"M&M Glass","c":"Home Improvement"},{"n":"Mable Home Furnishings","c":"Furniture","t":"Spring Valley","p":"(845) 354-2020","tel":"+18453542020"},{"n":"Mag Paving","c":"Construction","p":"(845) 442-4000","tel":"+18454424000"},{"n":"Maintain It","c":"Auto Sales & Service","p":"(845) 354-1234","tel":"+18453541234"},{"n":"Mashmanim","c":"Catering","t":"New Square","p":"(845) 694-6141","tel":"+18456946141"},{"n":"Master Roofing and Siding","c":"Construction","t":"Monsey"},{"n":"Mayim B'sason","c":"Grocery & Food"},{"n":"MBH Furniture Innovations Inc.","c":"Furniture","t":"Congers","p":"(845) 354-8202","tel":"+18453548202"},{"n":"Medallion","c":"Other"},{"n":"MEK Accounting","c":"Accounting / CPA"},{"n":"Meridian Capital Group","c":"Financial Services"},{"n":"Mint Wood","c":"Kitchens & Cabinetry"},{"n":"MM Tires","c":"Auto Sales & Service","p":"(845) 625-2050","tel":"+18456252050"},{"n":"Mogini Imports","c":"Transportation & Logistics","p":"(845) 244-0661","tel":"+18452440661"},{"n":"Monsey Trail","c":"Travel & Tourism"},{"n":"Mount Ridge","c":"Restaurant"},{"n":"Move Rite","c":"Transportation & Logistics"},{"n":"mpoint","c":"Architecture & Engineering"},{"n":"Ner Mitzvah","c":"Judaica & Sefarim"},{"n":"New Square Fish Market","c":"Grocery & Food","t":"New Square","p":"(845) 354-1115","tel":"+18453541115"},{"n":"Norman's Dairy","c":"Grocery & Food"},{"n":"Oakwood Interiors","c":"Kitchens & Cabinetry"},{"n":"Oiz Vehadar - Store","c":"Judaica & Sefarim","t":"New Square","p":"(845) 600-4433","tel":"+18456004433"},{"n":"OKG Tech","c":"Computer & IT","t":"Monsey","p":"(845) 671-4700","tel":"+18456714700"},{"n":"OTP Payroll LLC","c":"Accounting / CPA"},{"n":"P&G Insurance Brokers","c":"Insurance","t":"Brooklyn","p":"(718) 854-2818","tel":"+17188542818"},{"n":"Paintstyle","c":"Home Improvement"},{"n":"Pinbooks Financials","c":"Accounting / CPA"},{"n":"Pinny's Dryer Vent Cleaning","c":"HVAC","p":"(845) 402-8393","tel":"+18454028393"},{"n":"Pleasant Air","c":"HVAC","t":"Spring Valley","p":"(845) 243-0409","tel":"+18452430409"},{"n":"Pledger Charitable","c":"Other"},{"n":"Plumbright","c":"Plumbing","p":"(845) 813-0800","tel":"+18458130800"},{"n":"Portfolio Strategies","c":"Financial Services"},{"n":"Powerco Excavation","c":"Construction","p":"(845) 200-3722","tel":"+18452003722"},{"n":"Premier Custom Furniture","c":"Furniture","p":"(845) 377-5877","tel":"+18453775877"},{"n":"Prime Security & Communications","c":"Security & Fire Safety","t":"Monsey","p":"(845) 356-0018","tel":"+18453560018"},{"n":"Print On Broadway","c":"Printing & Design","t":"Brooklyn","p":"(718) 512-2000","tel":"+17185122000"},{"n":"Promo Spot","c":"Printing & Design"},{"n":"Push-to-talk radio company (red 'A' logo)","c":"Security & Fire Safety"},{"n":"Quality Paper Goods","c":"Transportation & Logistics","t":"Hillburn","p":"(845) 362-0252","tel":"+18453620252"},{"n":"Ramapo Iron Works","c":"Home Improvement","t":"Hillburn","p":"(845) 368-1733","tel":"+18453681733"},{"n":"Rectangle","c":"Printing & Design"},{"n":"Red Stone Title Agency","c":"Insurance","t":"New York","p":"(212) 235-1151","tel":"+12122351151"},{"n":"Refuah Health","c":"Medical / Doctor"},{"n":"Refunds Central","c":"Financial Services"},{"n":"Rock Leadership Solutions","c":"Business Services"},{"n":"Rosewood Fine Cabinetry","c":"Kitchens & Cabinetry"},{"n":"Safeside Insurance","c":"Insurance"},{"n":"Scrubbish","c":"Cleaning Services","p":"(347) 762-7623","tel":"+13477627623"},{"n":"SellerClaims","c":"Financial Services"},{"n":"Shulem Capital Group","c":"Financial Services","t":"Monsey","p":"(845) 720-9300","tel":"+18457209300"},{"n":"Signature Appliances","c":"Electronics & Repair"},{"n":"Signature Elevator Maintenance","c":"Construction","p":"(212) 354-3686","tel":"+12123543686"},{"n":"Simcha Warmers Rental","c":"Grocery & Food","p":"(347) 675-3553","tel":"+13476753553"},{"n":"Skver Matzos","c":"Bakery","t":"New Square","p":"(845) 362-8881","tel":"+18453628881"},{"n":"Sofar Capital Group","c":"Financial Services"},{"n":"Sola","c":"HVAC"},{"n":"SouthEdge Property Group","c":"Real Estate"},{"n":"Square (tax filings)","c":"Accounting / CPA"},{"n":"Square Appliances","c":"Electronics & Repair"},{"n":"Succeed","c":"Business Services"},{"n":"Supreme Talent","c":"Business Services","t":"New York","p":"(917) 793-6060","tel":"+19177936060"},{"n":"SureSecure Inc","c":"Security & Fire Safety"},{"n":"Taam Eden Heimishe Bakery","c":"Bakery"},{"n":"Team SRB – CrossCountry Mortgage","c":"Financial Services"},{"n":"Team U Mortgage","c":"Financial Services"},{"n":"The Fiscal Group / KJ Filing","c":"Accounting / CPA","p":"(845) 244-9096","tel":"+18452449096"},{"n":"The Mint Capital","c":"Financial Services","t":"Monroe","p":"(845) 419-8000","tel":"+18454198000"},{"n":"Tiled","c":"Flooring & Tile"},{"n":"Triple B Coordinations","c":"Event Planning","t":"Spring Valley","p":"(845) 354-1233","tel":"+18453541233"},{"n":"TwinRocks Natural Spring Water","c":"Grocery & Food"},{"n":"Tzeva Painting","c":"Home Improvement"},{"n":"Upscale Concrete Coating","c":"Flooring & Tile"},{"n":"Uptown Estates Management","c":"Real Estate"},{"n":"US Asset Finders","c":"Financial Services"},{"n":"Value Power Washing","c":"Home Improvement","t":"Spring Valley","p":"(845) 470-2220","tel":"+18454702220"},{"n":"Valyou","c":"Business Services"},{"n":"Vassity","c":"Furniture"},{"n":"Vativa Custom Deco","c":"Furniture"},{"n":"Vello","c":"Other"},{"n":"Volvi Lowy Architect","c":"Architecture & Engineering"},{"n":"Waymore Truck Repairs","c":"Auto Sales & Service","t":"Spring Valley","p":"(845) 293-2266","tel":"+18452932266"},{"n":"Windohr","c":"Home Improvement"},{"n":"Wiz Fire Sprinklers","c":"Security & Fire Safety","p":"(718) 437-2500","tel":"+17184372500"},{"n":"World of Appliances","c":"Electronics & Repair","t":"Spring Valley","p":"(845) 517-0973","tel":"+18455170973"},{"n":"WWW Fire Sprinklers","c":"Security & Fire Safety"},{"n":"Y&T Finishings","c":"Construction","t":"Spring Valley"},{"n":"Yanky's HVAC","c":"HVAC","p":"(845) 447-9562","tel":"+18454479562"},{"n":"Zahav Decor","c":"Furniture"},{"n":"Ze Mize – Chasidei Skver Phone Book","c":"Marketing & Media"},{"n":"Zoomz Pro","c":"Printing & Design","p":"(845) 818-9666","tel":"+18458189666"}];
+
+    const DIR_TILE_COLORS = ["#4285F4", "#EA4335", "#34A853", "#E37400", "#7B1FA2", "#00838F", "#5F6368", "#1A73E8"];
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function dirInitials(name) {
+      const words = name.match(/[A-Za-z]+/g) || [];
+      if (!words.length) return name.charAt(0).toUpperCase();
+      return words.slice(0, 2).map(w => w.charAt(0).toUpperCase()).join("");
+    }
+
+    function dirColor(name) {
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+      return DIR_TILE_COLORS[h % DIR_TILE_COLORS.length];
+    }
+
+    function dirRow(b) {
+      const tile = b.logo
+        ? `<div class="dir-tile dir-tile-logo"><img src="${b.logo}" alt="${escHtml(b.n)}" loading="lazy" /></div>`
+        : `<div class="dir-tile" style="background: ${dirColor(b.n)}">${dirInitials(b.n)}</div>`;
+      const sub = b.t ? `${escHtml(b.c)} \u2022 ${escHtml(b.t)}` : escHtml(b.c);
+      const phone = b.p ? `<a class="dir-phone" href="tel:${b.tel}" onclick="event.stopPropagation()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>${escHtml(b.p)}</a>` : "";
+      const q = escHtml((b.n + " " + b.c + " " + (b.t || "")).toLowerCase());
+      return `<div class="dir-row" data-q="${q}">
+          ${tile}
+          <div class="min-w-0 flex-1">
+            <h4 class="text-[15px] font-semibold text-slate-900 leading-snug">${escHtml(b.n)}</h4>
+            <p class="text-[12.5px] text-slate-500 leading-snug">${sub}</p>
+            ${phone}
+          </div>
+        </div>`;
+    }
+
+    function renderDirectory() {
+      const groups = {};
+      DIRECTORY.forEach(b => { (groups[b.c] = groups[b.c] || []).push(b); });
+      const cats = Object.keys(groups).sort((a, b2) => a.localeCompare(b2));
+      document.getElementById("directory-list").innerHTML = cats.map(cat => `
+        <div class="dir-group">
+          <h3 class="dir-group-title">${escHtml(cat)} <span class="dir-group-count">${groups[cat].length} businesses</span></h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${groups[cat].map(dirRow).join("")}
+          </div>
+        </div>`).join("");
+    }
+
+    window.filterDirectory = function() {
+      const q = document.getElementById("dir-search").value.trim().toLowerCase();
+      let visible = 0;
+      document.querySelectorAll("#directory-list .dir-group").forEach(g => {
+        let gVisible = 0;
+        g.querySelectorAll(".dir-row").forEach(r => {
+          const show = !q || r.getAttribute("data-q").includes(q);
+          r.classList.toggle("hidden", !show);
+          if (show) gVisible++;
+        });
+        g.classList.toggle("hidden", gVisible === 0);
+        visible += gVisible;
+      });
+      document.getElementById("dir-count").textContent = visible;
+      document.getElementById("dir-empty").classList.toggle("hidden", visible !== 0);
+    };
+
     // Auto-Focused Search Overlay
     const searchOverlay = document.getElementById("search-overlay");
     const searchInput = document.getElementById("search-input");
@@ -1255,6 +1368,7 @@
       SAMEACH_ITEMS.forEach(s => idx.push({ cat: "Sameach", title: s.name, sub: s.cat, nav: "sameach" }));
       APPLIANCES.forEach(a => idx.push({ cat: "Appliances", title: a.name, sub: a.price, nav: "appliances" }));
       TRADES.forEach(t => idx.push({ cat: "Trades", title: t.name, sub: t.cat, nav: "trades" }));
+      DIRECTORY.forEach(b => idx.push({ cat: "Business Directory", title: b.n, sub: b.t ? `${b.c} \u2022 ${b.t}` : b.c, nav: "directory" }));
       return idx;
     }
 
@@ -1339,6 +1453,7 @@
       renderSameach();
       renderAppliances();
       renderTrades();
+      renderDirectory();
       runSplash();
     });
   </script>
