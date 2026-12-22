@@ -10,6 +10,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Leaflet (OpenStreetMap) — shtibel pin maps in Real Estate details -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <style>
+    .shtibel-map { height: 280px; border-radius: 14px; margin-top: 14px; position: relative; z-index: 0; isolation: isolate; background: #eef1f4; overflow: hidden; }
+    .shtibel-map .leaflet-popup-content { font-family: 'Inter', -apple-system, sans-serif; font-size: 13px; line-height: 1.45; }
+  </style>
 
   <style>
     :root {
@@ -683,6 +689,8 @@
     </div>
   </aside>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
   <!-- =========================================================================
        7. APPLICATION LOGIC & DATA
        ========================================================================= -->
@@ -1293,6 +1301,62 @@
       return `<p class="text-[12px] leading-relaxed text-slate-400 mt-1.5">Shtiblech in this area: <span dir="rtl">${shown}</span>${more}</p>`;
     }
 
+    // Shtibel pins — verified street addresses only (Accu Info names; addresses
+    // verified 2026-12-22). Coords geocoded via Nominatim/Census and cross-checked.
+    const SHTIBEL_PINS = {
+      "Monsey": [
+        { n: 'פעיקען', a: '27 Paiken Dr, Spring Valley, NY 10977', lat: 41.119238, lng: -74.052519 },
+        { n: 'פרענסיס', a: '43 Francis Place, Monsey, NY 10952', lat: 41.123793, lng: -74.060170 },
+        { n: 'ראמען', a: '12 Roman Blvd, Monsey, NY 10952', lat: 41.114377, lng: -74.064847 },
+        { n: 'וועסלי היללס', a: '110 McNamara Rd, Spring Valley, NY 10977', lat: 41.154843, lng: -74.053691 },
+        { n: 'בעיטס', a: '152 Bates Dr, Monsey, NY 10952', lat: 41.112938, lng: -74.082577 },
+        { n: 'קארלטאן', a: '14 Carlton Rd, Monsey, NY 10952', lat: 41.123224, lng: -74.071430 },
+        { n: 'זוועהיל', a: '101 W Maple Ave, Monsey, NY 10952', lat: 41.116044, lng: -74.069343 },
+        { n: 'אנ"ש', a: '2 Langeries Dr, Monsey, NY 10952', lat: 41.132297, lng: -74.066278 },
+        { n: 'עירמאנט', a: '25 S Monsey Rd, Monsey, NY 10952', lat: 41.096423, lng: -74.082298 }
+      ],
+      "New Square": [
+        { n: 'קרית סקווירא', a: '13 Truman Ave, New Square, NY 10977', lat: 41.138729, lng: -74.028751 }
+      ],
+      "Spring Valley": [
+        { n: 'וויאלא', a: '15 Widman Ct, Spring Valley, NY 10977', lat: 41.126268, lng: -74.055843 },
+        { n: 'רידזש', a: '50 S Main St, Spring Valley, NY 10977', lat: 41.107774, lng: -74.044035 }
+      ],
+      "Williamsburg": [
+        { n: 'צמח דוד', a: '571 Bedford Ave, Brooklyn, NY 11211', lat: 40.704106, lng: -73.960712 },
+        { n: 'ספענסער', a: '50 Spencer St, Brooklyn, NY 11205', lat: 40.697445, lng: -73.955856 }
+      ]
+    };
+
+    let shtibelMap = null;
+    function initShtibelMap(area) {
+      const el = document.getElementById("shtibel-map");
+      const pins = SHTIBEL_PINS[area] || [];
+      if (!el || !pins.length || typeof L === "undefined") return;
+      if (shtibelMap) { try { shtibelMap.remove(); } catch (e) {} shtibelMap = null; }
+      const map = L.map(el, { scrollWheelZoom: false });
+      shtibelMap = map;
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      const pts = [];
+      pins.forEach(p => {
+        L.marker([p.lat, p.lng]).addTo(map)
+          .bindPopup('<div style="text-align:center"><div dir="rtl" style="font-weight:700;font-size:14px;margin-bottom:2px;">' + p.n + '</div><div>' + p.a + '</div></div>');
+        pts.push([p.lat, p.lng]);
+      });
+      const frame = () => {
+        if (pts.length === 1) map.setView(pts[0], 15);
+        else map.fitBounds(L.latLngBounds(pts), { padding: [22, 22] });
+      };
+      frame();
+      // The detail view is unhidden + zoom-animating when this runs; re-measure
+      // once layout settles so tiles/pins land correctly.
+      setTimeout(() => { try { map.invalidateSize(); frame(); } catch (e) {} }, 160);
+      setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 580);
+    }
+
     // Sameach (אלע סקווירא סערוויסעס) Services
     const SAMEACH_ITEMS = [
       { name: "Taam Eden Catering", cat: "Catering & Buffet Trays", desc: "Full-service Bar Mitzvah, Sheva Brachos & Kiddush platters." },
@@ -1669,6 +1733,7 @@
         ov.classList.remove("flex");
         renderListingDetail(idx);
         navigateTo("listing");
+        initShtibelMap(LISTINGS[idx].area);
       }, 1000);
     };
 
@@ -1778,6 +1843,7 @@
               <div class="flex flex-wrap gap-2">
                 ${shtiblech.map(n => `<span class="bg-[#f4f6f8] text-slate-800 text-[13.5px] font-medium px-3 py-1.5 rounded-full" dir="rtl">${n}</span>`).join("")}
               </div>
+              ${(SHTIBEL_PINS[l.area] || []).length ? `<div id="shtibel-map" class="shtibel-map" aria-label="Map of shtiblech in this area"></div>` : ""}
             </div>` : ""}
           </aside>
         </div>
