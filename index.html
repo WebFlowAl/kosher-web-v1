@@ -1272,6 +1272,22 @@
       { title: "Renovated Duplex Townhome", area: "Spring Valley", zip: "10977", price: "$695,000", specs: "3 Bed • 2 Bath • Private Yard", broker: "Rockland Key Estates", img: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80" }
     ];
 
+    // Shtiblech by area (names exactly as listed on Accu Info's Community Map)
+    const SHTIBLECH_BY_AREA = {
+      "New Square": ['קרית סקווירא'],
+      "Monsey": ['פעיקען', 'פרענסיס', 'ראמען', 'וועסלי היללס', 'בעיטס', 'קארלטאן', 'זוועהיל', 'אנ"ש', 'גלילות', 'סאפרען', 'עירמאנט', 'ניו סיטי', 'נעניועט'],
+      "Spring Valley": ['וויאלא', 'רידזש'],
+      "Williamsburg": ['צמח דוד', 'ספענסער', 'וויליאמסבורג']
+    };
+
+    function shtibelCardNote(l) {
+      const names = SHTIBLECH_BY_AREA[l.area];
+      if (!names || !names.length) return "";
+      const shown = names.slice(0, 3).join(" · ");
+      const more = names.length > 3 ? ` <span class="whitespace-nowrap">+${names.length - 3} more</span>` : "";
+      return `<p class="text-[12px] leading-relaxed text-slate-400 mt-1.5">Shtiblech in this area: <span dir="rtl">${shown}</span>${more}</p>`;
+    }
+
     // Sameach (אלע סקווירא סערוויסעס) Services
     const SAMEACH_ITEMS = [
       { name: "Taam Eden Catering", cat: "Catering & Buffet Trays", desc: "Full-service Bar Mitzvah, Sheva Brachos & Kiddush platters." },
@@ -1560,6 +1576,7 @@
               <h3 class="text-[18px] font-bold text-slate-900 mt-0.5">${l.title}</h3>
               <p class="text-[13px] text-slate-500 mt-0.5">${l.specs}</p>
               <p class="text-[20px] font-bold text-slate-900 mt-1.5">${l.price}</p>
+              ${shtibelCardNote(l)}
             </div>
           </div>
           <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:min-w-[160px]">
@@ -1644,6 +1661,7 @@
 
     function renderListingDetail(idx) {
       const l = LISTINGS[idx];
+      const shtiblech = SHTIBLECH_BY_AREA[l.area] || [];
       const ex = LISTING_EXTRA[idx] || {};
       const gallery = ex.gallery || [l.img.replace("w=800", "w=1200")];
       const pills = ex.pills || l.specs.split("•").map(s => s.trim());
@@ -1728,6 +1746,13 @@
                 <button class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-[14px] font-semibold cursor-pointer" onclick="showToast('Showing request opened')">Request Showing</button>
               </div>
             </div>
+            ${shtiblech.length ? `
+            <div class="g-card p-5 sm:p-6">
+              <h3 class="text-[15px] font-semibold text-slate-900 mb-3">Shtiblech in this area</h3>
+              <div class="flex flex-wrap gap-2">
+                ${shtiblech.map(n => `<span class="bg-[#f4f6f8] text-slate-800 text-[13.5px] font-medium px-3 py-1.5 rounded-full" dir="rtl">${n}</span>`).join("")}
+              </div>
+            </div>` : ""}
           </aside>
         </div>
       </div>`;
