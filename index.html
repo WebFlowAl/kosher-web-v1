@@ -151,6 +151,61 @@
       -webkit-mask-image: linear-gradient(to right, black 82%, transparent 100%);
       mask-image: linear-gradient(to right, black 82%, transparent 100%);
     }
+
+    /* Real Estate: thin 4-color brand spinner (first-version style) */
+    .kw-color-spinner {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      background: conic-gradient(#4285F4 0deg 90deg, #FBBC04 90deg 180deg, #EA4335 180deg 270deg, #34A853 270deg 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+      animation: kwSpin 0.85s linear infinite;
+    }
+    @keyframes kwSpin { to { transform: rotate(360deg); } }
+
+    /* Real Estate detail: smooth zoom-in on open */
+    @keyframes listingZoom {
+      0% { opacity: 0; transform: scale(0.97); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .listing-zoom { animation: listingZoom 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Real Estate detail: hero photo starts slightly zoomed, settles to 1 */
+    @keyframes heroSettle {
+      0% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .re-hero-settle { animation: heroSettle 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    /* Real Estate detail: accordions */
+    .re-acc-item { background: #f8fafc; border-radius: 12px; overflow: hidden; }
+    .re-acc-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+    }
+    .re-acc-panel {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+      padding: 0 16px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #5f6368;
+    }
+    .re-acc-item.open .re-acc-panel { max-height: 220px; padding: 0 16px 14px; }
+    .re-acc-item .re-chev { transition: transform 0.25s ease; }
+    .re-acc-item.open .re-chev { transform: rotate(180deg); }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -204,6 +259,11 @@
   <!-- TOAST NOTIFICATION PILL (Zero alert/confirm) -->
   <div id="kw-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[80] px-5 py-2.5 rounded-full bg-slate-900 text-white text-[13px] font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300 -translate-y-2">
     Ready
+  </div>
+
+  <!-- REAL ESTATE OPENING SPINNER (thin 4-color ring on frosted glass, 1s) -->
+  <div id="re-spin-overlay" class="fixed inset-0 z-[90] hidden items-center justify-center" style="background: rgba(255,255,255,0.55); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4);">
+    <div class="kw-color-spinner" role="status" aria-label="Loading listing"></div>
   </div>
 
   <!-- =========================================================================
@@ -371,6 +431,11 @@
 
       <!-- Listing Cards -->
       <div id="housing-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ======================= VIEW: REAL ESTATE LISTING DETAIL ======================= -->
+    <section id="view-listing" class="hidden pt-4">
+      <div id="re-detail"></div>
     </section>
 
     <!-- ======================= VIEW: SAMEACH (YIDDISH) ======================= -->
@@ -647,8 +712,10 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "housing", "sameach", "appliances", "trades"];
+    const ALL_VIEWS = ["home", "cars", "baby", "housing", "sameach", "appliances", "trades", "listing"];
+    let currentView = "home";
     function navigateTo(view) {
+      currentView = view;
       ALL_VIEWS.forEach(v => document.getElementById(`view-${v}`).classList.add("hidden"));
       document.getElementById(`view-${view}`).classList.remove("hidden");
 
@@ -661,7 +728,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    document.getElementById("btn-back").addEventListener("click", () => navigateTo("home"));
+    document.getElementById("btn-back").addEventListener("click", () => navigateTo(currentView === "listing" ? "housing" : "home"));
 
     // Render Home Lead 2x2 Grid + Peeking Next Row
     function renderHomeGrid() {
@@ -775,7 +842,7 @@
     function renderHousingList() {
       const items = activeHousingArea === "All Areas" ? LISTINGS : LISTINGS.filter(l => l.area === activeHousingArea);
       document.getElementById("housing-list").innerHTML = items.map(l => `
-        <div class="g-card p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-stretch justify-between">
+        <div class="g-card p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-stretch justify-between cursor-pointer" onclick="openListing(${LISTINGS.indexOf(l)})">
           <div class="flex flex-col sm:flex-row gap-4 flex-1">
             <div class="w-full sm:w-64 aspect-video rounded-2xl overflow-hidden bg-slate-100 shrink-0">
               <img src="${l.img}" alt="${l.title}" loading="lazy" class="w-full h-full object-cover" />
@@ -789,7 +856,7 @@
           </div>
           <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:min-w-[160px]">
             <span class="text-[12px] font-medium text-slate-500">${l.broker}</span>
-            <button onclick="openBrokerModal('${l.title}', '${l.broker}')" class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold cursor-pointer">Contact Broker</button>
+            <button onclick="event.stopPropagation(); openBrokerModal('${l.title}', '${l.broker}')" class="px-5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold cursor-pointer">Contact Broker</button>
           </div>
         </div>
       `).join("");
@@ -810,6 +877,141 @@
       closeBrokerModal();
       showToast("Broker callback requested!");
     };
+
+    // Real Estate Listing Detail (tap a card -> 1s thin color spinner -> zoom-in detail)
+    const LISTING_EXTRA = {
+      1: {
+        gallery: [
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=80",
+          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+        ],
+        pills: ["6 Bed", "4.5 Bath", "4,100 Sqft", "0.85 Acres", "Year: 2021"],
+        mapLabel: "Monsey, NY · Forshay Corridor",
+        verified: true,
+        acc: [
+          "Custom stone and cedar colonial featuring double-sink kosher kitchen, soaring ceilings, radiant heated floors, and a private backyard patio.",
+          "Full walk-out finished basement with two additional guest rooms, full bathroom, playroom, and separate side entrance.",
+          "Located near local shuls, mikvah, kosher supermarkets, and within the established eruv."
+        ]
+      }
+    };
+    const RE_ACC_TITLES = ["Property Description & Highlights", "Interior & Finished Basement", "School District & Community Info"];
+
+    let reSpinTimer = null;
+    window.openListing = function(idx) {
+      if (reSpinTimer) return;
+      const ov = document.getElementById("re-spin-overlay");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      reSpinTimer = setTimeout(() => {
+        reSpinTimer = null;
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+        renderListingDetail(idx);
+        navigateTo("listing");
+      }, 1000);
+    };
+
+    window.toggleReAcc = function(btn) {
+      btn.parentElement.classList.toggle("open");
+    };
+
+    window.setListingPhoto = function(i) {
+      const track = document.getElementById("re-track");
+      if (track) track.style.transform = `translateX(-${i * 100}%)`;
+      document.querySelectorAll(".re-thumb").forEach((t, j) => {
+        t.style.borderColor = j === i ? "#0f172a" : "transparent";
+        t.style.opacity = j === i ? "1" : "0.65";
+      });
+    };
+
+    function renderListingDetail(idx) {
+      const l = LISTINGS[idx];
+      const ex = LISTING_EXTRA[idx] || {};
+      const gallery = ex.gallery || [l.img.replace("w=800", "w=1200")];
+      const pills = ex.pills || l.specs.split("•").map(s => s.trim());
+      const acc = ex.acc || [
+        `${l.title} — ${l.area} • ${l.zip}. Offered at ${l.price}. ${l.specs}. Listed by ${l.broker}.`,
+        (idx === 0 ? "Includes a finished basement. " : "") + `Listing details on file: ${l.specs}.`,
+        `Located in ${l.area} • ${l.zip}.`
+      ];
+      const mapLabel = ex.mapLabel || `${l.area} • ${l.zip}`;
+      const brokerSub = ex.verified ? "Verified Partner · (845) 555-0190" : `${l.area} • ${l.zip}`;
+      const badge = ex.verified ? "Active · Kosher Shop Verified" : "Active Listing";
+      const initials = l.broker.split(" ").filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+
+      document.getElementById("re-detail").innerHTML = `
+      <div class="listing-zoom">
+        <div class="flex items-center gap-2.5 mb-4">
+          <button onclick="navigateTo('housing')" class="bare-icon" aria-label="Back to listings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <span class="text-[14px] text-slate-500">Real Estate / <strong class="text-slate-900 font-semibold">${l.area} · ${l.zip}</strong></span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-7 items-start">
+          <div class="min-w-0">
+            <div class="g-card p-3.5">
+              <div class="relative w-full aspect-[16/10] rounded-[14px] overflow-hidden bg-slate-100">
+                <div class="re-hero-settle w-full h-full">
+                  <div id="re-track" class="flex h-full" style="transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);">
+                    ${gallery.map(g => `<div class="h-full" style="flex: 0 0 100%;"><img src="${g}" alt="${l.title}" class="w-full h-full object-cover" /></div>`).join("")}
+                  </div>
+                </div>
+              </div>
+              <div class="grid gap-2.5 mt-3" style="grid-template-columns: repeat(${gallery.length}, minmax(0, 1fr));">
+                ${gallery.map((g, i) => `
+                  <button class="re-thumb aspect-[16/10] rounded-[10px] overflow-hidden cursor-pointer p-0 bg-slate-100" style="border: 2px solid ${i === 0 ? '#0f172a' : 'transparent'}; opacity: ${i === 0 ? '1' : '0.65'}; transition: opacity 0.2s ease, border-color 0.2s ease;" onclick="setListingPhoto(${i})" aria-label="Photo ${i + 1}">
+                    <img src="${g.replace('w=1200', 'w=400')}" alt="${l.title} photo ${i + 1}" class="w-full h-full object-cover block" />
+                  </button>`).join("")}
+              </div>
+            </div>
+            <div class="g-card p-4 mt-5">
+              <div class="flex items-center gap-2 text-[13px] font-semibold text-slate-500 mb-2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${mapLabel}
+              </div>
+              <div class="relative h-[160px] rounded-[14px] overflow-hidden flex items-center justify-center" style="background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 50%, #f8fafc 100%);">
+                <div class="w-[42px] h-[42px] rounded-full bg-[#111111] text-white flex items-center justify-center" style="box-shadow: 0 8px 20px rgba(0,0,0,0.22);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="flex flex-col gap-[18px] min-w-0">
+            <div class="g-card p-6">
+              <span class="inline-block text-[12px] font-semibold text-[#15803d] bg-[#dcfce7] px-2.5 py-1 rounded-full mb-2.5">${badge}</span>
+              <h1 class="text-[26px] font-bold tracking-tight leading-[1.2] text-slate-900">${l.title}</h1>
+              <div class="text-[28px] font-bold mt-2 text-slate-900">${l.price}</div>
+              <div class="flex flex-wrap gap-2.5 mt-4">
+                ${pills.map(p => `<span class="bg-[#f4f6f8] text-slate-900 text-[13px] font-medium px-3 py-2 rounded-[10px]">${p}</span>`).join("")}
+              </div>
+              <div class="mt-[18px] flex flex-col gap-2">
+                ${RE_ACC_TITLES.map((t, i) => `
+                <div class="re-acc-item ${i === 0 ? 'open' : ''}">
+                  <button class="re-acc-btn" onclick="toggleReAcc(this)">${t}<span class="re-chev">▾</span></button>
+                  <div class="re-acc-panel">${acc[i]}</div>
+                </div>`).join("")}
+              </div>
+            </div>
+            <div class="g-card p-5 sm:p-6">
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="w-[46px] h-[46px] rounded-xl bg-[#1d4ed8] text-white font-bold text-[15px] flex items-center justify-center shrink-0">${initials}</div>
+                <div class="min-w-0">
+                  <div class="text-[16px] font-bold text-slate-900">${l.broker}</div>
+                  <div class="text-[13px] text-slate-500">${brokerSub}</div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button class="py-3 px-4 rounded-xl bg-slate-900 hover:opacity-90 text-white text-[14px] font-semibold cursor-pointer" onclick="openBrokerModal('${l.title}', '${l.broker}')">Contact Broker</button>
+                <button class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 text-[14px] font-semibold cursor-pointer" onclick="showToast('Showing request opened')">Request Showing</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>`;
+    }
 
     // Render Sameach (Yiddish Heading)
     function renderSameach() {
