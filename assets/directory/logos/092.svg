@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 365" role="img" aria-labelledby="jbLogoTitle" fill="none">
+  <title id="jbLogoTitle">JB Party Rentals logo</title>
+  <!-- The supplied JB monogram, traced from its original circle and letter centerlines.
+       Opaque vector strokes replace the photograph-based luminance mask. -->
+  <g stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="180.47" cy="181.32" rx="161.4" ry="167.15"/>
+    <path d="M106 83.5H225.5C253 83.5 275 104 275 130.5S253 177 225.5 177H121"/>
+    <path d="M225.5 177C253 177 275 197.5 275 223S253 269 225.5 269H146"/>
+    <path d="M106 104.5H154M121 104.5V211.5C121 251 103 276 54.5 281"/>
+  </g>
+</svg>
