@@ -216,7 +216,8 @@
     .ks-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
     @keyframes ksFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .ks-fadeup { animation: ksFadeUp 0.28s ease; }
-    .ks-detail { background: #ffffff; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04); padding: 18px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 28px; align-items: center; max-width: 864px; margin: 0 auto; }
+    .ks-detail { background: #ffffff; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04); padding: 18px; display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 28px; align-items: start; max-width: 864px; margin: 0 auto; }
+    .ks-detail > * { min-width: 0; }
     .ks-detail-img { width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: #f5f5f4; }
     .ks-detail-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ks-detail-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: #111111; }
@@ -225,22 +226,30 @@
     .ks-price { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: #111111; }
     .ks-colors-label { margin-top: 16px; font-size: 14px; color: #5f6368; }
     .ks-colors-label strong { color: #111111; }
-    .ks-swatches { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-    .ks-swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, border-color 0.15s ease; padding: 0; }
+    .ks-swatches { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding: 2px; }
+    .ks-swatches::-webkit-scrollbar { display: none; }
+    .ks-swatch { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, border-color 0.15s ease; padding: 0; }
     .ks-swatch.active { border-color: #111111; transform: scale(1.1); }
     .ks-detail-img { position: relative; }
     .ks-detail-img img { transition: opacity 0.18s ease; }
     .ks-detail-img img.ks-fading { opacity: 0; }
     .ks-spin-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.35); opacity: 0; pointer-events: none; transition: opacity 0.15s ease; z-index: 2; }
     .ks-spin-overlay.on { opacity: 1; }
-    .ks-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-    .ks-chip { width: 44px; height: 44px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: #f5f5f4; transition: border-color 0.15s ease, transform 0.15s ease; }
+    .ks-chips { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; margin-top: 10px; padding: 2px; }
+    .ks-chips::-webkit-scrollbar { display: none; }
+    .ks-chip { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: #f5f5f4; transition: border-color 0.15s ease, transform 0.15s ease; }
     .ks-chip img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ks-chip.active { border-color: #111111; transform: scale(1.05); }
-    .ks-strip { display: flex; gap: 8px; overflow-x: auto; margin-top: 14px; padding: 2px; }
+    .ks-strip { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; margin-top: 14px; padding: 2px; }
+    .ks-strip::-webkit-scrollbar { display: none; }
     .ks-strip-thumb { flex: 0 0 auto; width: 56px; height: 56px; border-radius: 10px; overflow: hidden; border: 2px solid transparent; padding: 0; cursor: pointer; background: #f5f5f4; transition: border-color 0.15s ease; }
     .ks-strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ks-strip-thumb.active { border-color: #111111; }
+    .ks-rowwrap { position: relative; display: flow-root; }
+    .ks-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(15, 23, 42, 0.12); background: rgba(255, 255, 255, 0.96); box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16); color: #111111; font-size: 17px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 3; padding: 0 0 2px; opacity: 0; pointer-events: none; transition: opacity 0.18s ease; }
+    .ks-arrow.show { opacity: 1; pointer-events: auto; }
+    .ks-arrow-l { left: 2px; }
+    .ks-arrow-r { right: 2px; }
     .ks-highlights { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; font-size: 13px; color: #5f6368; }
     .ks-cta { width: 100%; margin-top: 20px; background: #1f2421; color: #ffffff; border: none; border-radius: 999px; padding: 13px 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: opacity 0.2s ease, transform 0.15s ease; }
     .ks-cta:hover { opacity: 0.93; }
@@ -250,7 +259,9 @@
     .ks-cta-order { background: #ffffff; color: #111111; border: 1.5px solid rgba(15, 23, 42, 0.14); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); margin-top: 10px; }
     .ks-cta-order:hover { opacity: 1; background: #f8fafc; }
     @media (max-width: 720px) {
-      .ks-detail { grid-template-columns: 1fr; gap: 18px; }
+      .ks-detail { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
+      .ks-detail-title { font-size: 20px; }
+      .ks-price { font-size: 26px; }
       .ks-grid { gap: 10px; }
       .ks-tile { padding: 10px; border-radius: 14px; }
     }
@@ -878,6 +889,37 @@
       `).join("");
     }
 
+    // Scrollable color rows: a small chevron appears only while the row can
+    // scroll further that way; tapping it smooth-scrolls ~80% of the row width.
+    window.ksRowScroll = function(btn, dir) {
+      const wrap = btn.closest(".ks-rowwrap");
+      const row = wrap ? wrap.querySelector(".ks-swatches, .ks-chips, .ks-strip") : null;
+      if (!row) return;
+      row.scrollBy({ left: dir * Math.max(60, Math.round(row.clientWidth * 0.8)), behavior: "smooth" });
+    };
+    function ksUpdateRowArrows(wrap) {
+      const row = wrap.querySelector(".ks-swatches, .ks-chips, .ks-strip");
+      if (!row) return;
+      const max = row.scrollWidth - row.clientWidth;
+      const l = wrap.querySelector(".ks-arrow-l");
+      const r = wrap.querySelector(".ks-arrow-r");
+      if (r) r.classList.toggle("show", max > 2 && row.scrollLeft < max - 2);
+      if (l) l.classList.toggle("show", row.scrollLeft > 2);
+    }
+    function initKsRowArrows() {
+      document.querySelectorAll("#baby-detail .ks-rowwrap").forEach(wrap => {
+        const row = wrap.querySelector(".ks-swatches, .ks-chips, .ks-strip");
+        if (row && !row.dataset.ksArrowInit) {
+          row.dataset.ksArrowInit = "1";
+          row.addEventListener("scroll", () => ksUpdateRowArrows(wrap), { passive: true });
+        }
+        ksUpdateRowArrows(wrap);
+      });
+    }
+    window.addEventListener("resize", () => {
+      document.querySelectorAll("#baby-detail .ks-rowwrap").forEach(ksUpdateRowArrows);
+    });
+
     // Baby item detail — editorial deal card (real facts only)
     window.openBabyItem = function(i) {
       const it = BABY_ITEMS[i];
@@ -888,11 +930,11 @@
         const labels = it.variants.map(v => v.label).join(", ");
         let selector;
         if (it.colors && it.colors.length) {
-          selector = `<div class="ks-swatches">${it.colors.map((c, ci) => `<button class="ks-swatch${ci === defVi ? " active" : ""}" data-vi="${ci}" style="background: ${c.bg || c.hex}" aria-label="${c.name}" onclick="selectBabyVariant(${i}, ${ci})"></button>`).join("")}</div>`;
+          selector = `<div class="ks-rowwrap"><div class="ks-swatches">${it.colors.map((c, ci) => `<button class="ks-swatch${ci === defVi ? " active" : ""}" data-vi="${ci}" style="background: ${c.bg || c.hex}" aria-label="${c.name}" onclick="selectBabyVariant(${i}, ${ci})"></button>`).join("")}</div><button type="button" class="ks-arrow ks-arrow-l" aria-label="Scroll colors back" onclick="ksRowScroll(this, -1)">‹</button><button type="button" class="ks-arrow ks-arrow-r" aria-label="More colors" onclick="ksRowScroll(this, 1)">›</button></div>`;
         } else {
-          selector = `<div class="ks-chips">${it.variants.map((v, vi) => `<button class="ks-chip${vi === defVi ? " active" : ""}" data-vi="${vi}" aria-label="${v.label}" onclick="selectBabyVariant(${i}, ${vi})"><img src="${v.src}" alt="${v.label}" loading="lazy" /></button>`).join("")}</div>`;
+          selector = `<div class="ks-rowwrap"><div class="ks-chips">${it.variants.map((v, vi) => `<button class="ks-chip${vi === defVi ? " active" : ""}" data-vi="${vi}" aria-label="${v.label}" onclick="selectBabyVariant(${i}, ${vi})"><img src="${v.src}" alt="${v.label}" loading="lazy" /></button>`).join("")}</div><button type="button" class="ks-arrow ks-arrow-l" aria-label="Scroll colors back" onclick="ksRowScroll(this, -1)">‹</button><button type="button" class="ks-arrow ks-arrow-r" aria-label="More colors" onclick="ksRowScroll(this, 1)">›</button></div>`;
         }
-        const strip = `<div class="ks-strip no-scrollbar">${it.variants.map((v, vi) => `<button class="ks-strip-thumb${vi === defVi ? " active" : ""}" data-vi="${vi}" aria-label="${v.label}" onclick="selectBabyVariant(${i}, ${vi})"><img src="${v.src}" alt="${v.label}" loading="lazy" /></button>`).join("")}</div>`;
+        const strip = `<div class="ks-rowwrap"><div class="ks-strip no-scrollbar">${it.variants.map((v, vi) => `<button class="ks-strip-thumb${vi === defVi ? " active" : ""}" data-vi="${vi}" aria-label="${v.label}" onclick="selectBabyVariant(${i}, ${vi})"><img src="${v.src}" alt="${v.label}" loading="lazy" /></button>`).join("")}</div><button type="button" class="ks-arrow ks-arrow-l" aria-label="Scroll photos back" onclick="ksRowScroll(this, -1)">‹</button><button type="button" class="ks-arrow ks-arrow-r" aria-label="More photos" onclick="ksRowScroll(this, 1)">›</button></div>`;
         variantsHtml = `<div class="ks-colors-label"><strong>Colors:</strong> ${labels}</div>${selector}${strip}`;
         it.variants.forEach(v => { const p = new Image(); p.src = v.src; });
       }
@@ -918,6 +960,8 @@
           </div>
         </section>`;
       navigateTo("baby-item");
+      initKsRowArrows();
+      requestAnimationFrame(initKsRowArrows);
     };
 
     // Baby variant picker: dot / chip / strip thumb stay in sync; thin 4-color
@@ -931,6 +975,8 @@
       const strip = detail.querySelector(".ks-strip");
       const activeThumb = strip ? strip.querySelector(`[data-vi="${vi}"]`) : null;
       if (activeThumb) activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      const selEl = detail.querySelector(`.ks-swatches [data-vi="${vi}"], .ks-chips [data-vi="${vi}"]`);
+      if (selEl) selEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       const img = document.getElementById("ks-main-img");
       const spin = document.getElementById("ks-spin");
       if (!img || !spin) return;
