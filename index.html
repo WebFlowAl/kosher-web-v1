@@ -586,6 +586,10 @@
         </svg>
         <input id="dir-search" type="text" placeholder="Search businesses, categories, towns..." class="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-slate-800 placeholder:text-slate-400" oninput="filterDirectory()" />
       </div>
+      <div id="dir-cat-banner" class="hidden items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3">
+        <p class="text-[13.5px] text-slate-600 min-w-0">Showing <span id="dir-cat-name" class="font-bold text-slate-900"></span> only</p>
+        <button type="button" onclick="clearDirCat()" class="shrink-0 text-[13px] font-semibold text-blue-700 bg-white border border-blue-200 rounded-full px-3.5 py-1.5 cursor-pointer">Show all businesses</button>
+      </div>
       <div id="directory-list" class="space-y-7"></div>
       <p id="dir-empty" class="hidden text-center text-slate-400 py-10 text-[14px]">No businesses match your search.</p>
     </section>
@@ -780,6 +784,314 @@
           { name: "Monsey Trail", badge: "Travel & Tourism" },
           { name: "Culinary Depot", badge: "Electronics & Repair" }
         ]
+      },
+      {
+        id: "dir-financial-services",
+        dirCat: "Financial Services",
+        title: "Financial Services",
+        yiddish: "",
+        desc: "Loans, mortgages & money services \u2022 18 businesses",
+        color: "#188038",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+        stores: [
+          { name: "Astar Home Capital", badge: "Monroe" },
+          { name: "Credible", badge: "Financial Services" },
+          { name: "Eastern Union", badge: "Brooklyn" }
+        ]
+      },
+      {
+        id: "dir-furniture",
+        dirCat: "Furniture",
+        title: "Furniture",
+        yiddish: "",
+        desc: "Furniture & home furnishings \u2022 11 businesses",
+        color: "#B06000",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-4 0Z"/><path d="M4 18v2"/><path d="M20 18v2"/></svg>`,
+        stores: [
+          { name: "AMP partitions", badge: "Furniture" },
+          { name: "Diggs Lighting", badge: "Furniture" },
+          { name: "Jey Furniture", badge: "Furniture" }
+        ]
+      },
+      {
+        id: "dir-kitchens-cabinetry",
+        dirCat: "Kitchens & Cabinetry",
+        title: "Kitchens & Cabinetry",
+        yiddish: "",
+        desc: "Kitchens & custom cabinetry \u2022 11 businesses",
+        color: "#E37400",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1"/><path d="M12 3v7"/><path d="M9 6.5h.01M15 6.5h.01"/><path d="M3 14h18"/><path d="M5 21v-7M19 21v-7"/><path d="M5 17.5h14"/></svg>`,
+        stores: [
+          { name: "Apstone", badge: "Kitchens & Cabinetry" },
+          { name: "BK Custom Woodworks", badge: "Kitchens & Cabinetry" },
+          { name: "Cabo Kitchen & Bath", badge: "New Square" }
+        ]
+      },
+      {
+        id: "dir-home-improvement",
+        dirCat: "Home Improvement",
+        title: "Home Improvement",
+        yiddish: "",
+        desc: "Renovations & home improvements \u2022 11 businesses",
+        color: "#00897B",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="13" height="6" rx="1"/><path d="M16 6h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-6v2"/><rect x="11.5" y="15" width="3" height="6" rx="1"/></svg>`,
+        stores: [
+          { name: "Brooklyn Deck and Patio", badge: "Brooklyn" },
+          { name: "Five Star Pools", badge: "Home Improvement" },
+          { name: "Front", badge: "Home Improvement" }
+        ]
+      },
+      {
+        id: "dir-grocery-food",
+        dirCat: "Grocery & Food",
+        title: "Grocery & Food",
+        yiddish: "",
+        desc: "Groceries, food & markets \u2022 10 businesses",
+        color: "#43A047",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+        stores: [
+          { name: "A&B Fish - Monsey", badge: "Monsey" },
+          { name: "Beigel's", badge: "Grocery & Food" },
+          { name: "Devash Farms", badge: "Grocery & Food" }
+        ]
+      },
+      {
+        id: "dir-construction",
+        dirCat: "Construction",
+        title: "Construction",
+        yiddish: "",
+        desc: "Building, roofing & construction \u2022 10 businesses",
+        color: "#F29900",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 12h18"/><path d="M9 5v7"/><path d="M15 5v7"/><path d="M12 12v7"/></svg>`,
+        stores: [
+          { name: "Best Choice Drywall & Painting", badge: "Construction" },
+          { name: "Blaze Foam & Insulation LLC", badge: "Construction" },
+          { name: "Capital Roofing & Siding", badge: "Construction" }
+        ]
+      },
+      {
+        id: "dir-accounting-cpa",
+        dirCat: "Accounting / CPA",
+        title: "Accounting / CPA",
+        yiddish: "",
+        desc: "Accountants, CPAs & payroll \u2022 10 businesses",
+        color: "#1967D2",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>`,
+        stores: [
+          { name: "Clover Consulting", badge: "Accounting / CPA" },
+          { name: "Elewitz & Co.", badge: "Brooklyn" },
+          { name: "Green & Co. CPAs", badge: "Monsey" }
+        ]
+      },
+      {
+        id: "dir-security-fire-safety",
+        dirCat: "Security & Fire Safety",
+        title: "Security & Fire Safety",
+        yiddish: "",
+        desc: "Security & fire protection \u2022 9 businesses",
+        color: "#D93025",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+        stores: [
+          { name: "Avrumy's Security", badge: "Security & Fire Safety" },
+          { name: "Cyberconvoy", badge: "Security & Fire Safety" },
+          { name: "Dousefire Sprinkler Systems", badge: "Spring Valley" }
+        ]
+      },
+      {
+        id: "dir-real-estate",
+        dirCat: "Real Estate",
+        title: "Real Estate",
+        yiddish: "",
+        desc: "Property sales & management \u2022 8 businesses",
+        color: "#5E35B1",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
+        stores: [
+          { name: "Aryeh Braun", badge: "Real Estate" },
+          { name: "Bergen Management", badge: "Real Estate" },
+          { name: "Estate Realty Management", badge: "Real Estate" }
+        ]
+      },
+      {
+        id: "dir-printing-design",
+        dirCat: "Printing & Design",
+        title: "Printing & Design",
+        yiddish: "",
+        desc: "Printing & graphic design \u2022 8 businesses",
+        color: "#C2185B",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>`,
+        stores: [
+          { name: "Brandsmart", badge: "Printing & Design" },
+          { name: "Document Solutions Unlimited", badge: "Spring Valley" },
+          { name: "gross printing", badge: "Spring Valley" }
+        ]
+      },
+      {
+        id: "dir-insurance",
+        dirCat: "Insurance",
+        title: "Insurance",
+        yiddish: "",
+        desc: "Insurance brokers & coverage \u2022 7 businesses",
+        color: "#3949AB",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg>`,
+        stores: [
+          { name: "Adler's Insurance", badge: "Spring Valley" },
+          { name: "Eagle Adjusters", badge: "Spring Valley" },
+          { name: "Forward (Commercial Coverage)", badge: "Insurance" }
+        ]
+      },
+      {
+        id: "dir-architecture-engineering",
+        dirCat: "Architecture & Engineering",
+        title: "Architecture & Engineering",
+        yiddish: "",
+        desc: "Architects, engineers & permits \u2022 7 businesses",
+        color: "#00838F",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><path d="m3 21 8.02-14.26"/><path d="m12.99 6.74 1.93 3.44"/><path d="M19.136 12a10 10 0 0 1-14.271 0"/><path d="m21 21-2.16-3.84"/></svg>`,
+        stores: [
+          { name: "Clevrock Design", badge: "Spring Valley" },
+          { name: "EnerCode Solutions Inc.", badge: "Architecture & Engineering" },
+          { name: "Fast Forward Permits", badge: "Suffern" }
+        ]
+      },
+      {
+        id: "dir-marketing-media",
+        dirCat: "Marketing & Media",
+        title: "Marketing & Media",
+        yiddish: "",
+        desc: "Marketing & media services \u2022 7 businesses",
+        color: "#D81B60",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
+        stores: [
+          { name: "Brainstorm", badge: "Marketing & Media" },
+          { name: "Di Woch", badge: "Marketing & Media" },
+          { name: "Dramedy Branding (Pinny Glick)", badge: "Marketing & Media" }
+        ]
+      },
+      {
+        id: "dir-business-services",
+        dirCat: "Business Services",
+        title: "Business Services",
+        yiddish: "",
+        desc: "Services for local businesses \u2022 7 businesses",
+        color: "#546E7A",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+        stores: [
+          { name: "All-ways", badge: "Elizabeth" },
+          { name: "Complete Equipment", badge: "Business Services" },
+          { name: "Incline", badge: "Business Services" }
+        ]
+      },
+      {
+        id: "dir-plumbing",
+        dirCat: "Plumbing",
+        title: "Plumbing",
+        yiddish: "",
+        desc: "Plumbers & plumbing supplies \u2022 6 businesses",
+        color: "#0288D1",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+        stores: [
+          { name: "Braun Plumbing & Heating", badge: "Spring Valley" },
+          { name: "Draino", badge: "Spring Valley" },
+          { name: "Flex Plumbing", badge: "Spring Valley" }
+        ]
+      },
+      {
+        id: "dir-auto-sales-service",
+        dirCat: "Auto Sales & Service",
+        title: "Auto Sales & Service",
+        yiddish: "",
+        desc: "Auto sales, service & repairs \u2022 6 businesses",
+        color: "#37474F",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 15v6"/><path d="M3.3 10.5h5.7"/><path d="M15 10.5h5.7"/></svg>`,
+        stores: [
+          { name: "Automatic", badge: "Auto Sales & Service" },
+          { name: "Comfort Auto", badge: "Spring Valley" },
+          { name: "Lease It", badge: "Auto Sales & Service" }
+        ]
+      },
+      {
+        id: "dir-electrician",
+        dirCat: "Electrician",
+        title: "Electrician",
+        yiddish: "",
+        desc: "Local electricians \u2022 5 businesses",
+        color: "#F9AB00",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        stores: [
+          { name: "D&D Electric Service Corp.", badge: "Spring Valley" },
+          { name: "ElectricAll", badge: "Monsey" },
+          { name: "Enforce Electric", badge: "Electrician" }
+        ]
+      },
+      {
+        id: "dir-electronics-repair",
+        dirCat: "Electronics & Repair",
+        title: "Electronics & Repair",
+        yiddish: "",
+        desc: "Electronics, appliances & repairs \u2022 5 businesses",
+        color: "#006064",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" ry="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>`,
+        stores: [
+          { name: "Culinary Depot", badge: "Electronics & Repair" },
+          { name: "HSS Commercial Kitchen Equipment", badge: "Brooklyn" },
+          { name: "Signature Appliances", badge: "Electronics & Repair" }
+        ]
+      },
+      {
+        id: "dir-judaica-sefarim",
+        dirCat: "Judaica & Sefarim",
+        title: "Judaica & Sefarim",
+        yiddish: "",
+        desc: "Judaica, gifts & sefarim \u2022 5 businesses",
+        color: "#6D4C41",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+        stores: [
+          { name: "A&M Judaica and Gifts", badge: "Judaica & Sefarim" },
+          { name: "Gold Shtreimel", badge: "Judaica & Sefarim" },
+          { name: "Korn's Torah Truck", badge: "Judaica & Sefarim" }
+        ]
+      },
+      {
+        id: "dir-transportation-logistics",
+        dirCat: "Transportation & Logistics",
+        title: "Transportation & Logistics",
+        yiddish: "",
+        desc: "Transport, moving & logistics \u2022 5 businesses",
+        color: "#7B1FA2",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+        stores: [
+          { name: "BSD Transport Inc.", badge: "Montreal" },
+          { name: "Handy Equip", badge: "Transportation & Logistics" },
+          { name: "Mogini Imports", badge: "Transportation & Logistics" }
+        ]
+      },
+      {
+        id: "dir-hvac",
+        dirCat: "HVAC",
+        title: "HVAC",
+        yiddish: "",
+        desc: "Heating, cooling & air \u2022 4 businesses",
+        color: "#0277BD",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>`,
+        stores: [
+          { name: "Pinny's Dryer Vent Cleaning", badge: "HVAC" },
+          { name: "Pleasant Air", badge: "Spring Valley" },
+          { name: "Sola", badge: "HVAC" }
+        ]
+      },
+      {
+        id: "dir-flooring-tile",
+        dirCat: "Flooring & Tile",
+        title: "Flooring & Tile",
+        yiddish: "",
+        desc: "Flooring, tile & wood floors \u2022 4 businesses",
+        color: "#0097A7",
+        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+        stores: [
+          { name: "Arcwood Hardwood Flooring", badge: "Flooring & Tile" },
+          { name: "Artistic Tile Installation", badge: "Monsey" },
+          { name: "Tiled", badge: "Flooring & Tile" }
+        ]
       }
     ];
 
@@ -947,6 +1259,7 @@
     const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory"];
     let currentView = "home";
     function navigateTo(view) {
+      if (DIRCAT_BY_ID[view]) { openDirCat(DIRCAT_BY_ID[view]); return; }
       currentView = view;
       ALL_VIEWS.forEach(v => document.getElementById(`view-${v}`).classList.add("hidden"));
       document.getElementById(`view-${view}`).classList.remove("hidden");
@@ -959,6 +1272,11 @@
       document.getElementById("header-kosherbag").classList.toggle("hidden", !isShop);
       document.getElementById("header-kosherbag").classList.toggle("flex", isShop);
 
+      if (view === "directory") {
+        if (!dirKeepFilter) { dirCatFilter = null; const ds = document.getElementById("dir-search"); if (ds) ds.value = ""; }
+        dirKeepFilter = false;
+        applyDirFilter();
+      }
       if (view === "cars") showCarsGrid();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1449,7 +1767,7 @@
       DIRECTORY.forEach(b => { (groups[b.c] = groups[b.c] || []).push(b); });
       const cats = Object.keys(groups).sort((a, b2) => a.localeCompare(b2));
       document.getElementById("directory-list").innerHTML = cats.map(cat => `
-        <div class="dir-group">
+        <div class="dir-group" data-cat="${escHtml(cat)}">
           <h3 class="dir-group-title">${escHtml(cat)} <span class="dir-group-count">${groups[cat].length} businesses</span></h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             ${groups[cat].map(dirRow).join("")}
@@ -1457,13 +1775,21 @@
         </div>`).join("");
     }
 
-    window.filterDirectory = function() {
-      const q = document.getElementById("dir-search").value.trim().toLowerCase();
+    // Directory category filter (set by the homepage category boxes)
+    let dirCatFilter = null;
+    let dirKeepFilter = false;
+    const DIRCAT_BY_ID = {};
+    HOME_CARDS.forEach(c => { if (c.dirCat) DIRCAT_BY_ID[c.id] = c.dirCat; });
+
+    function applyDirFilter() {
+      const input = document.getElementById("dir-search");
+      const q = input ? input.value.trim().toLowerCase() : "";
       let visible = 0;
       document.querySelectorAll("#directory-list .dir-group").forEach(g => {
+        const catOk = !dirCatFilter || g.getAttribute("data-cat") === dirCatFilter;
         let gVisible = 0;
         g.querySelectorAll(".dir-row").forEach(r => {
-          const show = !q || r.getAttribute("data-q").includes(q);
+          const show = catOk && (!q || r.getAttribute("data-q").includes(q));
           r.classList.toggle("hidden", !show);
           if (show) gVisible++;
         });
@@ -1472,6 +1798,31 @@
       });
       document.getElementById("dir-count").textContent = visible;
       document.getElementById("dir-empty").classList.toggle("hidden", visible !== 0);
+      const banner = document.getElementById("dir-cat-banner");
+      if (banner) {
+        banner.classList.toggle("hidden", !dirCatFilter);
+        banner.classList.toggle("flex", !!dirCatFilter);
+        if (dirCatFilter) document.getElementById("dir-cat-name").textContent = dirCatFilter;
+      }
+    }
+
+    function openDirCat(cat) {
+      dirCatFilter = cat;
+      dirKeepFilter = true;
+      const input = document.getElementById("dir-search");
+      if (input) input.value = "";
+      navigateTo("directory");
+    }
+
+    function clearDirCat() {
+      dirCatFilter = null;
+      applyDirFilter();
+    }
+
+    window.filterDirectory = function() {
+      const q = document.getElementById("dir-search").value.trim().toLowerCase();
+      if (q) dirCatFilter = null;
+      applyDirFilter();
     };
 
     // Auto-Focused Search Overlay
