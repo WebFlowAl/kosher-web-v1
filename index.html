@@ -206,6 +206,39 @@
     .re-acc-item.open .re-acc-panel { max-height: 220px; padding: 0 16px 14px; }
     .re-acc-item .re-chev { transition: transform 0.25s ease; }
     .re-acc-item.open .re-chev { transform: rotate(180deg); }
+
+    /* Kosher Shop — Baby Local Deals: 3-col frosted photo grid + editorial detail */
+    .ks-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px; padding: 0 4px; }
+    .ks-pill { background: #111111; color: #ffffff; font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10); white-space: nowrap; margin-top: 8px; }
+    .ks-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .ks-tile { background: rgba(255, 255, 255, 0.86); border: 1.5px solid rgba(255, 255, 255, 0.95); border-radius: 18px; aspect-ratio: 1 / 1; padding: 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05); transition: transform 0.22s ease, box-shadow 0.22s ease; overflow: hidden; }
+    .ks-tile:hover { transform: translateY(-3px) scale(1.015); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09); }
+    .ks-tile img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
+    @keyframes ksFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .ks-fadeup { animation: ksFadeUp 0.28s ease; }
+    .ks-detail { background: #ffffff; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04); padding: 22px; display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 28px; align-items: center; max-width: 960px; margin: 0 auto; }
+    .ks-detail-img { width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; overflow: hidden; background: #f5f5f4; }
+    .ks-detail-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ks-detail-title { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; color: #111111; }
+    .ks-detail-sub { font-size: 14px; color: #5f6368; margin-top: 4px; }
+    .ks-price-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .ks-price { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: #111111; }
+    .ks-colors-label { margin-top: 16px; font-size: 14px; color: #5f6368; }
+    .ks-colors-label strong { color: #111111; }
+    .ks-swatches { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .ks-swatch { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.06); transition: transform 0.15s ease, border-color 0.15s ease; padding: 0; }
+    .ks-swatch.active { border-color: #111111; transform: scale(1.1); }
+    .ks-highlights { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 16px; font-size: 13px; color: #5f6368; }
+    .ks-cta { width: 100%; margin-top: 20px; background: #1f2421; color: #ffffff; border: none; border-radius: 999px; padding: 13px 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: opacity 0.2s ease, transform 0.15s ease; }
+    .ks-cta:hover { opacity: 0.93; }
+    .ks-cta:active { transform: scale(0.99); }
+    .ks-cta-main { font-size: 15px; font-weight: 600; }
+    .ks-cta-sub { font-size: 11.5px; color: rgba(255, 255, 255, 0.78); }
+    @media (max-width: 720px) {
+      .ks-detail { grid-template-columns: 1fr; gap: 18px; }
+      .ks-grid { gap: 10px; }
+      .ks-tile { padding: 10px; border-radius: 14px; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -404,13 +437,21 @@
       </div>
     </section>
 
-    <!-- ======================= VIEW: BABY & GEAR ======================= -->
-    <section id="view-baby" class="hidden pt-4 space-y-6 spring-in">
-      <div>
-        <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Baby Products &amp; Gear</h2>
-        <p class="text-[13.5px] text-slate-500">Powered by Kosher Shop • Curated Essentials, Travel &amp; Nursery</p>
+    <!-- ======================= VIEW: BABY & GEAR (Kosher Shop Local Deals) ======================= -->
+    <section id="view-baby" class="hidden pt-4 spring-in">
+      <div class="ks-bar">
+        <div>
+          <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Baby &amp; Gear</h2>
+          <p class="text-[13.5px] text-slate-500 mt-0.5">Local Deals • Kosher Shop</p>
+        </div>
+        <span class="ks-pill">All Items $10.00</span>
       </div>
-      <div id="baby-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      <div id="baby-grid" class="ks-grid"></div>
+    </section>
+
+    <!-- ======================= VIEW: BABY ITEM DETAIL (Kosher Shop) ======================= -->
+    <section id="view-baby-item" class="hidden pt-4">
+      <div id="baby-detail"></div>
     </section>
 
     <!-- ======================= VIEW: REAL ESTATE ======================= -->
@@ -657,11 +698,20 @@
       { id: "v6", model: "Kia Carnival EX", price: 479, terms: "36 Months", due: "$2,690 Due at Signing", miles: "10,000 mi/yr", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=800&q=80" }
     ];
 
-    // 3 Baby & Gear Umbrella Cards (Masked under Kosher Shop)
-    const BABY_CATS = [
-      { title: "Everyday Essentials", desc: "Bottles, feeding care, organic cotton swaddles & daily basics.", img: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=700&q=80" },
-      { title: "Travel & Mobility", desc: "Compact all-terrain strollers, infant car seats & travel systems.", img: "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=700&q=80" },
-      { title: "Nursery & Living", desc: "Solid oak cribs, minimalist 3-drawer dressers & nursery storage.", img: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=700&q=80" }
+    // Kosher Shop — Baby Local Deals: 12 real items, flat $10.00 (sold by Kosher Shop)
+    const BABY_ITEMS = [
+      { name: "Knit Bear-Ear Baby Beanie", img: "assets/kosher-shop/baby-deals/item-1.jpg", colors: null, highlights: ["Soft cotton-polyester blend", "Ear-protection design", "Elastic fit • Ages 0–3M"] },
+      { name: "Baby Hat, Mittens & Socks Set", img: "assets/kosher-shop/baby-deals/item-2.jpg", colors: null, highlights: ["Soft, elastic & breathable", "Animal design", "14 styles to choose from"] },
+      { name: "Baby Crawling Knee Pads", img: "assets/kosher-shop/baby-deals/item-3.jpg", colors: null, highlights: ["Cotton knit", "Anti-slip grip", "Breathable comfort"] },
+      { name: "Cotton Baby Romper", img: "assets/kosher-shop/baby-deals/item-4.jpg", colors: null, highlights: ["Soft cotton", "Long sleeve", "Sizes 0–24 months"] },
+      { name: "Waterproof Silicone Baby Bib", img: "assets/kosher-shop/baby-deals/item-5.jpg", colors: null, highlights: ["Waterproof silicone", "Cartoon prints", "Ages 0–1 years"] },
+      { name: "Muslin Baby Blanket", img: "assets/kosher-shop/baby-deals/item-6.jpg", colors: null, highlights: ["Bamboo cotton gauze", "Super soft", "Two sizes: 60×60 & 120×120 cm"] },
+      { name: "Lace Ruffle Baby Socks", img: "assets/kosher-shop/baby-deals/item-7.jpg", colors: [{ name: "Blue", hex: "#6B9BD2" }, { name: "White", hex: "#FFFFFF" }, { name: "Pink", hex: "#F4C2CD" }, { name: "Brown", hex: "#A67C52" }, { name: "Yellow", hex: "#F6D860" }], highlights: ["100% cotton", "Lace ruffle trim", "Sizes 6M–5T"] },
+      { name: "Anti-Scratch Baby Mittens", img: "assets/kosher-shop/baby-deals/item-8.jpg", colors: [{ name: "Pink", hex: "#F4C2CD" }, { name: "White", hex: "#FFFFFF" }, { name: "Gray", hex: "#9CA3AF" }, { name: "Light Purple", hex: "#C4B5E0" }, { name: "Yellow", hex: "#F6D860" }, { name: "Dark Gray", hex: "#4B5563" }, { name: "Light Blue", hex: "#A8CDF0" }], highlights: ["Soft combed cotton", "Easy pull-on", "7 colors"] },
+      { name: "Bow Baby Headband", img: "assets/kosher-shop/baby-deals/item-9.jpg", colors: [{ name: "White", hex: "#FFFFFF" }, { name: "Beige", hex: "#E3D5C3" }, { name: "Brown", hex: "#A67C52" }, { name: "Milky White", hex: "#FAF6EF" }, { name: "Pink", hex: "#F4C2CD" }, { name: "Green", hex: "#9DB98A" }, { name: "Rose Red", hex: "#D96A78" }], highlights: ["Soft elastic nylon", "Ribbed knit bow", "7 colors"] },
+      { name: "Lace Ruffle Baby Bonnet", img: "assets/kosher-shop/clothing-4.webp", colors: null, highlights: ["Lace ruffle trim", "Classic bonnet style"] },
+      { name: "Baby Mittens & Socks Set", img: "assets/kosher-shop/clothing-6.webp", colors: null, highlights: ["Mittens & socks in one set", "Two-piece matching set"] },
+      { name: "Baby Thick Warm Socks — 3 Pairs", img: "assets/kosher-shop/clothing-8.webp", colors: null, highlights: ["3 pairs included", "Thick & warm"] }
     ];
 
     // Real Estate Neighborhoods & Listings (Architecture only, zero people)
@@ -712,7 +762,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "housing", "sameach", "appliances", "trades", "listing"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing"];
     let currentView = "home";
     function navigateTo(view) {
       currentView = view;
@@ -728,7 +778,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    document.getElementById("btn-back").addEventListener("click", () => navigateTo(currentView === "listing" ? "housing" : "home"));
+    document.getElementById("btn-back").addEventListener("click", () => navigateTo(currentView === "listing" ? "housing" : currentView === "baby-item" ? "baby" : "home"));
 
     // Render Home Lead 2x2 Grid + Peeking Next Row
     function renderHomeGrid() {
@@ -804,21 +854,45 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // Render Baby & Gear
+    // Render Baby & Gear — Local Deals photo grid (no prices inside tiles)
     function renderBaby() {
-      document.getElementById("baby-grid").innerHTML = BABY_CATS.map(b => `
-        <div class="g-card p-5 flex flex-col justify-between gap-4 cursor-pointer" onclick="showToast('Opening ${b.title} • Kosher Shop')">
-          <div>
-            <h3 class="text-[19px] font-bold text-slate-900">${b.title}</h3>
-            <p class="text-[13px] text-slate-500 mt-1">${b.desc}</p>
-          </div>
-          <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-slate-50">
-            <img src="${b.img}" alt="${b.title}" loading="lazy" class="w-full h-full object-cover" />
-          </div>
-          <span class="text-[12px] font-semibold text-slate-600">Kosher Shop Verified →</span>
+      document.getElementById("baby-grid").innerHTML = BABY_ITEMS.map((it, i) => `
+        <div class="ks-tile" role="button" aria-label="${it.name}" onclick="openBabyItem(${i})">
+          <img src="${it.img}" alt="${it.name}" loading="lazy" />
         </div>
       `).join("");
     }
+
+    // Baby item detail — editorial deal card (real facts only)
+    window.openBabyItem = function(i) {
+      const it = BABY_ITEMS[i];
+      const colorsHtml = (it.colors && it.colors.length) ? `
+        <div class="ks-colors-label"><strong>Colors:</strong> ${it.colors.map(c => c.name).join(", ")}</div>
+        <div class="ks-swatches">${it.colors.map((c, ci) => `<button class="ks-swatch${ci === 0 ? " active" : ""}" style="background: ${c.hex}" aria-label="${c.name}" onclick="ksSwatch(this)"></button>`).join("")}</div>` : "";
+      document.getElementById("baby-detail").innerHTML = `
+        <section class="ks-detail ks-fadeup">
+          <div class="ks-detail-img">
+            <img src="${it.img}" alt="${it.name}" />
+          </div>
+          <div>
+            <h2 class="ks-detail-title">${it.name}</h2>
+            <div class="ks-detail-sub">Kosher Shop • Everyday Low Pricing • New Square</div>
+            <div class="ks-price-row"><span class="ks-price">$10.00</span></div>
+            ${colorsHtml}
+            <div class="ks-highlights">${it.highlights.map(h => `<span>✓ ${h}</span>`).join("")}</div>
+            <button class="ks-cta" onclick="showToast('Add to Cart • $10.00')">
+              <span class="ks-cta-main">Add to Cart • $10.00</span>
+              <span class="ks-cta-sub">Delivery: Calculated at checkout</span>
+            </button>
+          </div>
+        </section>`;
+      navigateTo("baby-item");
+    };
+
+    window.ksSwatch = function(el) {
+      el.parentElement.querySelectorAll(".ks-swatch").forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+    };
 
     // Render Real Estate
     function renderHousingFilters() {
@@ -1076,7 +1150,7 @@
     function getSearchIndex() {
       const idx = [];
       VEHICLES.forEach(v => idx.push({ cat: "Car Leases", title: v.model, sub: `$${v.price}/mo • Verified Lease`, nav: "cars" }));
-      BABY_CATS.forEach(b => idx.push({ cat: "Baby & Gear", title: b.title, sub: b.desc, nav: "baby" }));
+      BABY_ITEMS.forEach((it, i) => idx.push({ cat: "Baby & Gear", title: it.name, sub: "$10.00 • Kosher Shop", nav: "baby", act: `openBabyItem(${i})` }));
       LISTINGS.forEach(l => idx.push({ cat: "Real Estate", title: l.title, sub: `${l.area} • ${l.price}`, nav: "housing" }));
       SAMEACH_ITEMS.forEach(s => idx.push({ cat: "Sameach", title: s.name, sub: s.cat, nav: "sameach" }));
       APPLIANCES.forEach(a => idx.push({ cat: "Appliances", title: a.name, sub: a.price, nav: "appliances" }));
@@ -1088,7 +1162,7 @@
       const q = searchInput.value.trim().toLowerCase();
       const hits = getSearchIndex().filter(i => !q || i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
       document.getElementById("search-results").innerHTML = hits.map(h => `
-        <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); navigateTo('${h.nav}')">
+        <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); ${h.act ? h.act : `navigateTo('${h.nav}')`}">
           <p class="text-[11px] font-semibold text-blue-600">${h.cat}</p>
           <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">${h.title}</p>
           <p class="text-[12.5px] text-slate-500 truncate mt-0.5">${h.sub}</p>
