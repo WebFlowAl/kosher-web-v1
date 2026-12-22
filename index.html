@@ -266,6 +266,24 @@
       .ks-tile { padding: 10px; border-radius: 14px; }
     }
 
+    /* KosherBag — Matching Products in This Color */
+    .ks-match { background: #ffffff; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04); padding: 18px; max-width: 864px; margin: 16px auto 0; }
+    .ks-match-title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: #111111; }
+    .ks-match-sub { font-size: 13.5px; color: #5f6368; margin-top: 3px; }
+    .ks-match-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; }
+    .ks-match-tile { border-radius: 14px; overflow: hidden; background: #f5f5f4; cursor: pointer; border: none; padding: 0; aspect-ratio: 1 / 1; display: block; width: 100%; transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .ks-match-tile:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10); }
+    .ks-match-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ks-match-extra { display: none; }
+    .ks-match-extra.on { display: block; }
+    .ks-match-btn { width: 100%; margin-top: 14px; background: #ffffff; color: #111111; border: 1.5px solid rgba(15, 23, 42, 0.14); border-radius: 999px; padding: 12px 20px; font-size: 14.5px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); transition: background 0.15s ease; }
+    .ks-match-btn:hover { background: #f8fafc; }
+    @media (max-width: 720px) {
+      .ks-match { padding: 14px; }
+      .ks-match-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .ks-match-title { font-size: 17px; }
+    }
+
     /* Business Directory — letter tiles + clean rows */
     .dir-tile { width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 700; font-size: 17px; letter-spacing: 0.01em; overflow: hidden; }
     .dir-tile-logo { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08); padding: 3px; }
@@ -359,6 +377,12 @@
         <path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/>
       </svg>
       <span class="text-[19px] font-semibold tracking-tight text-slate-900">KosherWeb</span>
+    </button>
+
+    <!-- Center: KosherBag brand (shown only inside the Kosher Shop views) -->
+    <button id="header-kosherbag" class="hidden items-center gap-2 cursor-pointer focus:outline-none" onclick="navigateTo('baby')" aria-label="KosherBag — shop home">
+      <img src="assets/kosher-shop/kosherbag-icon.png" alt="KosherBag" class="h-[30px] w-auto" />
+      <span class="text-[19px] font-semibold tracking-tight"><span class="text-[#111111]">Kosher</span><span class="text-[#80868b]">Bag</span></span>
     </button>
 
     <!-- Right: Strictly 3 bare black icons (Search, Bell, Menu) -->
@@ -488,6 +512,7 @@
     <!-- ======================= VIEW: BABY ITEM DETAIL (Kosher Shop) ======================= -->
     <section id="view-baby-item" class="hidden pt-4">
       <div id="baby-detail"></div>
+      <div id="baby-matching"></div>
     </section>
 
     <!-- ======================= VIEW: REAL ESTATE ======================= -->
@@ -784,6 +809,93 @@
       { name: "Baby Thick Warm Socks — 3 Pairs", img: "assets/kosher-shop/clothing-8.webp", colors: null, highlights: ["3 pairs included", "Thick & warm"] }
     ];
 
+    // Color families per variant (internal matching logic, parallel to each
+    // item's variants[]): f = color family used for cross-item matching,
+    // l = plain-words color label shown in the Matching sub-line.
+    // Determined from each variant's real photo (dominant garment/print color).
+    const BABY_COLORS = [
+      // 1 Knit Bear-Ear Baby Beanie — Style 1..6
+      [{ f: "gray", l: "charcoal gray" }, { f: "brown", l: "warm caramel brown" }, { f: "cream", l: "cream" }, { f: "brown", l: "tan" }, { f: "brown", l: "dark brown" }, { f: "cream", l: "soft cream" }],
+      // 2 Baby Hat, Mittens & Socks Set — M A B C D E F G H J K L N P
+      [{ f: "red", l: "dusty red" }, { f: "white", l: "white" }, { f: "black", l: "black" }, { f: "cream", l: "cream" }, { f: "gray", l: "charcoal gray" }, { f: "red", l: "burgundy" }, { f: "blue", l: "light blue" }, { f: "red", l: "red" }, { f: "pink", l: "pink" }, { f: "yellow", l: "yellow" }, { f: "purple", l: "dusty plum" }, { f: "green", l: "mint green" }, { f: "brown", l: "brown" }, { f: "brown", l: "tan" }],
+      // 3 Baby Crawling Knee Pads — Color 1, 2, 5, 6
+      [{ f: "white", l: "white" }, { f: "white", l: "white" }, { f: "black", l: "black & white" }, { f: "gray", l: "light gray" }],
+      // 4 Cotton Baby Romper — HY2048 HY2546 HY2086 HY2208 HY2545 HY2089 HY2544 HY2088
+      [{ f: "white", l: "white" }, { f: "yellow", l: "soft yellow" }, { f: "black", l: "black" }, { f: "blue", l: "navy blue" }, { f: "blue", l: "light blue" }, { f: "gray", l: "gray" }, { f: "pink", l: "light pink" }, { f: "red", l: "red" }],
+      // 5 Waterproof Silicone Baby Bib — Rose, Three Bear, Rainbow Rain, Big Bear, Cute Bear, Animal, Penguin, Hedgehog, Lion, Squirrel, Dog, White Flower, Leaves, Blue Penguin, Fruit
+      [{ f: "pink", l: "rose pink" }, { f: "brown", l: "taupe brown" }, { f: "pink", l: "peach pink" }, { f: "cream", l: "cream" }, { f: "pink", l: "rose pink" }, { f: "green", l: "soft mint" }, { f: "pink", l: "dusty pink" }, { f: "orange", l: "orange" }, { f: "blue", l: "slate blue" }, { f: "orange", l: "peach" }, { f: "white", l: "white" }, { f: "cream", l: "cream" }, { f: "brown", l: "terracotta" }, { f: "blue", l: "navy blue" }, { f: "brown", l: "warm tan" }],
+      // 6 Muslin Baby Blanket — 22 prints (Ball is multicolor: no family, never matches)
+      [{ f: "yellow", l: "sunflower yellow" }, { f: "green", l: "green" }, { f: "green", l: "sage green" }, { f: "brown", l: "safari tan" }, null, { f: "white", l: "white" }, { f: "orange", l: "sun orange" }, { f: "brown", l: "mushroom tan" }, { f: "pink", l: "mauve" }, { f: "blue", l: "dusty blue" }, { f: "orange", l: "rust orange" }, { f: "green", l: "olive green" }, { f: "brown", l: "palm brown" }, { f: "brown", l: "woodland brown" }, { f: "yellow", l: "soft yellow" }, { f: "brown", l: "rust brown" }, { f: "white", l: "white" }, { f: "brown", l: "taupe" }, { f: "orange", l: "orange" }, { f: "yellow", l: "mustard yellow" }, { f: "blue", l: "dusty blue" }, { f: "red", l: "pomegranate red" }],
+      // 7 Lace Ruffle Baby Socks — Blue, White, Pink, Brown, Yellow
+      [{ f: "blue", l: "blue" }, { f: "white", l: "white" }, { f: "pink", l: "pink" }, { f: "brown", l: "brown" }, { f: "yellow", l: "yellow" }],
+      // 8 Anti-Scratch Baby Mittens — Pink, White, Gray, Light Purple, Yellow, Black & White, Dark Gray, Light Blue
+      [{ f: "pink", l: "pink" }, { f: "white", l: "white" }, { f: "gray", l: "gray" }, { f: "purple", l: "light purple" }, { f: "yellow", l: "yellow" }, { f: "black", l: "black & white" }, { f: "gray", l: "dark gray" }, { f: "blue", l: "light blue" }],
+      // 9 Bow Baby Headband — White, Beige, Brown, Milky White, Pink, Green, Rose Red
+      [{ f: "white", l: "white" }, { f: "cream", l: "beige" }, { f: "brown", l: "brown" }, { f: "white", l: "milky white" }, { f: "pink", l: "pink" }, { f: "green", l: "green" }, { f: "red", l: "rose red" }],
+      // 10–12 have no variants (single photo each) — see BABY_MAIN_COLOR
+      [], [], []
+    ];
+    // Color family of the single main photo for items without variants (10–12),
+    // used when those items appear as matching tiles on other items' pages.
+    const BABY_MAIN_COLOR = [
+      null, null, null, null, null, null, null, null, null,
+      { f: "green", l: "mint green" },   // 10 Lace Ruffle Baby Bonnet
+      { f: "pink", l: "magenta pink" },  // 11 Baby Mittens & Socks Set
+      { f: "white", l: "white" }         // 12 Baby Thick Warm Socks — 3 Pairs
+    ];
+
+    function babyVariantColor(i, vi) {
+      const arr = BABY_COLORS[i];
+      return (arr && typeof vi === "number" && vi >= 0) ? (arr[vi] || null) : null;
+    }
+    // First variant of item j that belongs to color family fam (or its main
+    // photo for variant-less items). Returns { item, variant, src } or null.
+    function babyMatchFor(j, fam) {
+      const it = BABY_ITEMS[j];
+      if (it.variants && it.variants.length) {
+        for (let v = 0; v < it.variants.length; v++) {
+          const c = babyVariantColor(j, v);
+          if (c && c.f === fam) return { item: j, variant: v, src: it.variants[v].src };
+        }
+        return null;
+      }
+      const mc = BABY_MAIN_COLOR[j];
+      return (mc && mc.f === fam) ? { item: j, variant: -1, src: it.img } : null;
+    }
+
+    // "Matching Products in This Color" — under the detail card; recomputed on
+    // every variant change; hidden entirely when nothing else shares the color.
+    function renderBabyMatching(i, vi) {
+      const box = document.getElementById("baby-matching");
+      if (!box) return;
+      const c = babyVariantColor(i, vi);
+      if (!c || !c.f) { box.innerHTML = ""; return; }
+      const matches = [];
+      BABY_ITEMS.forEach((_, j) => {
+        if (j === i) return;
+        const m = babyMatchFor(j, c.f);
+        if (m) matches.push(m);
+      });
+      if (!matches.length) { box.innerHTML = ""; return; }
+      const tiles = matches.map((m, k) => `
+        <button class="ks-match-tile${k >= 8 ? " ks-match-extra" : ""}" onclick="openBabyItem(${m.item}, ${m.variant})" aria-label="${BABY_ITEMS[m.item].name}">
+          <img src="${m.src}" alt="${BABY_ITEMS[m.item].name}" loading="lazy" />
+        </button>`).join("");
+      const btn = matches.length > 8 ? `<button id="ks-match-btn" class="ks-match-btn" onclick="expandBabyMatching()">View All Matching Items (${matches.length})</button>` : "";
+      box.innerHTML = `
+        <section class="ks-match ks-fadeup">
+          <h3 class="ks-match-title">Matching Products in This Color</h3>
+          <p class="ks-match-sub">Coordinated ${c.l} baby essentials • Kosher Shop</p>
+          <div class="ks-match-grid">${tiles}</div>
+          ${btn}
+        </section>`;
+    }
+    window.expandBabyMatching = function() {
+      document.querySelectorAll("#baby-matching .ks-match-extra").forEach(el => el.classList.add("on"));
+      const b = document.getElementById("ks-match-btn");
+      if (b) b.remove();
+    };
+
     // Real Estate Neighborhoods & Listings (Architecture only, zero people)
     const HOUSING_AREAS = ["All Areas", "Monsey", "Spring Valley", "New Square", "Williamsburg", "Route 59"];
     const LISTINGS = [
@@ -840,9 +952,12 @@
       document.getElementById(`view-${view}`).classList.remove("hidden");
 
       const isHome = view === "home";
+      const isShop = view === "baby" || view === "baby-item";
       document.getElementById("btn-back").classList.toggle("hidden", isHome);
-      document.getElementById("header-wordmark").classList.toggle("hidden", isHome);
-      document.getElementById("header-wordmark").classList.toggle("flex", !isHome);
+      document.getElementById("header-wordmark").classList.toggle("hidden", isHome || isShop);
+      document.getElementById("header-wordmark").classList.toggle("flex", !isHome && !isShop);
+      document.getElementById("header-kosherbag").classList.toggle("hidden", !isShop);
+      document.getElementById("header-kosherbag").classList.toggle("flex", isShop);
 
       if (view === "cars") showCarsGrid();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -965,10 +1080,11 @@
     });
 
     // Baby item detail — editorial deal card (real facts only)
-    window.openBabyItem = function(i) {
+    window.openBabyItem = function(i, viSel) {
       const it = BABY_ITEMS[i];
       const hasVariants = !!(it.variants && it.variants.length);
-      const defVi = hasVariants ? Math.max(0, it.variants.findIndex(v => v.src === it.img)) : -1;
+      let defVi = hasVariants ? Math.max(0, it.variants.findIndex(v => v.src === it.img)) : -1;
+      if (hasVariants && typeof viSel === "number" && it.variants[viSel]) defVi = viSel;
       let variantsHtml = "";
       if (hasVariants) {
         const labels = it.variants.map(v => v.label).join(", ");
@@ -985,7 +1101,7 @@
       document.getElementById("baby-detail").innerHTML = `
         <section class="ks-detail ks-fadeup">
           <div class="ks-detail-img">
-            <img id="ks-main-img" src="${it.img}" alt="${it.name}" />
+            <img id="ks-main-img" src="${hasVariants && defVi >= 0 ? it.variants[defVi].src : it.img}" alt="${it.name}" />
             <div class="ks-spin-overlay" id="ks-spin"><div class="kw-color-spinner" role="status" aria-label="Loading photo"></div></div>
           </div>
           <div>
@@ -1004,6 +1120,7 @@
           </div>
         </section>`;
       navigateTo("baby-item");
+      renderBabyMatching(i, defVi);
       initKsRowArrows();
       requestAnimationFrame(initKsRowArrows);
     };
@@ -1021,6 +1138,7 @@
       if (activeThumb) activeThumb.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       const selEl = detail.querySelector(`.ks-swatches [data-vi="${vi}"], .ks-chips [data-vi="${vi}"]`);
       if (selEl) selEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      renderBabyMatching(i, vi);
       const img = document.getElementById("ks-main-img");
       const spin = document.getElementById("ks-spin");
       if (!img || !spin) return;
