@@ -334,6 +334,257 @@
     .kd-photos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 16px; }
     @media (min-width: 640px) { .kd-photos { grid-template-columns: repeat(4, 1fr); } }
     .kd-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+
+/* ==========================================================================
+   KOSHERBAG — STEP 1 OF 3: CSS & GPU-ACCELERATED TRANSITION SYSTEM
+   Matches pure white (#FFFFFF) KosherWeb theme • 60fps • Lightweight
+   ========================================================================== */
+
+:root {
+  --kb-bg: #ffffff;
+  --kb-surface: #f7f8fa;
+  --kb-skeleton-base: #f2f3f5;
+  --kb-skeleton-shine: #ffffff;
+  --kb-text: #111111;
+  --kb-grey: #7a7a7a;
+  --kb-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  /* One fluid curve across the whole transition — no bounce, no snap */
+  --kb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --kb-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. OVERLAY CONTAINER (covers main menu instantly in <0.25s) */
+.kb-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--kb-bg);
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 0.22s var(--kb-ease-out);
+}
+
+.kb-transition-overlay.is-active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.kb-transition-overlay.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s var(--kb-ease-out);
+}
+
+/* 2. AMBIENT SIDE-EDGE LIGHT BEAMS (single one-direction sweep, gentle glow) */
+.kb-beam {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 42vw;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 10000;
+  mix-blend-mode: normal;
+  will-change: opacity, transform;
+}
+
+.kb-beam--left {
+  left: -10vw;
+  background: radial-gradient(
+    ellipse at 0% 50%,
+    rgba(74, 137, 220, 0.88) 0%,   /* Facet Blue */
+    rgba(245, 158, 11, 0.52) 35%,  /* Facet Amber */
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+.kb-beam--right {
+  right: -10vw;
+  background: radial-gradient(
+    ellipse at 100% 50%,
+    rgba(224, 83, 70, 0.86) 0%,    /* Facet Coral Red */
+    rgba(52, 168, 83, 0.54) 38%,   /* Facet Emerald */
+    rgba(255, 255, 255, 0) 72%
+  );
+}
+
+.kb-transition-overlay.is-active .kb-beam--left {
+  animation: kbBeamLeft 1.1s var(--kb-ease-out) forwards;
+}
+
+.kb-transition-overlay.is-active .kb-beam--right {
+  animation: kbBeamRight 1.1s var(--kb-ease-out) forwards;
+}
+
+@keyframes kbBeamLeft {
+  0%   { opacity: 0; transform: translateX(-18px) scaleX(0.92); }
+  40%  { opacity: 0.18; transform: translateX(0) scaleX(1.02); }
+  75%  { opacity: 0.10; transform: translateX(6px) scaleX(1.04); }
+  100% { opacity: 0; transform: translateX(12px) scaleX(1.05); }
+}
+
+@keyframes kbBeamRight {
+  0%   { opacity: 0; transform: translateX(18px) scaleX(0.92); }
+  40%  { opacity: 0.18; transform: translateX(0) scaleX(1.02); }
+  75%  { opacity: 0.10; transform: translateX(-6px) scaleX(1.04); }
+  100% { opacity: 0; transform: translateX(-12px) scaleX(1.05); }
+}
+
+/* 3. INSTANT WHITE SKELETON GRID (mirrors 3-column Baby & Gear tiles) */
+.kb-skeleton-layer {
+  position: absolute;
+  inset: 0;
+  padding: 68px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 10001;
+}
+
+.kb-skel-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.kb-skel-title {
+  width: 138px;
+  height: 22px;
+  border-radius: 8px;
+}
+
+.kb-skel-pill {
+  width: 108px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.kb-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.kb-skel-box {
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  background: var(--kb-skeleton-base);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+}
+
+/* Fast White Shimmer Sweep */
+.kb-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--kb-skeleton-base);
+}
+
+.kb-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.88) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: kbWhiteShimmer 0.62s ease-in-out infinite;
+}
+
+@keyframes kbWhiteShimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* 4. CENTER STAGE LOGO + WELCOME TEXT */
+.kb-center-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 10002;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Floating Multicolor Bag Icon */
+.kb-bag-actor {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  transform-origin: 50% 60%;
+  filter: drop-shadow(0 10px 24px rgba(15, 23, 42, 0.10));
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.kb-transition-overlay.is-active .kb-bag-actor {
+  animation: kbBagGlide 0.72s var(--kb-ease-spring) forwards;
+}
+
+/* One gentle, continuous glide — soft scale-in with a whisper of drift.
+   No direction reversals: it rises, settles, and rests. */
+@keyframes kbBagGlide {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.86) rotate(-2deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1.0) rotate(0deg); }
+}
+
+/* Shrink-and-fly target to top header placement */
+.kb-bag-actor.is-docking {
+  transition: transform 0.48s var(--kb-ease-spring), opacity 0.28s var(--kb-ease-spring);
+}
+
+/* Wordmark beside icon in header / morph state */
+.kb-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.kb-wordmark .k-black { color: var(--kb-text); }
+.kb-wordmark .k-grey  { color: var(--kb-grey); font-weight: 600; }
+
+/* Lightweight "Welcome to your KosherBag" caption */
+.kb-welcome-text {
+  margin-top: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: #4b5563;
+  opacity: 0;
+  transform: translateY(8px);
+  will-change: opacity, transform;
+}
+
+.kb-transition-overlay.is-active .kb-welcome-text {
+  animation: kbWelcomeFade 0.9s var(--kb-ease-out) forwards;
+}
+
+@keyframes kbWelcomeFade {
+  0%   { opacity: 0; transform: translateY(10px); }
+  30%  { opacity: 1; transform: translateY(0); }
+  68%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+/* Reduced-motion safeguard */
+@media (prefers-reduced-motion: reduce) {
+  .kb-shimmer::after,
+  .kb-beam,
+  .kb-bag-actor,
+  .kb-welcome-text {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -397,6 +648,38 @@
   <!-- =========================================================================
        2. PERSISTENT TOP HEADER (Strictly 3 bare black icons #111111)
        ========================================================================= -->
+  <!-- KosherBag launch transition overlay -->
+  <div id="kbTransitionOverlay" class="kb-transition-overlay" aria-hidden="true">
+    <!-- Directional side-edge light beams synced to bag tilt -->
+    <div class="kb-beam kb-beam--left"></div>
+    <div class="kb-beam kb-beam--right"></div>
+
+    <!-- Fast white skeleton boxes matching the 3-column Baby & Gear grid -->
+    <div class="kb-skeleton-layer">
+      <div class="kb-skel-header-row">
+        <div class="kb-skel-title kb-shimmer"></div>
+        <div class="kb-skel-pill kb-shimmer"></div>
+      </div>
+      <div class="kb-skel-grid">
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+        <div class="kb-skel-box kb-shimmer"></div>
+      </div>
+    </div>
+
+    <!-- Center stage: glass bag actor + lightweight welcome caption -->
+    <div class="kb-center-stage">
+      <img id="kbBagActor" class="kb-bag-actor" src="assets/kosher-shop/kosherbag-icon.png" loading="eager" alt="" />
+      <p id="kbWelcomeText" class="kb-welcome-text">Welcome to your KosherBag</p>
+    </div>
+  </div>
+
   <header class="sticky top-0 z-30 h-[58px] px-3 sm:px-6 flex items-center justify-between bg-white/95 backdrop-blur-md">
     <!-- Left: Bare Black Back Arrow (hidden on Home, visible on inner views) -->
     <div class="w-11 flex items-center">
@@ -422,7 +705,7 @@
 
     <!-- Center: KosherBag brand (shown only inside the Kosher Shop views) -->
     <button id="header-kosherbag" class="hidden items-center gap-2 cursor-pointer focus:outline-none" onclick="navigateTo('baby')" aria-label="KosherBag — shop home">
-      <img src="assets/kosher-shop/kosherbag-icon.png" alt="KosherBag" class="h-[30px] w-auto" />
+      <img id="kbHeaderIconTarget" src="assets/kosher-shop/kosherbag-icon.png" alt="KosherBag" class="h-[30px] w-auto" loading="eager" />
       <span class="text-[19px] font-semibold tracking-tight"><span class="text-[#111111]">Kosher</span><span class="text-[#80868b]">Bag</span></span>
     </button>
 
@@ -710,7 +993,7 @@
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 pb-1">Sections</p>
         <button onclick="drawerGo('home')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Home Hub</button>
         <button onclick="drawerGo('cars')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Car Leases &amp; Auto Specials</button>
-        <button onclick="drawerGo('baby')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Baby Products &amp; Gear</button>
+        <button onclick="closeDrawer(); launchKosherBag();" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Baby Products &amp; Gear</button>
         <button onclick="drawerGo('housing')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">The Home of Housing</button>
         <button onclick="drawerGo('sameach')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 flex items-center justify-between cursor-pointer">
           <span>Sameach</span>
@@ -1506,6 +1789,7 @@
     }
 
     document.getElementById("btn-back").addEventListener("click", () => {
+      if (window.kbCancelTransition && window.kbCancelTransition()) { navigateTo("home"); return; }
       if (currentView === "directory-detail") { closeDirDetail(); return; }
       navigateTo(currentView === "listing" ? "housing" : currentView === "baby-item" ? "baby" : "home");
     });
@@ -1537,9 +1821,15 @@
     }
 
     // Render Home Lead 2x2 Grid + Peeking Next Row
+    // Baby card entries play the KosherBag glide launch; everything else navigates directly.
+    function goCard(id) {
+      if (id === "baby" && typeof launchKosherBag === "function") { launchKosherBag(); return; }
+      navigateTo(id);
+    }
+
     function renderHomeGrid() {
       document.getElementById("home-grid").innerHTML = HOME_CARDS.map(c => `
-        <article class="g-card p-5 sm:p-6 flex flex-col gap-4 cursor-pointer" onclick="navigateTo('${c.id}')">
+        <article class="g-card p-5 sm:p-6 flex flex-col gap-4 cursor-pointer" onclick="goCard('${c.id}')">
           <div class="flex items-start gap-4">
             <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style="background: ${c.color}14; color: ${c.color};">
               ${c.icon}
@@ -1554,7 +1844,7 @@
           </div>
 
           <!-- Auto-Rotating Logo Strip (tiles only, no name text) -->
-          <div class="home-strip" onclick="event.stopPropagation(); navigateTo('${c.id}')">
+          <div class="home-strip" onclick="event.stopPropagation(); goCard('${c.id}')">
             ${homeStrip(homeCardTiles(c))}
           </div>
         </article>
@@ -2231,6 +2521,140 @@
       navigateTo(view);
     };
     document.getElementById("btn-menu-open").addEventListener("click", openDrawer);
+
+    // =====================================================================
+    // KosherBag Launch Transition — controller (Step 3 + lock-together fixes)
+    // =====================================================================
+    const kbOverlay = document.getElementById("kbTransitionOverlay");
+    const kbBagActor = document.getElementById("kbBagActor");
+    const kbWelcomeText = document.getElementById("kbWelcomeText");
+    const kbHeaderIcon = document.getElementById("kbHeaderIconTarget");
+    let kbTransitioning = false;
+    let kbDockDone = false;
+    let kbTimers = [];
+
+    function kbLater(fn, ms) { const id = setTimeout(fn, ms); kbTimers.push(id); return id; }
+    function kbClearTimers() { kbTimers.forEach(clearTimeout); kbTimers = []; }
+
+    // Reset inline transforms so replay launches stay crisp
+    function kbResetActor() {
+      kbBagActor.getAnimations().forEach(a => a.cancel());
+      kbBagActor.classList.remove("is-docking");
+      kbBagActor.style.animation = "";
+      kbBagActor.style.transform = "";
+      kbBagActor.style.opacity = "";
+      kbWelcomeText.style.transition = "";
+      kbWelcomeText.style.opacity = "";
+    }
+
+    // Dock completion: reveal the real header icon, then clear the actor's
+    // transform (only ever called on/after transitionend — no snap).
+    function kbCompleteDock() {
+      if (kbDockDone) return;
+      kbDockDone = true;
+      kbHeaderIcon.style.visibility = "visible";
+      kbBagActor.style.opacity = "0";
+      kbBagActor.getAnimations().forEach(a => a.cancel());
+      kbBagActor.classList.remove("is-docking");
+      kbBagActor.style.transform = "";
+    }
+
+    // FLIP morph from center stage into the header brand slot. Measured at
+    // dock time — the destination view has been visible since launch, never
+    // while hidden.
+    function kbDockBagToHeader() {
+      const startRect = kbBagActor.getBoundingClientRect();
+      const targetRect = kbHeaderIcon.getBoundingClientRect();
+      if (!startRect.width || !targetRect.width) { kbCompleteDock(); return; }
+      const dx = targetRect.left + targetRect.width / 2 - (startRect.left + startRect.width / 2);
+      const dy = targetRect.top + targetRect.height / 2 - (startRect.top + startRect.height / 2);
+      const scale = targetRect.width / startRect.width;
+
+      // The caption has already faded out completely on the CSS timeline;
+      // this is only a guard.
+      kbWelcomeText.style.transition = "opacity 0.2s ease";
+      kbWelcomeText.style.opacity = "0";
+
+      // Hand off from the CSS glide to one seamless, gently arced flight on
+      // the single fluid curve. The glide's end state equals the actor's
+      // natural state, so releasing the CSS animation causes no snap — but
+      // the base style holds opacity 0 (the glide's fill was keeping it at
+      // 1), so pin opacity inline first or the flight would be invisible.
+      kbBagActor.style.opacity = "1";
+      kbBagActor.style.animation = "none";
+      kbBagActor.classList.add("is-docking");
+      const kbFlight = kbBagActor.animate([
+        { transform: "translate3d(0px, 0px, 0) scale(1)" },
+        { transform: `translate3d(${dx * 0.5}px, ${dy * 0.55 - 16}px, 0) scale(${1 + (scale - 1) * 0.45})`, offset: 0.52 },
+        { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})` }
+      ], { duration: 480, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" });
+      kbFlight.onfinish = () => { if (kbTransitioning) kbCompleteDock(); };
+    }
+
+    kbBagActor.addEventListener("transitionend", (e) => {
+      if (kbTransitioning && kbDockDone === false && kbBagActor.classList.contains("is-docking") && e.propertyName === "transform") {
+        kbCompleteDock();
+      }
+    });
+
+    function launchKosherBag() {
+      if (kbTransitioning) return;
+      kbTransitioning = true;
+      kbDockDone = false;
+      kbResetActor();
+
+      // 1. Instant white skeleton overlay (<0.25s entry)
+      kbOverlay.setAttribute("aria-hidden", "false");
+      kbOverlay.classList.remove("is-exiting");
+      kbOverlay.classList.add("is-active");
+
+      // 2. Prepare the real destination view underneath; hide the header
+      //    brand icon until the flying bag docks onto it.
+      navigateTo("baby");
+      kbHeaderIcon.style.visibility = "hidden";
+
+      // 3. Once the caption has fully faded (~960ms), glide the bag up
+      //    into the header in one seamless, curved flight.
+      kbLater(kbDockBagToHeader, 960);
+
+      // 4. Reveal the page; the real header icon swaps in as the bag lands.
+      kbLater(() => {
+        kbHeaderIcon.style.visibility = "visible";
+        kbOverlay.classList.add("is-exiting");
+        kbOverlay.classList.remove("is-active");
+      }, 1380);
+
+      // Safety: if transitionend was missed, finish the dock cleanly.
+      kbLater(kbCompleteDock, 1520);
+
+      // 5. Cleanup — overlay out, actor reset, replays stay crisp.
+      kbLater(() => {
+        kbOverlay.classList.remove("is-exiting");
+        kbOverlay.setAttribute("aria-hidden", "true");
+        kbResetActor();
+        kbHeaderIcon.style.visibility = "";
+        kbTransitioning = false;
+        kbClearTimers();
+      }, 1700);
+    }
+
+    // Back tapped mid-animation: cancel every pending timer so the sequence
+    // can never double-fire, and restore a clean state immediately.
+    window.kbCancelTransition = function() {
+      if (!kbTransitioning) return false;
+      kbClearTimers();
+      kbOverlay.classList.remove("is-active", "is-exiting");
+      kbOverlay.setAttribute("aria-hidden", "true");
+      kbResetActor();
+      kbHeaderIcon.style.visibility = "";
+      kbDockDone = false;
+      kbTransitioning = false;
+      return true;
+    };
+
+    document.querySelectorAll("[data-kb-launch]").forEach(btn => {
+      btn.addEventListener("click", launchKosherBag);
+    });
 
     // Snappy 0.5-Second Splash Screen Controller
     function runSplash() {
