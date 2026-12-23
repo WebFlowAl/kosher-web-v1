@@ -350,7 +350,7 @@
     .kd-photos-1 { margin-top: 16px; }
     .kd-photos-1 img { display: block; width: calc((100% - 8px) / 2); max-width: 340px; height: auto; max-height: 260px; object-fit: contain; object-position: left top; border-radius: 10px; }
     @media (min-width: 640px) { .kd-photos-1 img { width: calc((100% - 24px) / 4); } }
-    /* ---------- skeleton loading (2s, then content fades in) ---------- */
+    /* ---------- skeleton loading (details at 0.5s; map boxes keep the skeleton until 2s) ---------- */
     .kd-skel { background: #e6ebf1; border-radius: 8px; position: relative; overflow: hidden; }
     .kd-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.75) 50%, rgba(255,255,255,0) 80%); transform: translateX(-100%); animation: kdShimmer 1.15s ease-in-out infinite; }
     @keyframes kdShimmer { 100% { transform: translateX(100%); } }
@@ -2380,12 +2380,15 @@
       if (photos.length === 1) return `<div class="kd-photos-1"><img src="${photos[0]}" alt="" loading="lazy" /></div>`;
       return `<div class="kd-photos">${photos.map(src => `<img src="${src}" alt="" loading="lazy" />`).join("")}</div>`;
     }
-    function kdLocMediaHtml(loc) {
+    function kdSvPendingHtml(loc) {
+      return `<div class="kd-sv kd-sv-pending" data-lat="${loc.lat}" data-lng="${loc.lng}" data-addr="${escHtml(loc.address || "")}"><div class="kd-skel skel-sv"></div></div>`;
+    }
+    function kdLocMediaHtml(loc, deferSv) {
       if (loc.photos && loc.photos.length) return kdPhotosStripHtml(loc.photos);
-      if (loc.lat != null && loc.lng != null) return kdSvEmbedHtml(loc);
+      if (loc.lat != null && loc.lng != null) return deferSv ? kdSvPendingHtml(loc) : kdSvEmbedHtml(loc);
       return "";
     }
-    function kdLocBodyHtml(b, loc, idx) {
+    function kdLocBodyHtml(b, loc, idx, deferSv) {
       const mapsHref = loc.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loc.address)}` : "";
       const meta = [];
       if (loc.address) meta.push(`<div class="kd-line">${KD_ICON_PIN}<span>${escHtml(loc.address)}</span></div>`);
@@ -2402,9 +2405,9 @@
           ${loc.address ? `<div class="kd-addr">${escHtml(loc.address)}</div>` : ""}
         </div>` : ""}
         ${loc.note ? `<div class="kd-note">${escHtml(loc.note)}</div>` : ""}
-        ${kdLocMediaHtml(loc)}`;
+        ${kdLocMediaHtml(loc, deferSv)}`;
     }
-    function kdDetailCardHtml(b) {
+    function kdDetailCardHtml(b, deferSv) {
       const tile = b.logo
         ? `<div class="dir-tile dir-tile-logo${b.dark ? " dir-tile-dark" : ""}"><img src="${b.logo}" alt="${escHtml(b.n)}" loading="lazy"${b.logo.endsWith(".svg") ? ' class="logo-svg"' : ""} /></div>`
         : `<div class="dir-tile" style="background: ${dirColor(b.n)}">${dirInitials(b.n)}</div>`;
@@ -2417,13 +2420,13 @@
             <span class="kd-loc-title">${KD_ICON_PIN} ${escHtml(loc.label || "Location")}</span>
             ${loc.temp_closed ? `<span class="kd-closed-badge">May be temporarily closed</span>` : ""}
           </div>
-          ${kdLocBodyHtml(b, loc, i)}
+          ${kdLocBodyHtml(b, loc, i, deferSv)}
         </div>`).join("");
         if (b.email) body += `<div class="kd-actions"><a class="kd-btn" href="mailto:${escHtml(b.email)}">${KD_ICON_MAIL} Send Inquiry</a></div>`;
       } else if (locs && locs.length === 1) {
         const loc0 = Object.assign({}, locs[0]);
         if (!loc0.phone && b.p) { loc0.phone = b.p; loc0.tel = b.tel; }
-        body = kdLocBodyHtml(b, loc0, 0);
+        body = kdLocBodyHtml(b, loc0, 0, deferSv);
         if (b.email) body = body.replace(`<div class="kd-actions">`, `<div class="kd-actions">\n          <a class="kd-btn" href="mailto:${escHtml(b.email)}">${KD_ICON_MAIL} Send Inquiry</a>`);
       } else {
         const mapsHref = b.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.address)}` : "";
@@ -2460,7 +2463,7 @@
       </div>`;
     }
 
-    /* ---------------- skeleton (shown exactly 2s before the real details) ---------------- */
+    /* ---------------- skeleton (0.5s for the whole detail; only the map / Street View boxes keep the skeleton, until 2s from open) ---------------- */
     function kdSkelMediaHtml(loc) {
       if (loc.photos && loc.photos.length === 1) return `<div class="kd-photos-1"><div class="kd-skel skel-photo-1"></div></div>`;
       if (loc.photos && loc.photos.length > 1) return `<div class="kd-photos">${loc.photos.map(() => `<div class="kd-skel skel-photo"></div>`).join("")}</div>`;
@@ -2509,6 +2512,18 @@
     }
 
     let kdDetailTimer = null;
+    let kdSvTimer = null;
+    /* At 2s from open, swap each pending Street View skeleton box for the real embed. */
+    function kdSwapSvEmbeds() {
+      document.querySelectorAll("#kd-card-slot .kd-sv-pending").forEach(el => {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = kdSvEmbedHtml({ lat: parseFloat(el.dataset.lat), lng: parseFloat(el.dataset.lng), address: el.dataset.addr || "" });
+        const real = tmp.firstElementChild;
+        if (!real) return;
+        real.classList.add("kd-fade-in");
+        el.replaceWith(real);
+      });
+    }
     function openDirDetail(num) {
       const b = dirByNum[num];
       if (!b) return;
@@ -2516,11 +2531,16 @@
       slot.innerHTML = kdSkeletonHtml(b);
       navigateTo("directory-detail");
       if (kdDetailTimer) clearTimeout(kdDetailTimer);
+      if (kdSvTimer) clearTimeout(kdSvTimer);
       kdDetailTimer = setTimeout(() => {
         kdDetailTimer = null;
-        slot.innerHTML = kdDetailCardHtml(b);
+        slot.innerHTML = kdDetailCardHtml(b, true);
         const card = slot.querySelector(".kd-card");
         if (card) card.classList.add("kd-fade-in");
+      }, 500);
+      kdSvTimer = setTimeout(() => {
+        kdSvTimer = null;
+        kdSwapSvEmbeds();
       }, 2000);
     }
 
@@ -2544,6 +2564,7 @@
 
     function closeDirDetail() {
       if (kdDetailTimer) { clearTimeout(kdDetailTimer); kdDetailTimer = null; }
+      if (kdSvTimer) { clearTimeout(kdSvTimer); kdSvTimer = null; }
       dirKeepFilter = true;
       navigateTo("directory");
     }
