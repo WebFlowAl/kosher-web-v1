@@ -76,19 +76,6 @@
     }
 
     /* Store-label tile inside horizontal scrollable strip */
-    .store-tile {
-      background: #F8F9FA;
-      border-radius: 14px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-      transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .store-tile:hover {
-      background: #FFFFFF;
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
-    }
-
     /* Strictly bare black icons (#111111) with zero borders, pills, or backgrounds */
     .bare-icon {
       background: transparent !important;
@@ -151,12 +138,6 @@
     /* Smooth horizontal scroll hiding scrollbars */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Gentle edge fade hint on scrollable store-label rows */
-    .scroll-fade-right {
-      -webkit-mask-image: linear-gradient(to right, black 82%, transparent 100%);
-      mask-image: linear-gradient(to right, black 82%, transparent 100%);
-    }
 
     /* Real Estate: thin 4-color brand spinner (first-version style) */
     .kw-color-spinner {
@@ -302,8 +283,6 @@
     @keyframes home-strip-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
     @media (prefers-reduced-motion: reduce) { .home-strip-track { animation: none; } }
     .dir-row { display: flex; align-items: center; gap: 12px; background: #ffffff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.03); padding: 12px 14px; min-width: 0; }
-    .dir-phone { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 13px; font-weight: 600; color: #1A73E8; text-decoration: none; }
-    .dir-phone:hover { text-decoration: underline; }
     .dir-group-title { display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #3c4043; margin: 0 0 10px 2px; }
     .dir-group-count { font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: #9aa0a6; }
     .dir-row { cursor: pointer; }
@@ -569,19 +548,6 @@
 .kb-bag-actor.is-docking {
   transition: transform 0.48s var(--kb-ease-spring), opacity 0.28s var(--kb-ease-spring);
 }
-
-/* Wordmark beside icon in header / morph state */
-.kb-wordmark {
-  display: inline-flex;
-  align-items: baseline;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1;
-}
-
-.kb-wordmark .k-black { color: var(--kb-text); }
-.kb-wordmark .k-grey  { color: var(--kb-grey); font-weight: 600; }
 
 /* Lightweight "Welcome to your KosherBag" caption */
 .kb-welcome-text {
@@ -1787,11 +1753,13 @@
     let housingZip = "";
 
     // Toast Helper
+    let kwToastTimer = null;
     function showToast(msg) {
       const t = document.getElementById("kw-toast");
       t.textContent = msg;
       t.classList.remove("opacity-0", "-translate-y-2", "pointer-events-none");
-      setTimeout(() => t.classList.add("opacity-0", "-translate-y-2", "pointer-events-none"), 2200);
+      if (kwToastTimer) clearTimeout(kwToastTimer);
+      kwToastTimer = setTimeout(() => { kwToastTimer = null; t.classList.add("opacity-0", "-translate-y-2", "pointer-events-none"); }, 2200);
     }
 
     // Navigation
@@ -2283,7 +2251,7 @@
     // Render Appliances
     function renderAppliances() {
       document.getElementById("appliances-grid").innerHTML = APPLIANCES.map(a => `
-        <div class="g-card p-4 space-y-3 cursor-pointer" onclick="showToast('Selected ${a.name}')">
+        <div class="g-card p-4 space-y-3 cursor-pointer" onclick="showToast('Selected ${escHtml(a.name)}')">
           <div class="w-full aspect-square rounded-2xl overflow-hidden bg-slate-50">
             <img src="${a.img}" alt="${a.name}" loading="lazy" class="w-full h-full object-cover" />
           </div>
