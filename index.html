@@ -582,6 +582,81 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+    /* =====================================================================
+       NATIVE GLASS APP LAUNCHER (Step 1) — bottom sheet, owner's exact spec
+       ===================================================================== */
+    #kwl-backdrop {
+      position: fixed; inset: 0; z-index: 65;
+      background: rgba(248, 250, 252, 0.30);
+      -webkit-backdrop-filter: blur(6px) saturate(140%);
+      backdrop-filter: blur(6px) saturate(140%);
+      opacity: 0; pointer-events: none;
+      transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #kwl-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    #kwl-sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+      width: 100%; height: 46dvh; max-height: 82dvh; overflow-y: auto;
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      backdrop-filter: blur(28px) saturate(160%);
+      border-top: 1px solid rgba(255, 255, 255, 0.65);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.10);
+      padding: 16px 32px calc(24px + env(safe-area-inset-bottom)) 32px;
+      transform: translateY(105%);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      overscroll-behavior: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #kwl-sheet.is-open { transform: translateY(0); }
+    #kwl-sheet.is-closing { transition: transform 200ms ease-in; }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      #kwl-sheet { background: rgba(255, 255, 255, 0.92); }
+      #kwl-backdrop { background: rgba(248, 250, 252, 0.85); }
+    }
+    .kwl-handle {
+      width: 44px; height: 5px; border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+      margin: -6px auto 0; touch-action: none; cursor: grab;
+    }
+    .kwl-head { margin-top: 14px; margin-bottom: 24px; }
+    .kwl-title { font-size: 21px; font-weight: 700; color: #111827; line-height: 1.2; }
+    .kwl-sub { font-size: 13.5px; font-weight: 400; color: #6B7280; margin-top: 4px; }
+    .kwl-row {
+      display: flex; gap: 22px;
+      overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x proximity;
+      margin: 0 -32px; padding: 8px 32px 16px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .kwl-row::-webkit-scrollbar { display: none; }
+    .kwl-item {
+      flex: 0 0 auto; scroll-snap-align: start;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .kwl-tile {
+      width: clamp(96px, 11vw, 128px); height: clamp(96px, 11vw, 128px);
+      border-radius: 26px; background: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      display: flex; align-items: center; justify-content: center;
+      padding: 22px; border: none; cursor: pointer;
+      text-decoration: none; -webkit-tap-highlight-color: transparent;
+      transition: transform 160ms ease;
+    }
+    .kwl-tile:active { transform: scale(0.96); }
+    .kwl-tile svg { width: 100%; height: 100%; display: block; }
+    .kwl-tile.kwl-fill { padding: 0; overflow: hidden; }
+    .kwl-label {
+      margin-top: 12px; font-size: 14px; font-weight: 500;
+      color: #1F2937; text-align: center; line-height: 1.25;
+    }
+    #kwLogoHome { -webkit-tap-highlight-color: transparent; }
+    #kwLogoHome:active { opacity: 0.85; }
+    @media (prefers-reduced-motion: reduce) {
+      #kwl-sheet, #kwl-backdrop { transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -739,7 +814,7 @@
     <section id="view-home" class="pt-4 sm:pt-8 space-y-8">
       <!-- Centered K + KosherWeb Logo Lockup above Search Bar -->
       <div class="flex flex-col items-center text-center space-y-5">
-        <div class="flex items-center gap-3 select-none">
+        <div id="kwLogoHome" class="flex items-center gap-3 select-none cursor-pointer" role="button" tabindex="0" aria-haspopup="true" aria-label="KosherWeb — open Apps and Services" title="Apps &amp; Services" onclick="toggleAppLauncher()">
           <svg class="w-12 h-12 sm:w-14 sm:h-14" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/>
             <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/>
@@ -1013,6 +1088,44 @@
       <p class="mt-0.5">All third-party partners verified under Kosher Shop.</p>
     </div>
   </aside>
+
+  <!-- =========================================================================
+       6B. NATIVE GLASS APP LAUNCHER (Step 1 — tap the KosherWeb logo)
+       ========================================================================= -->
+  <div id="kwl-backdrop" onclick="closeAppLauncher()"></div>
+  <div id="kwl-sheet" role="dialog" aria-modal="true" aria-label="Apps and Services" aria-hidden="true">
+    <div class="kwl-handle" id="kwl-handle"></div>
+    <div class="kwl-head">
+      <h2 class="kwl-title">Apps &amp; Services</h2>
+      <p class="kwl-sub">Tap KosherWeb logo to close</p>
+    </div>
+    <div class="kwl-row">
+      <div class="kwl-item">
+        <a class="kwl-tile" href="https://elevatejewels-hq.github.io/fast-search/" target="_blank" rel="noopener" aria-label="Fast Search"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M21 9.5A11.5 11.5 0 0 1 32.5 21" stroke="#4285F4" stroke-width="5"/><path d="M32.5 21A11.5 11.5 0 0 1 21 32.5" stroke="#FBBC04" stroke-width="5"/><path d="M21 32.5A11.5 11.5 0 0 1 9.5 21" stroke="#34A853" stroke-width="5"/><path d="M9.5 21A11.5 11.5 0 0 1 21 9.5" stroke="#EA4335" stroke-width="5"/><path d="M29.6 29.6L39.4 39.4" stroke="#4285F4" stroke-width="6.5" stroke-linecap="round"/></svg></a>
+        <span class="kwl-label">Fast Search</span>
+      </div>
+      <div class="kwl-item">
+        <button type="button" class="kwl-tile" onclick="kwlChat()" aria-label="Kosher Chat"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="16" y="5" width="27" height="20" rx="10" fill="#FBBC04"/><rect x="5" y="17" width="30" height="19" rx="9.5" fill="#34A853"/><path d="M12 33.5L11 44L21.5 35.5Z" fill="#34A853"/><circle cx="13.5" cy="26.5" r="2.5" fill="#FFFFFF"/><circle cx="20" cy="26.5" r="2.5" fill="#FFFFFF"/><circle cx="26.5" cy="26.5" r="2.5" fill="#FFFFFF"/></svg></button>
+        <span class="kwl-label">Kosher Chat</span>
+      </div>
+      <div class="kwl-item">
+        <a class="kwl-tile" href="https://mail.google.com" target="_blank" rel="noopener" aria-label="Gmail"><svg viewBox="52 42 88 66" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></a>
+        <span class="kwl-label">Gmail</span>
+      </div>
+      <div class="kwl-item">
+        <a class="kwl-tile" href="https://keep.google.com" target="_blank" rel="noopener" aria-label="Google Notes (Keep)"><svg viewBox="0 0 64 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 42,22 54.065,24.28 64,22 42,0 38.965,10.43 Z" fill="#f29900"/><path d="M 42,22 V 0 H 6 C 2.685,0 0,2.685 0,6 v 76 c 0,3.315 2.685,6 6,6 h 52 c 3.315,0 6,-2.685 6,-6 V 22 Z" fill="#fbbc04"/><path d="M 39,64 H 25 V 59 H 39 Z M 38.92501,54 H 25.075 C 21.425,51.7 19,47.635 19,43 c 0,-7.18 5.82,-13 13,-13 7.18,0 13,5.82 13,13 0,4.635 -2.425,8.7 -6.075,11 z" fill="#fff"/></svg></a>
+        <span class="kwl-label">Notes</span>
+      </div>
+      <div class="kwl-item">
+        <a class="kwl-tile" href="https://drive.google.com" target="_blank" rel="noopener" aria-label="Google Drive"><svg viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg></a>
+        <span class="kwl-label">Drive</span>
+      </div>
+      <div class="kwl-item">
+        <button type="button" class="kwl-tile kwl-fill" onclick="kwlWeather()" aria-label="Weather"><svg viewBox="0 0 48 48" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="kwlSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63A4F8"/><stop offset="1" stop-color="#3B78E0"/></linearGradient></defs><rect width="48" height="48" fill="url(#kwlSky)"/><circle cx="35" cy="14" r="11" fill="#FFFFFF" opacity="0.22"/><circle cx="35" cy="14" r="7.5" fill="#FBBC04"/><g fill="#FFFFFF" opacity="0.92"><circle cx="11" cy="14" r="4.2"/><circle cx="16.5" cy="11.5" r="5.2"/><rect x="6.8" y="13.5" width="15" height="4.6" rx="2.3"/></g><g fill="#FFFFFF"><circle cx="16" cy="36" r="8"/><circle cx="27.5" cy="31" r="10.5"/><circle cx="37.5" cy="37" r="7"/><rect x="8" y="35" width="34" height="13"/></g></svg></button>
+        <span class="kwl-label">Weather</span>
+      </div>
+    </div>
+  </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
@@ -2839,6 +2952,84 @@
       renderDirectory();
       runSplash();
     });
+  </script>
+
+  <script>
+    // =====================================================================
+    // Native Glass App Launcher (Step 1) — vanilla JS, single .is-open class.
+    // Animates only transform + opacity. Open 280ms expo-out, close 200ms ease-in.
+    // =====================================================================
+    (function () {
+      var sheet = document.getElementById("kwl-sheet");
+      var backdrop = document.getElementById("kwl-backdrop");
+      var logo = document.getElementById("kwLogoHome");
+      var handle = document.getElementById("kwl-handle");
+      var isOpen = false, savedOverflow = "";
+
+      window.openAppLauncher = function () {
+        if (isOpen) return; isOpen = true;
+        sheet.classList.remove("is-closing");
+        sheet.classList.add("is-open");
+        backdrop.classList.add("is-open");
+        sheet.setAttribute("aria-hidden", "false");
+        if ("inert" in sheet) sheet.inert = false;
+        savedOverflow = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+      };
+      window.closeAppLauncher = function () {
+        if (!isOpen) return; isOpen = false;
+        sheet.classList.add("is-closing");
+        sheet.classList.remove("is-open");
+        backdrop.classList.remove("is-open");
+        sheet.setAttribute("aria-hidden", "true");
+        if ("inert" in sheet) sheet.inert = true;
+        document.body.style.overflow = savedOverflow;
+      };
+      window.toggleAppLauncher = function () { isOpen ? closeAppLauncher() : openAppLauncher(); };
+      // Kosher Chat has no view in this build yet — honest site-standard toast.
+      window.kwlChat = function () {
+        closeAppLauncher();
+        showToast("Kosher Chat \u2014 coming with the full launch");
+      };
+      // Weather has no live view yet - honest site-standard toast (no sample data on live).
+      window.kwlWeather = function () {
+        closeAppLauncher();
+        showToast("Weather \u2014 coming with the full launch");
+      };
+      if ("inert" in sheet) sheet.inert = true;
+      if (logo) {
+        logo.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleAppLauncher(); }
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (isOpen && e.key === "Escape") closeAppLauncher();
+      });
+      // Header Back button also dismisses the launcher first when it is open.
+      document.addEventListener("click", function (e) {
+        if (isOpen && e.target && e.target.closest && e.target.closest("#btn-back")) {
+          e.stopPropagation();
+          closeAppLauncher();
+        }
+      }, true);
+      // Swipe-down on the handle / sheet (when not scrolled up inside) closes it.
+      var startY = null;
+      function onDown(e) { startY = e.touches ? e.touches[0].clientY : e.clientY; }
+      function onMove(e) {
+        if (startY === null || !isOpen) return;
+        var y = e.touches ? e.touches[0].clientY : e.clientY;
+        if (y - startY > 70 && sheet.scrollTop <= 0) { startY = null; closeAppLauncher(); }
+      }
+      function onUp() { startY = null; }
+      [handle, sheet].forEach(function (el) {
+        el.addEventListener("touchstart", onDown, { passive: true });
+        el.addEventListener("touchmove", onMove, { passive: true });
+        el.addEventListener("touchend", onUp);
+      });
+      handle.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+    })();
   </script>
 </body>
 </html>
