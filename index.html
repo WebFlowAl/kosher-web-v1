@@ -265,6 +265,20 @@
     .ks-match-extra.on { display: block; }
     .ks-match-btn { width: 100%; margin-top: 14px; background: #ffffff; color: #111111; border: 1.5px solid rgba(15, 23, 42, 0.14); border-radius: 999px; padding: 12px 20px; font-size: 14.5px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); transition: background 0.15s ease; }
     .ks-match-btn:hover { background: #f8fafc; }
+    /* Furniture (Kosher Shop) — measurements, Details expander, gallery */
+    .kf-dot { width: 44px; height: 44px; border-radius: 10px; }
+    .kf-measure { margin-top: 14px; font-size: 14.5px; font-weight: 600; color: #111111; }
+    .kf-gallery-label { margin-top: 16px; font-size: 14px; color: #5f6368; }
+    .kf-gallery-label strong { color: #111111; }
+    .kf-details-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; background: none; border: none; padding: 0; cursor: pointer; color: #1A73E8; font-size: 14.5px; font-weight: 600; font-family: inherit; }
+    .kf-details-link .kf-arrow { display: inline-block; font-size: 12px; transition: transform 0.25s ease; }
+    .kf-details-link.open .kf-arrow { transform: rotate(180deg); }
+    .kf-details { display: grid; grid-template-rows: 0fr; opacity: 0; margin-top: 0; transition: grid-template-rows 0.28s ease, opacity 0.24s ease, margin-top 0.28s ease; }
+    .kf-details.open { grid-template-rows: 1fr; opacity: 1; margin-top: 12px; }
+    .kf-details-inner { overflow: hidden; min-height: 0; }
+    .kf-details dl { display: grid; grid-template-columns: auto 1fr; gap: 7px 16px; font-size: 13.5px; line-height: 1.45; background: #f8fafc; border: 1px solid #edf0f3; border-radius: 14px; padding: 14px 16px; margin: 0; }
+    .kf-details dt { font-weight: 700; color: #111111; white-space: nowrap; }
+    .kf-details dd { color: #5f6368; margin: 0; }
     @media (max-width: 720px) {
       .ks-match { padding: 14px; }
       .ks-match-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -1296,6 +1310,32 @@
       <div id="baby-matching"></div>
     </section>
 
+    <!-- ======================= VIEW: FURNITURE (Kosher Shop) ======================= -->
+    <section id="view-furniture" class="hidden pt-4 spring-in">
+      <div class="ks-bar">
+        <div>
+          <h2 class="text-[26px] sm:text-[30px] font-bold tracking-tight text-slate-900">Furniture</h2>
+          <p class="text-[13.5px] text-slate-500 mt-0.5">Tables, Stools &amp; More • Kosher Shop</p>
+        </div>
+        <span class="ks-pill">All Items $65.00</span>
+      </div>
+      <div id="furn-grid-a" class="ks-grid"></div>
+      <div class="ks-bar" style="margin-top: 30px;">
+        <div>
+          <h3 class="text-[20px] sm:text-[22px] font-bold tracking-tight text-slate-900">Storage &amp; Dressers</h3>
+          <p class="text-[13.5px] text-slate-500 mt-0.5">Bigger Pieces • Kosher Shop</p>
+        </div>
+        <span class="ks-pill">All Items $80.00</span>
+      </div>
+      <div id="furn-grid-b" class="ks-grid"></div>
+    </section>
+
+    <!-- ======================= VIEW: FURNITURE ITEM DETAIL (Kosher Shop) ======================= -->
+    <section id="view-furniture-item" class="hidden pt-4">
+      <div id="furn-detail"></div>
+      <div id="furn-matching"></div>
+    </section>
+
     <!-- ======================= VIEW: REAL ESTATE ======================= -->
     <section id="view-housing" class="hidden pt-4 space-y-6 spring-in">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -1663,6 +1703,7 @@
         <button onclick="drawerGo('home')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Home Hub</button>
         <button onclick="drawerGo('cars')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Car Leases &amp; Auto Specials</button>
         <button onclick="closeDrawer(); launchKosherBag();" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Baby Products &amp; Gear</button>
+        <button onclick="drawerGo('furniture')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">Furniture</button>
         <button onclick="drawerGo('housing')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 cursor-pointer">The Home of Housing</button>
         <button onclick="drawerGo('sameach')" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-[14px] font-medium text-slate-800 flex items-center justify-between cursor-pointer">
           <span>Sameach</span>
@@ -2532,7 +2573,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item"];
     let currentView = "home";
     function navigateTo(view) {
       if (DIRCAT_BY_ID[view]) { openDirCat(DIRCAT_BY_ID[view]); return; }
@@ -2541,7 +2582,7 @@
       document.getElementById(`view-${view}`).classList.remove("hidden");
 
       const isHome = view === "home";
-      const isShop = view === "baby" || view === "baby-item";
+      const isShop = view === "baby" || view === "baby-item" || view === "furniture" || view === "furniture-item";
       document.getElementById("btn-back").classList.toggle("hidden", isHome);
       document.getElementById("header-wordmark").classList.toggle("hidden", isHome || isShop);
       document.getElementById("header-wordmark").classList.toggle("flex", !isHome && !isShop);
@@ -2560,7 +2601,7 @@
     document.getElementById("btn-back").addEventListener("click", () => {
       if (window.kbCancelTransition && window.kbCancelTransition()) { navigateTo("home"); return; }
       if (currentView === "directory-detail") { closeDirDetail(); return; }
-      navigateTo(currentView === "listing" ? "housing" : currentView === "baby-item" ? "baby" : "home");
+      navigateTo(currentView === "listing" ? "housing" : currentView === "baby-item" ? "baby" : currentView === "furniture-item" ? "furniture" : "home");
     });
 
     // Homepage box strips - auto-rotating logo / letter tiles (no name text)
@@ -2781,6 +2822,197 @@
           spin.classList.remove("on");
         }, 60);
       }, 440);
+    };
+
+    // Furniture — Kosher Shop (verified items only; prices live in the detail view)
+    const FURN_DIR = "assets/kosher-shop/furniture/";
+    const FURN_ITEMS = [
+      { name: "Solid Wood Shoe Stool", price: "$65.00", img: FURN_DIR + "a1-main.jpg",
+        variants: [{ label: "Wood color", src: FURN_DIR + "a1-main.jpg" }, { label: "Walnut color", src: FURN_DIR + "a1-walnut.jpg" }],
+        highlights: ["100% solid wood", "Quick assembly"],
+        details: [["Material", "100% solid wood"], ["Finish / color notes", "Wood color or Walnut color finish"], ["Assembly & what's included", "Assembly required — quick to put together"]] },
+      { name: "C-Shaped Side Table", price: "$65.00", img: FURN_DIR + "a2-white.jpg",
+        variants: [{ label: "White", src: FURN_DIR + "a2-white.jpg" }, { label: "Black", src: FURN_DIR + "a2-black.jpg" }],
+        highlights: ["Metal frame", "Slides under a sofa", "Easy assembly"],
+        details: [["Material", "Metal frame"], ["Finish / color notes", "White or Black"], ["Assembly & what's included", "Assembly required — easy"]] },
+      { name: "Round Wood Coffee Table", price: "$65.00", img: FURN_DIR + "a3-main.jpg", variants: null,
+        highlights: ["Wood frame", "Straightforward assembly"],
+        details: [["Material", "Wood frame"], ["Assembly & what's included", "Assembly required — straightforward"]] },
+      { name: "Round 2-Tier End Table", price: "$65.00", img: FURN_DIR + "a4-brown.jpg",
+        variants: [{ label: "Brown", src: FURN_DIR + "a4-brown.jpg" }, { label: "White", hex: "#FFFFFF" }],
+        highlights: ["Wood top with metal frame", "Storage shelf", "Easy to assemble"],
+        details: [["Material", "Wood top with metal arc-shaped frame"], ["Finish / color notes", "Brown or White"], ["Assembly & what's included", "Easy to assemble"]] },
+      { name: "2-Drawer Fabric Nightstand", price: "$65.00", img: FURN_DIR + "c1-nightstand-black.jpg",
+        variants: [{ label: "Black", src: FURN_DIR + "c1-nightstand-black.jpg" }, { label: "Black and Rust", hex: "#8A4B2A" }, { label: "Ivory", hex: "#F3EDDD" }, { label: "Chocolate", hex: "#5C3A21" }],
+        highlights: ["Metal frame", "2 fabric drawers", "USB charging station"],
+        details: [["Material", "Metal frame with fabric drawers"], ["Finish / color notes", "Black, Black and Rust, Ivory or Chocolate"], ["Assembly & what's included", "Assembly required"]] },
+      { name: "2-Tier Bamboo Storage Rack", price: "$65.00", img: FURN_DIR + "c2-bamboo-m.jpg", variantLabel: "Sizes",
+        variants: [{ label: "M", src: FURN_DIR + "c2-bamboo-m.jpg" }, { label: "L", hex: "#D8C7A8" }],
+        highlights: ["Bamboo frame", "Stain resistant", "Easy assembly"],
+        details: [["Material", "Bamboo"], ["Finish / color notes", "Stain resistant"], ["Assembly & what's included", "Assembly required"]] },
+      { name: "2-Tier Metal Countertop Shelf", price: "$65.00", img: FURN_DIR + "c3-shelf-walnut.jpg",
+        variants: [{ label: "Walnut", src: FURN_DIR + "c3-shelf-walnut.jpg" }, { label: "Black", hex: "#111111" }],
+        highlights: ["Iron frame", "Rustproof", "Easy assembly"],
+        details: [["Material", "Iron — rustproof"], ["Finish / color notes", "Walnut color or Black"], ["Assembly & what's included", "Easy assembly"]] },
+      { name: "2-Tier Under Sink Organizer", price: "$65.00", img: FURN_DIR + "c4-undersink-black.jpg", variants: null,
+        highlights: ["Carbon steel frame", "Adjustable size", "No-fuss installation"],
+        details: [["Material", "Iron — black carbon steel"], ["Assembly & what's included", "Easy to assemble — no-fuss installation"]] },
+      { name: "Metal Frame Computer Desk", price: "$65.00", img: FURN_DIR + "c6-desk-black.jpg",
+        variants: [{ label: "Black", src: FURN_DIR + "c6-desk-black.jpg" }, { label: "Rust", hex: "#9A4A21" }, { label: "White", hex: "#FFFFFF" }],
+        highlights: ["Metal frame", "Wood tabletop", "Storage bag included"],
+        details: [["Material", "Metal frame with wood tabletop"], ["Size", "31 in"], ["Finish / color notes", "Black, Rust or White"], ["Assembly & what's included", "Assembly required"]] },
+      { name: "6-Cube Storage Organizer", price: "$80.00", img: FURN_DIR + "b1-white.jpg",
+        variants: [{ label: "White", src: FURN_DIR + "b1-white.jpg" }, { label: "Black", hex: "#111111" }],
+        gallery: [FURN_DIR + "b1-white.jpg", FURN_DIR + "b1-black9.jpg", FURN_DIR + "b1-white9.jpg"],
+        measure: "Size: 35.94 × 11.81 × 30.31 in",
+        highlights: ["Wood frame", "Each cube holds up to 60 lb", "Easy assembly"],
+        details: [["Material", "Wood frame"], ["Dimensions & weight capacity", "35.94 × 11.81 × 30.31 in — each cube supports up to 60 lb"], ["Finish / color notes", "White or Black (6-cube)"], ["Assembly & what's included", "Easy assembly — instructions included"]] },
+      { name: "Leather Storage Ottoman Bench", price: "$80.00", img: FURN_DIR + "c5-ottoman-black.jpg",
+        variants: [{ label: "Black", src: FURN_DIR + "c5-ottoman-black.jpg" }, { label: "Brown", hex: "#6B4226" }],
+        measure: "Size: 30 in",
+        highlights: ["Metal frame", "Holds up to 660 lb", "Storage inside"],
+        details: [["Material", "Metal frame with leather cushion"], ["Dimensions & weight capacity", "30 in — holds up to 660 lb"], ["Finish / color notes", "Black or Brown"]] },
+      { name: "Tall 6-Drawer Dresser", price: "$80.00", img: FURN_DIR + "b2-grey.jpg",
+        variants: [{ label: "Light Grey", src: FURN_DIR + "b2-grey.jpg" }, { label: "Black", src: FURN_DIR + "b2-black.jpg" }],
+        highlights: ["Metal frame", "Wood top", "6 fabric drawers"],
+        details: [["Material", "Metal frame with wood top and fabric drawers"], ["Finish / color notes", "Light Grey or Black"]] }
+    ];
+
+    // Render Furniture — photo grid (no prices inside tiles, like the baby shop)
+    function renderFurn() {
+      const tile = (it, i) => `
+        <div class="ks-tile" role="button" aria-label="${it.name}" onclick="openFurnItem(${i})">
+          <img src="${it.img}" alt="${it.name}" loading="lazy" />
+        </div>`;
+      const ga = document.getElementById("furn-grid-a");
+      const gb = document.getElementById("furn-grid-b");
+      if (ga) ga.innerHTML = FURN_ITEMS.map((it, i) => it.price === "$65.00" ? tile(it, i) : "").join("");
+      if (gb) gb.innerHTML = FURN_ITEMS.map((it, i) => it.price === "$80.00" ? tile(it, i) : "").join("");
+    }
+
+    // "Matching Products in This Color" — other furniture sharing the selected
+    // color (only items whose matching color has a real photo are shown).
+    function renderFurnMatching(i, vi) {
+      const box = document.getElementById("furn-matching");
+      if (!box) return;
+      const it = FURN_ITEMS[i];
+      const cur = (it.variants && typeof vi === "number" && vi >= 0 && it.variants[vi]) ? it.variants[vi].label : null;
+      const matches = [];
+      FURN_ITEMS.forEach((jt, j) => {
+        if (j === i) return;
+        if (!cur) { matches.push({ item: j, variant: -1, src: jt.img }); return; }
+        if (jt.variants) {
+          const mi = jt.variants.findIndex(v => v.label.toLowerCase() === cur.toLowerCase());
+          if (mi >= 0 && jt.variants[mi].src) matches.push({ item: j, variant: mi, src: jt.variants[mi].src });
+        }
+      });
+      if (!matches.length) { box.innerHTML = ""; return; }
+      const tiles = matches.map(m => `
+        <button class="ks-match-tile" onclick="openFurnItem(${m.item}${m.variant >= 0 ? ", " + m.variant : ""})" aria-label="${FURN_ITEMS[m.item].name}">
+          <img src="${m.src}" alt="${FURN_ITEMS[m.item].name}" loading="lazy" />
+        </button>`).join("");
+      box.innerHTML = `
+        <section class="ks-match ks-fadeup">
+          <h3 class="ks-match-title">Matching Products in This Color</h3>
+          <p class="ks-match-sub">${cur ? `More furniture in ${cur}` : "More furniture picks"} • Kosher Shop</p>
+          <div class="ks-match-grid">${tiles}</div>
+        </section>`;
+    }
+
+    // Furniture item detail — big photo always left; thumbnail color swatches;
+    // verified measurements + highlights; expandable Details (verified fields only)
+    window.openFurnItem = function(i, viSel) {
+      const it = FURN_ITEMS[i];
+      const hasVariants = !!(it.variants && it.variants.length);
+      let defVi = hasVariants ? Math.max(0, it.variants.findIndex(v => v.src && v.src === it.img)) : -1;
+      if (hasVariants && typeof viSel === "number" && it.variants[viSel]) defVi = viSel;
+      let variantsHtml = "";
+      if (hasVariants) {
+        const labels = it.variants.map(v => v.label).join(", ");
+        const selector = `<div class="ks-rowwrap"><div class="ks-chips">${it.variants.map((v, vi) => v.src
+          ? `<button class="ks-chip${vi === defVi ? " active" : ""}" data-vi="${vi}" aria-label="${v.label}" onclick="selectFurnVariant(${i}, ${vi})"><img src="${v.src}" alt="${v.label}" loading="lazy" /></button>`
+          : `<button class="ks-swatch kf-dot${vi === defVi ? " active" : ""}" data-vi="${vi}" style="background: ${v.hex}" aria-label="${v.label}" onclick="selectFurnVariant(${i}, ${vi})"></button>`).join("")}</div></div>`;
+        variantsHtml = `<div class="ks-colors-label"><strong>${it.variantLabel || "Colors"}:</strong> ${labels}</div>${selector}`;
+        it.variants.forEach(v => { if (v.src) { const p = new Image(); p.src = v.src; } });
+      }
+      let galleryHtml = "";
+      if (it.gallery && it.gallery.length) {
+        galleryHtml = `<div class="kf-gallery-label"><strong>Photos:</strong></div><div class="ks-rowwrap"><div class="ks-strip no-scrollbar">${it.gallery.map(src => `<button class="ks-strip-thumb${src === it.img ? " active" : ""}" data-gsrc="${src}" aria-label="View photo" onclick="selectFurnPhoto(${i}, '${src}')"><img src="${src}" alt="${it.name}" loading="lazy" /></button>`).join("")}</div></div>`;
+        it.gallery.forEach(s => { const p = new Image(); p.src = s; });
+      }
+      const measureHtml = it.measure ? `<div class="kf-measure">${it.measure}</div>` : "";
+      const detailsHtml = (it.details && it.details.length) ? `
+            <button class="kf-details-link" id="kf-details-link" aria-expanded="false" onclick="toggleFurnDetails(this)">Details <span class="kf-arrow">▾</span></button>
+            <div class="kf-details" id="kf-details-panel"><div class="kf-details-inner"><dl>${it.details.map(d => `<dt>${d[0]}</dt><dd>${d[1]}</dd>`).join("")}</dl></div></div>` : "";
+      document.getElementById("furn-detail").innerHTML = `
+        <section class="ks-detail ks-fadeup">
+          <div class="ks-detail-img">
+            <img id="kf-main-img" src="${hasVariants && defVi >= 0 && it.variants[defVi].src ? it.variants[defVi].src : it.img}" alt="${it.name}" />
+            <div class="ks-spin-overlay" id="kf-spin"><div class="kw-color-spinner" role="status" aria-label="Loading photo"></div></div>
+          </div>
+          <div>
+            <h2 class="ks-detail-title">${it.name}</h2>
+            <div class="ks-detail-sub">Kosher Shop • Everyday Low Pricing • New Square</div>
+            <div class="ks-price-row"><span class="ks-price">${it.price}</span></div>
+            ${variantsHtml}
+            ${galleryHtml}
+            ${measureHtml}
+            <div class="ks-highlights">${it.highlights.map(h => `<span>✓ ${h}</span>`).join("")}</div>
+            ${detailsHtml}
+            <button class="ks-cta" onclick="showToast('Add to Cart • ${it.price}')">
+              <span class="ks-cta-main">Add to Cart • ${it.price}</span>
+              <span class="ks-cta-sub">Delivery: Calculated at checkout</span>
+            </button>
+            <button class="ks-cta ks-cta-order" onclick="showToast('Coming with the full launch')">
+              <span class="ks-cta-main">Complete Order</span>
+            </button>
+          </div>
+        </section>`;
+      navigateTo("furniture-item");
+      renderFurnMatching(i, defVi);
+    };
+
+    // Furniture variant picker: same 0.5s spinner + fade swap as the baby shop.
+    // A color without its own photo (dot swatch) only moves the selection.
+    let kfVariantTimer = null;
+    function kfSwapPhoto(target) {
+      const img = document.getElementById("kf-main-img");
+      const spin = document.getElementById("kf-spin");
+      if (!img || !spin || img.getAttribute("src") === target) return;
+      spin.classList.add("on");
+      if (kfVariantTimer) clearTimeout(kfVariantTimer);
+      kfVariantTimer = setTimeout(() => {
+        img.classList.add("ks-fading");
+        setTimeout(() => {
+          img.src = target;
+          img.classList.remove("ks-fading");
+          spin.classList.remove("on");
+        }, 60);
+      }, 440);
+    }
+    window.selectFurnVariant = function(i, vi) {
+      const it = FURN_ITEMS[i];
+      if (!it || !it.variants || !it.variants[vi]) return;
+      const detail = document.getElementById("furn-detail");
+      detail.querySelectorAll("[data-vi]").forEach(el => el.classList.toggle("active", +el.dataset.vi === vi));
+      const v = it.variants[vi];
+      if (v.src) {
+        kfSwapPhoto(v.src);
+        detail.querySelectorAll("[data-gsrc]").forEach(el => el.classList.toggle("active", el.dataset.gsrc === v.src));
+      }
+      renderFurnMatching(i, vi);
+    };
+    window.selectFurnPhoto = function(i, src) {
+      const detail = document.getElementById("furn-detail");
+      detail.querySelectorAll("[data-gsrc]").forEach(el => el.classList.toggle("active", el.dataset.gsrc === src));
+      kfSwapPhoto(src);
+    };
+    window.toggleFurnDetails = function(btn) {
+      const panel = document.getElementById("kf-details-panel");
+      if (!panel) return;
+      const open = panel.classList.toggle("open");
+      btn.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
     };
 
     // Render Real Estate
@@ -3382,6 +3614,7 @@
       const idx = [];
       VEHICLES.forEach(v => idx.push({ cat: "Car Leases", title: v.model, sub: `$${v.price}/mo • Verified Lease`, nav: "cars" }));
       BABY_ITEMS.forEach((it, i) => idx.push({ cat: "Baby & Gear", title: it.name, sub: `${it.price || "$10.00"} • Kosher Shop`, nav: "baby", act: `openBabyItem(${i})` }));
+      FURN_ITEMS.forEach((it, i) => idx.push({ cat: "Furniture", title: it.name, sub: `${it.price} • Kosher Shop`, nav: "furniture", act: `openFurnItem(${i})` }));
       LISTINGS.forEach(l => idx.push({ cat: "Real Estate", title: l.title, sub: `${l.area} • ${l.price}`, nav: "housing" }));
       SAMEACH_ITEMS.forEach(s => idx.push({ cat: "Sameach", title: s.name, sub: s.cat, nav: "sameach" }));
       APPLIANCES.forEach(a => idx.push({ cat: "Appliances", title: a.name, sub: a.price, nav: "appliances" }));
@@ -3600,6 +3833,7 @@
       renderHomeGrid();
       renderCars();
       renderBaby();
+      renderFurn();
       renderHousingFilters();
       renderHousingList();
       renderSameach();
