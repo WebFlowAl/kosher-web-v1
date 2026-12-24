@@ -658,6 +658,383 @@
       #kwl-sheet, #kwl-backdrop { transition-duration: 0.01ms !important; }
     }
   </style>
+  <style id="kwgStyle">
+.kwg-frame{position:relative;width:100%;max-width:560px;margin:0 auto;height:min(820px,calc(100dvh - 170px));min-height:560px;border-radius:24px;overflow:hidden;border:1px solid #E3E7EC;box-shadow:0 12px 40px rgba(15,23,42,.12);background:#fff;display:flex;flex-direction:column}
+.kwg-honesty{flex:0 0 auto;text-align:center;font-size:11.5px;font-weight:600;letter-spacing:.2px;color:#7A5C00;background:#FEF7E0;border-bottom:1px solid #F3D27A;padding:6px 10px;font-family:Roboto,-apple-system,'Segoe UI',Arial,sans-serif}
+.kwg{--bg-app:#FFFFFF;
+  --bg-surface-search:#EAF1FB;
+  --bg-surface-compose:#FFFFFF;
+  --bg-scrim:rgba(0,0,0,0.35);
+  --bg-bottom-nav:rgba(242,246,252,0.94);
+  --bg-nav-pill-active:#C2E7FF;
+  --bg-fab:#C2E7FF;
+  --bg-fab-hover:#B3DCF8;
+  --bg-chip-copy:#D3E3FD;
+  --bg-chip-attachment:#FFFFFF;
+  --bg-badge-new-green:#188038;
+  --bg-badge-red:#B3261E;
+  --bg-row-pressed:#F1F3F4;
+  --border-row-divider:#F1F3F4;
+  --border-compose-divider:#E0E3E1;
+  --border-attachment:#C4C7C5;
+  --border-compose-toolbar:#E0E3E1;
+  --text-primary:#1F1F1F;
+  --text-secondary:#444746;
+  --text-tertiary:#5E5E5E;
+  --text-unread-blue:#0B57D0;
+  --text-on-fab:#001D35;
+  --text-on-badge:#FFFFFF;
+  --text-pdf-red:#EA4335;
+  --radius-search-pill:9999px;
+  --radius-fab:16px;
+  --radius-compose-modal:20px;
+  --radius-chip:8px;
+  --radius-badge-pill:9999px;
+  --radius-avatar:50%;
+  --shadow-fab:0 4px 8px 3px rgba(0,0,0,0.15),0 1px 3px rgba(0,0,0,0.30);
+  --shadow-compose-modal:0 12px 32px rgba(0,0,0,0.22),0 2px 6px rgba(0,0,0,0.10);
+  --blur-bottom-nav:blur(18px) saturate(180%);
+  --ease-standard:cubic-bezier(0.2,0.0,0,1.0);
+  --ease-emphasized:cubic-bezier(0.05,0.7,0.1,1.0);
+  --duration-fast:150ms;
+  --duration-modal:280ms;
+  --duration-ripple:200ms;}
+.kwg,.kwg *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+.kwg{font-family:Roboto,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg-app);color:var(--text-primary);overflow:hidden}
+.kwg button{font-family:inherit;background:none;border:none;cursor:pointer;color:inherit}
+.kwg input,.kwg textarea{font-family:inherit;border:none;outline:none;background:none;color:var(--text-primary)}
+.kwg ::-webkit-scrollbar{width:0;height:0}
+.kwg{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;position:relative;background:#fff}
+.kwg #kwgSearchWrap{padding:8px 16px;flex:0 0 auto}
+.kwg #kwgSearchPill{height:48px;background:var(--bg-surface-search);border-radius:var(--radius-search-pill);display:flex;align-items:center;padding:0 8px 0 4px;transition:box-shadow var(--duration-fast) var(--ease-standard)}
+.kwg #kwgSearchPill.scrolled{box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.kwg .iconBtn{width:44px;height:44px;min-width:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary)}
+.kwg .iconBtn:active{background:rgba(0,0,0,0.06)}
+.kwg .iconBtn svg{width:24px;height:24px;fill:currentColor}
+.kwg #kwgSearchInput{flex:1;font-size:16px;font-weight:400;line-height:24px;letter-spacing:.15px;color:var(--text-primary);padding-left:4px;caret-color:var(--text-unread-blue);min-width:0}
+.kwg #kwgSearchInput::placeholder{color:var(--text-secondary)}
+.kwg #kwgAccountAvatar{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.kwg #kwgAccountAvatar .ring{width:32px;height:32px;border-radius:50%;padding:2px;background:conic-gradient(#4285F4 0 25%,#EA4335 0 50%,#FBBC05 0 75%,#34A853 0 100%)}
+.kwg #kwgAccountAvatar .inner{width:100%;height:100%;border-radius:50%;background:#fff;padding:2px}
+.kwg #kwgAccountAvatar .face{width:100%;height:100%;border-radius:50%;background:#7B1FA2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.kwg #kwgMailScroll{flex:1;overflow-y:auto;padding-bottom:170px;overscroll-behavior:contain}
+.kwg .pane{display:none}
+.kwg .pane.active{display:block}
+.kwg .rowWrap{position:relative;overflow:hidden}
+.kwg .swipeTray{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px;font-size:14px;font-weight:600;color:#fff;opacity:0}
+.kwg .swipeTray.archive{background:#188038;justify-content:flex-start}
+.kwg .swipeTray.delete{background:#EA4335;justify-content:flex-end}
+.kwg .mailRow{position:relative;background:#fff;display:flex;padding:12px 16px;min-height:72px;border-bottom:1px solid var(--border-row-divider);cursor:pointer;transition:background 120ms ease;touch-action:pan-y}
+.kwg .mailRow.pressed{background:var(--bg-row-pressed)}
+.kwg .avatar{width:40px;height:40px;min-width:40px;border-radius:var(--radius-avatar);margin-top:2px;margin-right:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:500;overflow:hidden}
+.kwg .avatar img{width:100%;height:100%;object-fit:cover}
+.kwg .rowMain{flex:1;min-width:0}
+.kwg .rowTop{display:flex;align-items:baseline}
+.kwg .sender{font-size:15px;line-height:20px;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .sender.unread{font-weight:700;color:var(--text-primary)}
+.kwg .sender.read{font-weight:400;color:var(--text-secondary)}
+.kwg .threadCount{font-size:13px;font-weight:400;color:var(--text-tertiary);margin-left:6px}
+.kwg .rowTime{margin-left:auto;display:flex;align-items:center;flex:0 0 auto;padding-left:8px}
+.kwg .time{font-size:12px;white-space:nowrap}
+.kwg .time.unread{font-weight:700;color:var(--text-primary)}
+.kwg .time.read{font-weight:400;color:var(--text-tertiary)}
+.kwg .unreadDot{width:6px;height:6px;border-radius:50%;background:var(--text-unread-blue);margin-left:6px;display:none}
+.kwg .unreadDot.on{display:block}
+.kwg .subject{font-size:14px;line-height:20px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .subject.unread{font-weight:700}
+.kwg .subject.read{font-weight:400}
+.kwg .snippet{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .rowBottom{display:flex;align-items:flex-end}
+.kwg .rowExtras{flex:1;min-width:0}
+.kwg .starBtn{width:40px;height:40px;margin:-8px -10px -12px 0;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.kwg .starBtn svg{width:20px;height:20px;fill:none;stroke:#5E5E5E;stroke-width:1.5}
+.kwg .starBtn.starred svg{fill:#FBBC04;stroke:#FBBC04}
+@keyframes kwgStarPop{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}
+.kwg .starBtn.pop svg{animation:kwgStarPop 200ms var(--ease-emphasized)}
+.kwg .promoRow{display:flex;align-items:center;padding:12px 16px;min-height:72px;border-bottom:1px solid var(--border-row-divider);cursor:pointer}
+.kwg .promoRow:active{background:var(--bg-row-pressed)}
+.kwg .promoIconSlot{width:40px;height:40px;min-width:40px;margin-right:16px;display:flex;align-items:center;justify-content:center}
+.kwg .promoIconSlot svg{width:22px;height:22px;fill:#188038}
+.kwg .promoTitle{font-size:15px;font-weight:700;color:var(--text-primary);line-height:20px}
+.kwg .promoSub{font-size:13px;font-weight:400;color:var(--text-secondary);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .promoBadge{margin-left:auto;background:var(--bg-badge-new-green);color:var(--text-on-badge);font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--radius-badge-pill);white-space:nowrap}
+.kwg .attachChip{margin-top:6px;height:28px;padding:0 10px 0 8px;border:1px solid var(--border-attachment);border-radius:var(--radius-chip);display:inline-flex;align-items:center;gap:6px;background:var(--bg-chip-attachment);max-width:100%}
+.kwg .pdfBadge{width:14px;height:14px;border-radius:3px;background:var(--text-pdf-red);color:#fff;font-size:6.5px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.2px}
+.kwg .attachLabel{font-size:12px;font-weight:500;color:var(--text-secondary);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .copyChip{margin-top:6px;height:30px;padding:0 14px;background:var(--bg-chip-copy);color:#001D35;font-size:13px;font-weight:500;border-radius:9999px;display:inline-flex;align-items:center;gap:6px;transition:transform 80ms ease}
+.kwg .copyChip:active{transform:scale(0.96)}
+.kwg .copyChip svg{width:15px;height:15px;fill:#001D35}
+.kwg .attachThumb{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--border-attachment);flex:0 0 auto}
+.kwg .attachThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.kwg .attachThumb button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+.kwg #kwgReaderText a{color:#0B57D0}
+.kwg #kwgReaderImages img{max-width:100%;border-radius:12px;margin-top:14px;display:block}
+.kwg .snippet a{color:#0B57D0;text-decoration:none}
+.kwg .emptyNote{padding:36px 24px;text-align:center;color:var(--text-tertiary);font-size:14px;line-height:21px}
+.kwg #kwgFab{position:absolute;right:16px;bottom:84px;height:56px;padding:0 20px 0 16px;border-radius:var(--radius-fab);background:var(--bg-fab);color:var(--text-on-fab);box-shadow:var(--shadow-fab);display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:.1px;transition:all 220ms var(--ease-standard);z-index:30;overflow:hidden}
+.kwg #kwgFab svg{width:20px;height:20px;min-width:20px;fill:var(--text-on-fab)}
+.kwg #kwgFab:active{background:var(--bg-fab-hover);transform:scale(0.95)}
+.kwg #kwgFab.collapsed{width:56px;padding:0;justify-content:center}
+.kwg #kwgFab.collapsed .fabLabel{display:none}
+.kwg #kwgBottomNav{position:absolute;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg-bottom-nav);backdrop-filter:var(--blur-bottom-nav);-webkit-backdrop-filter:var(--blur-bottom-nav);border-top:.5px solid rgba(0,0,0,0.08);display:flex;z-index:25}
+.kwg .navTab{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.kwg .navPill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;transition:background var(--duration-fast) var(--ease-emphasized)}
+.kwg .navTab.active .navPill{background:var(--bg-nav-pill-active)}
+.kwg .navPill svg{width:24px;height:24px;fill:#444746}
+.kwg .navTab.active .navPill svg{fill:#001D35}
+.kwg .navBadge{position:absolute;top:-4px;right:6px;background:var(--bg-badge-red);color:var(--text-on-badge);font-size:10px;font-weight:700;height:16px;min-width:16px;padding:0 5px;border-radius:9999px;display:flex;align-items:center;justify-content:center}
+.kwg #kwgDrawerScrim{position:absolute;inset:0;background:var(--bg-scrim);opacity:0;pointer-events:none;transition:opacity 200ms var(--ease-standard);z-index:40}
+.kwg #kwgDrawerScrim.open{opacity:1;pointer-events:auto}
+.kwg #kwgDrawer{position:absolute;top:0;left:0;bottom:0;width:280px;max-width:84%;background:#fff;z-index:41;transform:translateX(-100%);transition:transform 240ms var(--ease-emphasized);padding:20px 12px;box-shadow:2px 0 12px rgba(0,0,0,0.12)}
+.kwg #kwgDrawer.open{transform:translateX(0)}
+.kwg #kwgDrawer h2{font-size:16px;font-weight:500;color:#B3261E;padding:4px 12px 16px}
+.kwg .folderItem{display:flex;align-items:center;gap:16px;padding:11px 12px;border-radius:0 9999px 9999px 0;font-size:14px;color:var(--text-primary);width:100%;text-align:left}
+.kwg .folderItem svg{width:20px;height:20px;fill:var(--text-secondary)}
+.kwg .folderItem.sel{background:var(--bg-surface-search);font-weight:600}
+.kwg .folderItem .cnt{margin-left:auto;font-size:12px;color:var(--text-tertiary)}
+.kwg #kwgDrawer .foot{margin-top:18px;padding:0 12px;font-size:12px;color:var(--text-tertiary);line-height:18px}
+.kwg #kwgReader{position:absolute;inset:0;background:#fff;z-index:35;display:none;flex-direction:column}
+.kwg #kwgReader.open{display:flex}
+.kwg #kwgReaderBar{display:flex;align-items:center;padding:6px 8px;gap:4px}
+.kwg #kwgReaderBody{flex:1;overflow-y:auto;padding:8px 20px 40px;max-width:720px;width:100%;margin:0 auto}
+.kwg #kwgReaderSubject{font-size:20px;font-weight:400;line-height:28px;margin:10px 0 18px}
+.kwg #kwgReaderMeta{display:flex;gap:12px;align-items:flex-start;margin-bottom:20px}
+.kwg #kwgReaderText{font-size:15px;line-height:24px;color:var(--text-primary);white-space:pre-wrap}
+.kwg #kwgComposeScrim{position:absolute;inset:0;background:var(--bg-scrim);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.kwg #kwgComposeScrim.open{display:flex}
+.kwg #kwgComposeSheet{background:var(--bg-surface-compose);border-radius:var(--radius-compose-modal);box-shadow:var(--shadow-compose-modal);width:min(512px,100%);min-height:520px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden}
+.kwg #kwgComposeScrim.open #kwgComposeSheet{animation:kwgSheetIn var(--duration-modal) var(--ease-emphasized)}
+.kwg #kwgComposeScrim.closing #kwgComposeSheet{animation:kwgSheetOut 200ms var(--ease-standard) forwards}
+@keyframes kwgSheetIn{from{opacity:0;transform:translateY(24px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes kwgSheetOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(16px) scale(0.97)}}
+.kwg #kwgComposeHead{height:56px;padding:0 12px 0 8px;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+.kwg #kwgComposeHead .iconBtn{width:44px;height:44px}
+.kwg #kwgToolPill{background:#F0F4F9;border-radius:9999px;height:40px;padding:0 4px;display:flex;align-items:center;gap:2px}
+.kwg .toolBtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.kwg .toolBtn:active{background:rgba(0,0,0,0.06)}
+.kwg .toolBtn svg{width:20px;height:20px;fill:#444746}
+.kwg #kwgSendBtn svg{fill:#444746;transition:fill var(--duration-fast)}
+.kwg #kwgSendBtn.valid svg{fill:#0B57D0}
+.kwg .cRow{display:flex;align-items:center;padding:12px 16px;min-height:48px}
+.kwg .cLabel{font-size:15px;font-weight:400;color:var(--text-tertiary);width:44px;flex:0 0 auto}
+.kwg .cDivider{border-bottom:1px solid var(--border-compose-divider)}
+.kwg #kwgToField{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+.kwg #kwgToInput{flex:1;min-width:90px;font-size:15px;caret-color:var(--text-unread-blue)}
+.kwg .fakeCaret{width:2px;height:20px;background:var(--text-unread-blue);animation:kwgBlink 1s step-end infinite;display:none}
+@keyframes kwgBlink{0%,100%{opacity:1}50%{opacity:0}}
+.kwg .recipChip{border:1px solid #C4C7C5;border-radius:9999px;height:28px;padding:0 10px 0 4px;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.kwg .recipChip .mini{width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.kwg .recipChip button{font-size:15px;color:var(--text-tertiary);line-height:1;padding:0 2px}
+.kwg #kwgCcChevron{transition:transform 200ms var(--ease-standard)}
+.kwg #kwgCcChevron.open{transform:rotate(180deg)}
+.kwg #kwgSuggestHead{padding:4px 16px 12px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--text-tertiary)}
+.kwg #kwgSuggestHead svg{width:14px;height:14px;fill:var(--text-tertiary)}
+.kwg #kwgSuggestRow{display:flex;gap:16px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none}
+.kwg #kwgSuggestRow::-webkit-scrollbar{display:none}
+.kwg .sugg{width:64px;min-width:64px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.kwg .sugg .sAvatar{width:48px;height:48px;border-radius:50%;color:#fff;font-size:20px;font-weight:500;display:flex;align-items:center;justify-content:center;transition:transform 100ms ease}
+.kwg .sugg:active .sAvatar{transform:scale(0.92)}
+.kwg .sugg .sName{font-size:12px;font-weight:400;line-height:16px;color:var(--text-primary);margin-top:6px;text-align:center;max-height:32px;overflow:hidden}
+.kwg .cInput{flex:1;font-size:15px;min-width:0}
+.kwg .cInput::placeholder{color:var(--text-tertiary)}
+.kwg #kwgBodyInput{flex:1;width:100%;padding:16px;font-size:16px;line-height:24px;resize:none;min-height:220px}
+.kwg #kwgBodyInput::placeholder{color:var(--text-tertiary)}
+.kwg #kwgAttachRow{display:none;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+.kwg #kwgAttachRow.on{display:flex}
+.kwg #kwgMoreMenu{position:absolute;top:52px;right:12px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.22);padding:6px 0;display:none;z-index:5;min-width:190px}
+.kwg #kwgMoreMenu.open{display:block}
+.kwg #kwgMoreMenu button{display:block;width:100%;text-align:left;padding:10px 16px;font-size:14px}
+.kwg #kwgMoreMenu button:active{background:var(--bg-row-pressed)}
+.kwg #kwgDiscardScrim{position:absolute;inset:0;background:rgba(0,0,0,0.4);z-index:60;display:none;align-items:center;justify-content:center;padding:32px}
+.kwg #kwgDiscardScrim.open{display:flex}
+.kwg #kwgDiscardCard{background:#fff;border-radius:20px;padding:22px;width:min(340px,100%)}
+.kwg #kwgDiscardCard h3{font-size:17px;font-weight:500;margin-bottom:10px}
+.kwg #kwgDiscardCard p{font-size:14px;color:var(--text-secondary);line-height:20px;margin-bottom:18px}
+.kwg #kwgDiscardCard .dBtns{display:flex;justify-content:flex-end;gap:8px}
+.kwg #kwgDiscardCard .dBtns button{padding:9px 14px;border-radius:9999px;font-size:14px;font-weight:500;color:#0B57D0}
+.kwg #kwgDiscardCard .dBtns button:active{background:#EAF1FB}
+.kwg #kwgSnackbar{position:absolute;left:50%;transform:translate(-50%,20px);bottom:84px;background:#303030;color:#fff;font-size:14px;padding:12px 18px;border-radius:8px;display:flex;align-items:center;gap:18px;opacity:0;pointer-events:none;transition:all 220ms var(--ease-standard);z-index:70;box-shadow:0 4px 12px rgba(0,0,0,0.3);max-width:calc(100% - 32px)}
+.kwg #kwgSnackbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.kwg #kwgSnackbar button{color:#A8C7FA;font-weight:600;font-size:14px}
+.kwg #kwgToast{position:absolute;left:50%;transform:translateX(-50%);bottom:160px;background:#303030;color:#fff;font-size:13px;padding:10px 16px;border-radius:9999px;opacity:0;pointer-events:none;transition:opacity 200ms;z-index:71}
+.kwg #kwgToast.show{opacity:1}
+.kwg .chatSecHead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px;font-size:13px;font-weight:600;color:var(--text-secondary);letter-spacing:.2px}
+.kwg .miniAdd{width:28px;height:28px;border-radius:50%;font-size:18px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}
+.kwg .miniAdd:active{background:rgba(0,0,0,.06)}
+.kwg .chatRow{display:flex;align-items:center;padding:10px 20px;cursor:pointer;gap:14px}
+.kwg .chatRow:active{background:var(--bg-row-pressed)}
+.kwg .chatRow .cAvatar{position:relative;width:44px;height:44px;min-width:44px}
+.kwg .chatRow .cAvatar .avatar{margin:0;width:44px;height:44px;font-size:19px}
+.kwg .presence{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#188038;border:2px solid #fff}
+.kwg .chatRowMain{flex:1;min-width:0}
+.kwg .chatRowName{font-size:15px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .chatRowName.unread{font-weight:700}
+.kwg .chatRowSnip{font-size:13px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg .chatRowSnip a{color:#0B57D0;text-decoration:none}
+.kwg .chatRowTime{font-size:12px;color:var(--text-tertiary);flex:0 0 auto}
+.kwg .chatUnread{background:var(--bg-badge-red);color:#fff;font-size:10px;font-weight:700;height:16px;min-width:16px;padding:0 5px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
+.kwg #kwgNewChatBtn{position:absolute;right:16px;bottom:84px;height:48px;padding:0 22px;border-radius:9999px;background:#fff;color:var(--text-primary);box-shadow:var(--shadow-fab);font-size:15px;font-weight:600;display:none;align-items:center;z-index:30;border:1px solid #E0E3E1}
+.kwg #kwgNewChatBtn:active{background:#F0F4F9}
+.kwg #kwgChatView{position:absolute;inset:0;background:#fff;z-index:36;display:none;flex-direction:column}
+.kwg #kwgChatView.open{display:flex}
+.kwg #kwgChatHead{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--border-row-divider)}
+.kwg #kwgChatHead .cAvatar{position:relative;width:40px;height:40px;min-width:40px}
+.kwg #kwgChatHead .cAvatar .avatar{margin:0;width:40px;height:40px;font-size:17px}
+.kwg #kwgChatTitle{flex:1;min-width:0}
+.kwg #kwgChatName{font-size:16px;font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwg #kwgChatStatus{font-size:12px;color:#188038}
+.kwg #kwgChatMsgs{flex:1;overflow-y:auto;padding:12px 0 16px;background:linear-gradient(180deg,#FDFDFB,#F4F8FC)}
+.kwg .chatDay{text-align:center;font-size:12px;color:var(--text-tertiary);margin:8px 0 4px}
+.kwg .bRow{display:flex;gap:8px;padding:0 14px;margin-top:10px;align-items:flex-end}
+.kwg .bRow.me{justify-content:flex-end}
+.kwg .bAvatar{width:28px;height:28px;min-width:28px;border-radius:50%;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.kwg .bCol{max-width:75%}
+.kwg .bName{font-size:12px;color:var(--text-tertiary);margin:0 0 3px 4px}
+.kwg .bubble{padding:9px 13px;border-radius:18px;font-size:15px;line-height:21px;white-space:pre-wrap;word-break:break-word}
+.kwg .bRow.them .bubble{background:#fff;border:1px solid #E3E7EC;border-bottom-left-radius:6px;color:var(--text-primary)}
+.kwg .bRow.me .bubble{background:#D3E3FD;border-bottom-right-radius:6px;color:#001D35}
+.kwg .bTime{font-size:11px;color:var(--text-tertiary);margin-top:3px}
+.kwg .bRow.me .bTime{text-align:right}
+.kwg .bubble img{max-width:210px;width:100%;border-radius:12px;display:block}
+.kwg .bubble a{color:#0B57D0}
+.kwg #kwgChatComposer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff}
+.kwg #kwgChatPill{flex:1;display:flex;align-items:center;background:#F0F4F9;border-radius:9999px;padding:2px 4px;min-height:46px}
+.kwg #kwgChatPill .iconBtn{width:40px;height:40px;min-width:40px}
+.kwg #kwgChatInput{flex:1;font-size:15px;padding:0 4px;min-width:0}
+.kwg #kwgChatSend{width:44px;height:44px;min-width:44px;border-radius:50%;background:#D3E3FD;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(11,87,208,.35);transition:transform .3s cubic-bezier(.34,1.8,.64,1)}
+.kwg #kwgChatSend svg{width:20px;height:20px;fill:#0B57D0}
+.kwg #kwgChatSend:active{transform:scale(.8)}
+.kwg #kwgEmojiRow button{transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+.kwg #kwgEmojiRow button:active{transform:scale(1.35)}
+.kwg #kwgEmojiRow{display:none;gap:4px;padding:0 16px 10px;background:#fff;flex-wrap:wrap}
+.kwg #kwgEmojiRow.open{display:flex}
+.kwg #kwgEmojiRow button{font-size:22px;width:40px;height:40px}
+.kwg #kwgPickerScrim{position:absolute;inset:0;background:var(--bg-scrim);z-index:55;display:none;align-items:flex-end;justify-content:center}
+.kwg #kwgPickerScrim.open{display:flex}
+.kwg #kwgPickerSheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 8px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto}
+.kwg #kwgPickerSheet h3{font-size:16px;font-weight:600;padding:0 14px 10px}
+.kwg .pickRow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;text-align:left;font-size:15px;background:none;border:none;cursor:pointer;color:var(--text-primary)}
+.kwg .pickRow:active{background:var(--bg-row-pressed)}
+.kwg .pickRow .avatar{margin:0}
+.kwg .placeholderPane{padding:56px 32px;text-align:center;color:var(--text-tertiary)}
+.kwg .placeholderPane .big{width:72px;height:72px;border-radius:50%;background:var(--bg-surface-search);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.kwg .placeholderPane .big svg{width:34px;height:34px;fill:#0B57D0}
+.kwg .placeholderPane h3{font-size:17px;font-weight:500;color:var(--text-primary);margin-bottom:8px}
+.kwg .placeholderPane p{font-size:14px;line-height:21px}
+@media (prefers-reduced-motion: reduce){
+.kwg,.kwg *,.kwg *::before,.kwg *::after{animation-duration:.01ms !important;transition-duration:120ms !important}
+.kwg #kwgComposeScrim.open #kwgComposeSheet{animation:kwgFadeOnly 120ms linear}
+@keyframes kwgFadeOnly{from{opacity:0}to{opacity:1}}
+.kwg .fakeCaret{animation:none}
+}
+.kwg #kwgComposeSheet{position:relative}
+.kwg input::placeholder,.kwg textarea::placeholder{color:var(--text-tertiary);opacity:1}
+  </style>
+  <style id="kwcStyle">
+    :root { --spring-ease: cubic-bezier(0.22, 1.35, 0.36, 1); }
+    /* ---- Kosher Chat (kwc) — Gemini-style WHITE conversation box, MD3
+       geometry (owner rebuild, 2026-12-16): 28px card radius, MD3 elevation,
+       24px user pill, 999px composer pill, Material icons at 20/24px.
+       The conversation lives on pure white; the site's glass identity stays
+       in the surrounding chrome. ---- */
+    .kwc-shell {
+      background: #ffffff; border: 1px solid #e8eaed; border-radius: 28px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .kwc-log {
+      display: flex; flex-direction: column; gap: 22px; overflow-y: auto;
+      padding: 26px 22px 8px; min-height: 300px; max-height: 56vh; scroll-behavior: smooth;
+    }
+    .chat-row-user { display: flex; justify-content: flex-end; animation: kwcMsgIn 0.35s var(--spring-ease) both; }
+    .chat-bubble-user {
+      background: #eef2fa; color: #1f1f1f; border-radius: 24px 24px 6px 24px;
+      padding: 11px 17px; max-width: 82%; font-size: 15px; line-height: 1.55;
+      white-space: pre-wrap; overflow-wrap: break-word;
+    }
+    .chat-row-assistant { display: flex; gap: 12px; align-items: flex-start; animation: kwcMsgIn 0.35s var(--spring-ease) both; }
+    .kwc-avatar {
+      width: 34px; height: 34px; border-radius: 50%; flex: none; background: #ffffff;
+      border: 1px solid #e8eaed; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .kwc-avatar svg { width: 24px; height: 24px; display: block; }
+    .chat-bubble-assistant {
+      color: #1f1f1f; font-size: 16px; line-height: 1.7; padding-top: 4px;
+      min-width: 0; white-space: pre-wrap; overflow-wrap: break-word;
+    }
+    @keyframes kwcMsgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .kw-chat-typing { display: inline-flex; gap: 6px; align-items: center; padding: 9px 0 5px; }
+    .kw-chat-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; animation: kwDotPulse 1.2s ease-in-out infinite; }
+    @keyframes kwDotPulse { 0%, 60%, 100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-4px); opacity: 1; } }
+    .kwc-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34px 18px 8px; }
+    .kwc-empty-bot {
+      width: 88px; height: 88px; border-radius: 50%; background: #ffffff;
+      border: 1px solid #eef1f5;
+      box-shadow: 0 10px 30px -8px rgba(66, 133, 244, 0.28), 0 2px 8px rgba(15, 23, 42, 0.06);
+      display: flex; align-items: center; justify-content: center;
+      animation: kwcFloat 5s ease-in-out infinite;
+    }
+    .kwc-empty-bot svg { width: 58px; height: 58px; display: block; }
+    @keyframes kwcFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .kwc-greeting {
+      margin-top: 20px; font-size: 27px; line-height: 1.25; font-weight: 700; letter-spacing: -0.01em;
+      background: linear-gradient(74deg, #4285F4 0%, #9b72cb 38%, #d96570 72%, #EA4335 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .kwc-greeting-sub { margin-top: 8px; font-size: 14px; line-height: 1.55; color: #5f6368; max-width: 430px; }
+    .kwc-chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .kwc-chip {
+      display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+      border-radius: 10px; border: 1px solid #e3e7ee; background: #ffffff; color: #3c4043;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .kwc-chip svg { width: 20px; height: 20px; flex: none; }
+    .kwc-chip:hover { background: #f0f4f9; border-color: #d3dae4; }
+    .kwc-chip:active { transform: scale(0.97); }
+    .kwc-composer-wrap { padding: 12px 16px 16px; background: #ffffff; }
+    .kwc-composer {
+      display: flex; align-items: center; gap: 8px; background: #ffffff;
+      border: 1px solid #dfe4ec; border-radius: 999px; padding: 7px 7px 7px 20px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 26px -12px rgba(15, 23, 42, 0.18);
+      transition: border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .kwc-composer:focus-within {
+      border-color: #4285F4;
+      box-shadow: 0 0 0 4px rgba(66, 133, 244, 0.14), 0 12px 30px -12px rgba(15, 23, 42, 0.22);
+    }
+    .kwc-composer input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      font-size: 15px; color: #1f1f1f; height: 40px;
+    }
+    .kwc-composer input::placeholder { color: #80868b; }
+    .kwc-send {
+      width: 40px; height: 40px; border-radius: 50%; flex: none; border: none; cursor: pointer;
+      background: #1a73e8; color: #ffffff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(26, 115, 232, 0.35);
+      transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kwc-send svg { width: 20px; height: 20px; display: block; }
+    .kwc-send:hover { background: #1765cc; box-shadow: 0 4px 12px rgba(26, 115, 232, 0.42); }
+    .kwc-send:active { transform: scale(0.93); }
+    .kwc-new-btn {
+      display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px;
+      border-radius: 999px; background: #ffffff; border: 1px solid #e3e7ee; color: #3c4043;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; flex: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+    .kwc-new-btn svg { width: 20px; height: 20px; display: block; }
+    .kwc-new-btn:hover { background: #f0f4f9; border-color: #d3dae4; }
+    .kwc-new-btn:active { transform: scale(0.96); }
+    @media (prefers-reduced-motion: reduce) {
+      .chat-row-user, .chat-row-assistant { animation: none; }
+      .kwc-empty-bot { animation: none; }
+      .kw-chat-dot { animation: none; opacity: 0.7; }
+      .kwc-log { scroll-behavior: auto; }
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 
@@ -1007,6 +1384,226 @@
       <div id="kd-card-slot"></div>
     </section>
 
+      <!-- VIEW: KOSHER CHAT (ported from v1 build — white Gemini-style, live back-end wiring, honest unreachable state) -->
+    <section id="view-chat" class="hidden pt-4 spring-in">
+      <div class="flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kosher Chat</h2>
+          <p class="text-xs text-slate-500">Live assistant — ask about deals, zmanim, cards, stores. <span id="chatVaultState" class="font-semibold text-slate-600"></span></p>
+        </div>
+        <button onclick="startNewChat()" class="kwc-new-btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>New Chat</button>
+      </div>
+      <div class="kwc-shell">
+        <div id="chatEmpty" class="kwc-empty">
+          <div class="kwc-empty-bot" aria-hidden="true"><svg viewBox="14 0 92 100" fill="none" aria-hidden="true"><line x1="60" y1="34" x2="60" y2="17" stroke="#111318" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="12" r="5" fill="#FBBC05" stroke="#111318" stroke-width="3"/><rect x="28" y="34" width="64" height="58" rx="16" fill="#ffffff" stroke="#111318" stroke-width="4"/><circle cx="47" cy="58" r="4.5" fill="#111318"/><circle cx="73" cy="58" r="4.5" fill="#111318"/><path d="M48 76 q12 9 24 0" stroke="#111318" stroke-width="4" stroke-linecap="round" fill="none"/></svg></div>
+          <h3 class="kwc-greeting">Hi — ask me anything about Kosher Web</h3>
+          <p class="kwc-greeting-sub">I'm the Kosher Web assistant. Ask about today's deals, zmanim, credit cards, local stores, or running your business.</p>
+          <div class="kwc-chips">
+            <button type="button" class="kwc-chip" onclick="kwcAsk('Show me today\'s best deals')"><svg viewBox="0 0 24 24" fill="currentColor" style="color:#188038" aria-hidden="true"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 5.5 7 5.5 7z"/></svg>Today's best deals</button>
+            <button type="button" class="kwc-chip" onclick="kwcAsk('When is candle lighting this week?')"><svg viewBox="0 0 24 24" fill="currentColor" style="color:#B06000" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>Candle lighting times</button>
+            <button type="button" class="kwc-chip" onclick="kwcAsk('Which credit card is best for cash back?')"><svg viewBox="0 0 24 24" fill="currentColor" style="color:#1A73E8" aria-hidden="true"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>Best cash-back card</button>
+          </div>
+        </div>
+        <div id="chatLog" class="kwc-log" style="display:none"></div>
+        <div class="kwc-composer-wrap">
+          <div class="kwc-composer">
+            <input id="chatInput" type="text" placeholder="Ask Kosher Chat…" aria-label="Ask Kosher Chat" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button type="button" class="kwc-send" onclick="sendChat()" aria-label="Send message"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.8-7.6c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- VIEW: MESSAGES (ported from v1 build — Gmail-style app, ALL content SAMPLE demo data, not a real mailbox) -->
+    <section id="view-messages" class="hidden pt-4 spring-in">
+      <div class="kwg-frame">
+        <div class="kwg-honesty">Sample messages — demo • On-device • Works offline</div>
+        <div class="kwg" id="kwgApp">
+
+  
+
+  <!-- Search bar -->
+  <div id="kwgSearchWrap">
+    <div id="kwgSearchPill">
+      <button class="iconBtn" id="kwgMenuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 18v-2h18v2H3zm0-5v-2h18v2H3zm0-5V6h18v2H3z"/></svg></button>
+      <input id="kwgSearchInput" type="text" placeholder="Search in mail" autocomplete="off">
+      <div id="kwgAccountAvatar" title="Sample account"><div class="ring"><div class="inner"><div class="face">S</div></div></div></div>
+    </div>
+  </div>
+
+  <!-- Mail pane -->
+  <div id="kwgMailScroll">
+    <div class="pane active" id="kwgPaneMail"></div>
+    <div class="pane" id="kwgPaneChat">
+      <div class="chatSecHead"><span>Direct Messages</span><button class="miniAdd" id="kwgDmAdd" aria-label="New direct message">+</button></div>
+      <div id="kwgDmList"></div>
+      <div class="chatSecHead"><span>Spaces</span><button class="miniAdd" id="kwgSpAdd" aria-label="New space">+</button></div>
+      <div id="kwgSpList"></div>
+      <div class="emptyNote" style="padding-top:14px">Sample chats for layout — not real conversations.</div>
+    </div>
+    <div class="pane" id="kwgPaneMeet">
+      <div class="placeholderPane">
+        <div class="big"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></div>
+        <h3>Meet</h3>
+        <p>Video meetings are not part of this sample build.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button id="kwgFab" aria-label="Compose">
+    <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    <span class="fabLabel">Compose</span>
+  </button>
+  <button id="kwgNewChatBtn">New Chat</button>
+
+  <!-- Bottom nav -->
+  <nav id="kwgBottomNav">
+    <button class="navTab active" data-pane="kwgPaneMail" aria-label="Mail">
+      <span class="navPill"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg><span class="navBadge">99+</span></span>
+    </button>
+    <button class="navTab" data-pane="kwgPaneChat" aria-label="Chat">
+      <span class="navPill"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg><span class="navBadge">2</span></span>
+    </button>
+    <button class="navTab" data-pane="kwgPaneMeet" aria-label="Meet">
+      <span class="navPill"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>
+    </button>
+  </nav>
+
+<!-- Drawer -->
+<div id="kwgDrawerScrim"></div>
+<aside id="kwgDrawer">
+  <h2>Mail</h2>
+  <button class="folderItem sel" data-folder="inbox"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>Inbox<span class="cnt" id="kwgInboxCount"></span></button>
+  <button class="folderItem" data-folder="starred"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>Starred<span class="cnt" id="kwgStarCount"></span></button>
+  <button class="folderItem" data-folder="sent"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>Sent<span class="cnt" id="kwgSentCount"></span></button>
+  <div class="foot">All messages are sample data — not a real mailbox.</div>
+</aside>
+
+<!-- Reader -->
+<div id="kwgReader">
+  <div id="kwgReaderBar">
+    <button class="iconBtn" id="kwgReaderBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <button class="iconBtn" id="kwgReaderStar" aria-label="Star"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+  </div>
+  <div id="kwgReaderBody">
+    <div id="kwgReaderSubject"></div>
+    <div id="kwgReaderMeta">
+      <div class="avatar" id="kwgReaderAvatar">?</div>
+      <div>
+        <div id="kwgReaderSender" style="font-size:15px;font-weight:600"></div>
+        <div id="kwgReaderTime" style="font-size:12px;color:var(--text-tertiary)"></div>
+      </div>
+    </div>
+    <div id="kwgReaderText"></div>
+  </div>
+</div>
+
+<!-- Chat conversation view -->
+<div id="kwgChatView">
+  <div id="kwgChatHead">
+    <button class="iconBtn" id="kwgChatBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <div class="cAvatar"><div class="avatar" id="kwgChatAvatar">?</div><span class="presence" id="kwgChatPresence"></span></div>
+    <div id="kwgChatTitle"><div id="kwgChatName"></div><div id="kwgChatStatus">Active</div></div>
+    <button class="iconBtn" id="kwgChatVideo" aria-label="Video call"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+    <button class="iconBtn" id="kwgChatCall" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></button>
+    <button class="iconBtn" id="kwgChatSearchBtn" aria-label="Search in conversation"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button>
+    <button class="iconBtn" id="kwgChatMore" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+  </div>
+  <div id="kwgChatMsgs"></div>
+  <div id="kwgEmojiRow"></div>
+  <div id="kwgChatComposer">
+    <div id="kwgChatPill">
+      <button class="iconBtn" id="kwgChatEmoji" aria-label="Emoji"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6A1.75 1.75 0 1 1 7 9.75 1.75 1.75 0 0 1 8.5 8zm7 0A1.75 1.75 0 1 1 14 9.75 1.75 1.75 0 0 1 15.5 8zM12 18.5c-2.47 0-4.63-1.34-5.8-3.34a.75.75 0 0 1 1.3-.75c.9 1.53 2.6 2.59 4.5 2.59s3.6-1.06 4.5-2.59a.75.75 0 1 1 1.3.75c-1.17 2-3.33 3.34-5.8 3.34z"/></svg></button>
+      <input id="kwgChatInput" type="text" placeholder="Type a message..." autocomplete="off">
+      <button class="iconBtn" id="kwgChatAttach" aria-label="Attach photo"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M16.5 3c-2.76 0-5 2.24-5 5v9.5a3.5 3.5 0 0 0 7 0V8h-2v9.5a1.5 1.5 0 0 1-3 0V8a3 3 0 0 1 6 0v9.5a5.5 5.5 0 0 1-11 0V8c0-3.87 3.13-7 7-7v2z" transform="translate(-3.5 0)"/></svg></button>
+    </div>
+    <button id="kwgChatSend" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </div>
+</div>
+<input type="file" id="kwgChatImgPicker" accept="image/*" multiple hidden>
+
+<!-- New chat contact picker -->
+<div id="kwgPickerScrim">
+  <div id="kwgPickerSheet"><h3>New chat — choose a contact</h3><div id="kwgPickerList"></div></div>
+</div>
+
+<!-- Compose modal -->
+<div id="kwgComposeScrim">
+  <div id="kwgComposeSheet" role="dialog" aria-label="Compose">
+    <div id="kwgComposeHead">
+      <button class="iconBtn" id="kwgComposeClose" aria-label="Close"><svg viewBox="0 0 24 24" style="fill:#1F1F1F"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      <div id="kwgToolPill">
+        <button class="toolBtn" id="kwgAiBtn" aria-label="Help me write (demo)"><svg viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg></button>
+        <button class="toolBtn" id="kwgAttachBtn" aria-label="Attach file"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M16.5 3c-2.76 0-5 2.24-5 5v9.5a3.5 3.5 0 0 0 7 0V8h-2v9.5a1.5 1.5 0 0 1-3 0V8a3 3 0 0 1 6 0v9.5a5.5 5.5 0 0 1-11 0V8c0-3.87 3.13-7 7-7v2z" transform="translate(-3.5 0)"/></svg></button>
+        <button class="toolBtn" id="kwgSendBtn" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        <button class="toolBtn" id="kwgMoreBtn" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+      </div>
+      <div id="kwgMoreMenu">
+        <button id="kwgSaveDraftBtn">Save draft</button>
+        <button id="kwgDiscardBtn">Discard draft</button>
+      </div>
+    </div>
+
+    <div class="cRow">
+      <span class="cLabel">To</span>
+      <div id="kwgToField">
+        <span class="fakeCaret" id="kwgFakeCaret"></span>
+        <input id="kwgToInput" type="text" autocomplete="off" aria-label="To">
+      </div>
+      <button class="iconBtn" id="kwgCcBtn" aria-label="Add Cc and Bcc" style="width:40px;height:40px;min-width:40px"><svg id="kwgCcChevron" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+    </div>
+    <div id="kwgCcBlock" style="display:none">
+      <div class="cRow cDivider"><span class="cLabel">Cc</span><input class="cInput" id="kwgCcInput" type="text" autocomplete="off"></div>
+      <div class="cRow"><span class="cLabel">Bcc</span><input class="cInput" id="kwgBccInput" type="text" autocomplete="off"></div>
+    </div>
+    <div class="cDivider"></div>
+
+    <div id="kwgSuggestHead">Suggestions
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    </div>
+    <div id="kwgSuggestRow"></div>
+    <div class="cDivider"></div>
+
+    <div class="cRow">
+      <span class="cLabel">From</span>
+      <span style="font-size:15px;color:var(--text-primary)">sample@kosherweb.app</span>
+      <span style="margin-left:auto;color:var(--text-tertiary)"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:#5E5E5E"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></span>
+    </div>
+    <div class="cDivider"></div>
+
+    <div class="cRow">
+      <input class="cInput" id="kwgSubjectInput" type="text" placeholder="Subject" autocomplete="off" style="padding:0">
+    </div>
+    <div class="cDivider"></div>
+
+    <div id="kwgAttachRow"></div>
+    <textarea id="kwgBodyInput" placeholder="Compose email"></textarea>
+  </div>
+</div>
+
+<input type="file" id="kwgImgPicker" accept="image/*" multiple hidden>
+
+<!-- Discard confirm -->
+<div id="kwgDiscardScrim">
+  <div id="kwgDiscardCard">
+    <h3>Discard draft?</h3>
+    <p>Your message hasn't been sent. Save it as a draft, or discard it.</p>
+    <div class="dBtns">
+      <button id="kwgDCancel">Cancel</button>
+      <button id="kwgDDiscard">Discard</button>
+      <button id="kwgDSave">Save draft</button>
+    </div>
+  </div>
+</div>
+
+<div id="kwgSnackbar"><span>Message sent</span><button id="kwgUndoBtn">Undo</button></div>
+<div id="kwgToast"></div>
+        </div>
+      </div>
+      </section>
   </main>
 
   <!-- =========================================================================
@@ -1109,7 +1706,7 @@
         <span class="kwl-label">Kosher Chat</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://mail.google.com" target="_blank" rel="noopener" aria-label="Gmail"><svg viewBox="52 42 88 66" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></a>
+        <button type="button" class="kwl-tile" onclick="kwlGmail()" aria-label="Gmail"><svg viewBox="52 42 88 66" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></button>
         <span class="kwl-label">Gmail</span>
       </div>
       <div class="kwl-item">
@@ -1935,7 +2532,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages"];
     let currentView = "home";
     function navigateTo(view) {
       if (DIRCAT_BY_ID[view]) { openDirCat(DIRCAT_BY_ID[view]); return; }
@@ -3045,10 +3642,15 @@
         document.body.style.overflow = savedOverflow;
       };
       window.toggleAppLauncher = function () { isOpen ? closeAppLauncher() : openAppLauncher(); };
-      // Kosher Chat has no view in this build yet — honest site-standard toast.
+      // Kosher Chat + Gmail open OUR built in-site views (ported from the v1 build).
       window.kwlChat = function () {
         closeAppLauncher();
-        showToast("Kosher Chat \u2014 coming with the full launch");
+        navigateTo("chat");
+      };
+      // Gmail tile opens OUR built Messages view (sample demo data, badged) — not mail.google.com.
+      window.kwlGmail = function () {
+        closeAppLauncher();
+        navigateTo("messages");
       };
       // Weather has no live view yet - honest site-standard toast (no sample data on live).
       window.kwlWeather = function () {
@@ -3094,6 +3696,672 @@
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
     })();
+  </script>
+  <script>
+    // ===== Kosher Chat + Privacy Vault helpers — ported verbatim from the v1 build
+    // (white Gemini-style chat, live 2026-12-16). Back end: kosher-chat-backend.
+    // Any failure lands on one honest "couldn't reach" message — never a fake answer.
+    const KW_PRIVACY_KEY = 'kw-privacy-vault';
+
+    function kwPrivacyVaultOn() {
+      try { return localStorage.getItem(KW_PRIVACY_KEY) === '1'; } catch (e) { return false; }
+    }
+
+    function applyVaultToggleUI() {
+      const el = document.getElementById('chatVaultState');
+      if (el) el.textContent = kwPrivacyVaultOn() ? '· Privacy Vault ON — chat history is not kept' : '';
+    }
+
+// ================= KOSHER CHAT (live back end) =================
+    // KW_CHAT is the chat back end's base URL — the single wiring point for
+    // the live connection (same endpoint as the source build). Any failure
+    // lands on one honest "couldn't reach" message — never a fake answer.
+    const KW_CHAT = "https://kosher-chat-backend.onrender.com";
+    let chatHistory = []; // { role: 'user' | 'assistant', text } — last 10 turns, skipped while Privacy Vault is on
+    const CHAT_UNREACHABLE = 'Sorry — I couldn\'t reach the assistant just now. Please try again in a moment.';
+    const CHAT_DOT_COLORS = ['#4285F4', '#EA4335', '#FBBC05', '#34A853'];
+    // The site's hand-drawn bot, reused as the chat's assistant avatar.
+    const KW_CHAT_AVATAR = '<svg viewBox="14 0 92 100" fill="none" aria-hidden="true"><line x1="60" y1="34" x2="60" y2="17" stroke="#111318" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="12" r="5" fill="#FBBC05" stroke="#111318" stroke-width="3"/><rect x="28" y="34" width="64" height="58" rx="16" fill="#ffffff" stroke="#111318" stroke-width="4"/><circle cx="47" cy="58" r="4.5" fill="#111318"/><circle cx="73" cy="58" r="4.5" fill="#111318"/><path d="M48 76 q12 9 24 0" stroke="#111318" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+
+    // Empty state <-> conversation: the greeting shows only while the log
+    // holds no message rows.
+    function kwcSyncEmptyState() {
+      const log = document.getElementById('chatLog');
+      const empty = document.getElementById('chatEmpty');
+      if (!log || !empty) return;
+      const has = log.children.length > 0;
+      log.style.display = has ? 'flex' : 'none';
+      empty.style.display = has ? 'none' : 'flex';
+    }
+
+    function scrollChat() {
+      const log = document.getElementById('chatLog');
+      if (log) log.scrollTop = log.scrollHeight;
+    }
+
+    function appendChatBubble(text, who) {
+      const log = document.getElementById('chatLog');
+      if (!log) return null;
+      const row = document.createElement('div');
+      if (who === 'user') {
+        row.className = 'chat-row-user';
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble-user';
+        bubble.textContent = text;
+        row.appendChild(bubble);
+      } else {
+        row.className = 'chat-row-assistant';
+        const avatar = document.createElement('span');
+        avatar.className = 'kwc-avatar';
+        avatar.innerHTML = KW_CHAT_AVATAR;
+        const bubble = document.createElement('div');
+        bubble.className = 'chat-bubble-assistant';
+        bubble.textContent = text;
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+      }
+      log.appendChild(row);
+      kwcSyncEmptyState();
+      scrollChat();
+      return row;
+    }
+
+    function appendChatWaitingBubble() {
+      const log = document.getElementById('chatLog');
+      if (!log) return null;
+      const row = document.createElement('div');
+      row.className = 'chat-row-assistant';
+      const avatar = document.createElement('span');
+      avatar.className = 'kwc-avatar';
+      avatar.innerHTML = KW_CHAT_AVATAR;
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble-assistant';
+      const typing = document.createElement('span');
+      typing.className = 'kw-chat-typing';
+      typing.setAttribute('role', 'status');
+      typing.setAttribute('aria-label', 'Kosher Chat is typing');
+      const dotDelays = ['0s', '0.18s', '0.36s'];
+      CHAT_DOT_COLORS.slice(0, 3).forEach((color, i) => {
+        const dot = document.createElement('span');
+        dot.className = 'kw-chat-dot';
+        dot.style.backgroundColor = color;
+        dot.style.animationDelay = dotDelays[i];
+        typing.appendChild(dot);
+      });
+      bubble.appendChild(typing);
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      log.appendChild(row);
+      kwcSyncEmptyState();
+      scrollChat();
+      return bubble;
+    }
+
+    function setChatBubbleText(bubble, text) {
+      if (!bubble) return;
+      bubble.textContent = text;
+      scrollChat();
+    }
+
+    function requestChatReply(text, history, waitingBubble) {
+      const fail = () => setChatBubbleText(waitingBubble, CHAT_UNREACHABLE);
+      if (typeof fetch !== 'function') { fail(); return; }
+      let ctrl = null;
+      let timer = null;
+      if (typeof AbortController !== 'undefined') {
+        ctrl = new AbortController();
+        timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* noop */ } }, 90000);
+      }
+      const done = () => { if (timer) clearTimeout(timer); };
+      fetch(KW_CHAT.replace(/\/+$/, '') + '/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history: history }),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then((res) => {
+        if (!res || !res.ok) throw new Error('chat request failed');
+        return res.json();
+      }).then((data) => {
+        done();
+        const reply = data && typeof data.reply === 'string' ? data.reply.trim() : '';
+        if (!reply) throw new Error('chat reply empty');
+        setChatBubbleText(waitingBubble, reply);
+        if (!kwPrivacyVaultOn()) chatHistory.push({ role: 'assistant', text: reply });
+      }).catch(() => { done(); fail(); });
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chatInput');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendChatBubble(text, 'user');
+      const historySnapshot = kwPrivacyVaultOn() ? [] : chatHistory.slice(-10);
+      if (!kwPrivacyVaultOn()) chatHistory.push({ role: 'user', text: text });
+      const waitingBubble = appendChatWaitingBubble();
+      requestChatReply(text, historySnapshot, waitingBubble);
+    }
+
+    function startNewChat() {
+      const log = document.getElementById('chatLog');
+      if (log) log.innerHTML = '';
+      chatHistory = [];
+      kwcSyncEmptyState();
+      const input = document.getElementById('chatInput');
+      if (input) { input.value = ''; try { input.focus(); } catch (e) { /* focus is cosmetic */ } }
+    }
+
+    // Suggestion chips + the pinned search row send through the exact same
+    // path as typing in the composer — no separate behavior.
+    function kwcAsk(text) {
+      const input = document.getElementById('chatInput');
+      if (input) input.value = text;
+      sendChat();
+    }
+
+    function kwcAskFromSearch(q) {
+      navigateTo('chat');
+      kwcAsk(q);
+    }
+    window.addEventListener("load", () => { try { applyVaultToggleUI(); } catch (e) {} });
+  </script>
+
+  <script>
+(function(){
+
+"use strict";
+/* ================= SAMPLE DATA — all invented ================= */
+const AV_COLORS = {tan:"#C5A25D",steel:"#2B7BB9",orange:"#C85A32",olive:"#C2A649",lav:"#8E7CC3",purple:"#6A1B9A",teal:"#00695C",violet:"#7B1FA2",pink:"#F3E5F5",green:"#689F38"};
+let uid = 100;
+const inbox = [
+ {id:1,sender:"AliExpress",initial:"A",color:"orange",count:3,unread:true,starred:false,time:"9:41 AM",
+  subject:"Your order has shipped",snippet:"Good news — your parcel is on its way and tracking is now available…",
+  body:"Hi there,\n\nGood news! Your sample order has shipped and is on its way.\n\nYou can follow the parcel from the Orders page in the app. Delivery times are estimates only.\n\n(This is sample data in a design preview — no real order exists.)"},
+ {id:2,sender:"Kosher Web Security",initial:"K",color:"steel",unread:true,starred:false,time:"9:12 AM",
+  subject:"Your verification code",snippet:"Use this code to finish signing in. It expires in 10 minutes…",code:"483920",
+  body:"Your sample verification code is shown above.\n\nNever share a real code with anyone. This preview uses an invented code only."},
+ {id:3,sender:"Spring Valley Grocery",initial:"S",color:"olive",unread:true,starred:true,time:"8:03 AM",
+  subject:"This week's circular is here",snippet:"Fresh specials for the whole family — see what's on sale through Thursday…",
+  body:"Our new weekly circular is ready.\n\nSample specials this week: challah, grape juice, and seasonal produce.\n\n(This is sample data in a design preview.)"},
+ {id:4,sender:"Monsey Hardware",initial:"M",color:"tan",unread:false,starred:false,time:"Yesterday",
+  subject:"Your receipt and invoice",snippet:"Thanks for your purchase — your invoice is attached as a PDF…",attach:"invoice-1042.pdf",
+  body:"Thank you for shopping with us.\n\nYour invoice is attached (sample PDF chip — no real file).\n\n(This is sample data in a design preview.)"},
+ {id:5,sender:"Housing Desk",initial:"H",color:"lav",unread:false,starred:false,time:"Yesterday",
+  subject:"Re: Listing inquiry — Spring Valley",snippet:"Thanks for asking. The sample listing is still shown as available…",
+  body:"Thanks for your inquiry.\n\nThe sample listing you asked about is still displayed in the Real Estate section. All listings there are samples for layout.\n\n(This is sample data in a design preview.)"},
+ {id:6,sender:"Kosher Web Deals",initial:"K",color:"steel",unread:true,starred:false,time:"Tue",
+  subject:"Today's Specials just updated",snippet:"New store specials were added this morning — take a look before they end…",
+  body:"Today's Specials were refreshed in this sample inbox.\n\nSee the full board here: https://kosherweb.app\n\n(This is sample data in a design preview.)"},
+ {id:7,sender:"Shabbos List",initial:"S",color:"violet",unread:false,starred:true,time:"Mon",
+  subject:"Reminder: finish your Shabbos list",snippet:"A few items on your list are still unchecked for this week…",
+  body:"Friendly reminder: your sample Shabbos list still has unchecked items.\n\n(This is sample data in a design preview.)"},
+ {id:8,sender:"Route 59 Pharmacy",initial:"R",color:"teal",unread:false,starred:false,time:"Dec 12",
+  subject:"Your order is ready for pickup",snippet:"Order #2214 is ready at the counter. Please bring your card…",
+  body:"Your sample order is ready for pickup at the counter.\n\n(This is sample data in a design preview.)"},
+ {id:9,sender:"Tottini Sample Store",initial:"T",color:"orange",unread:false,starred:false,time:"Dec 11",
+  subject:"SALE.SALE.SALE — sample promotion",snippet:"A sample promotions message, like the ones grouped under All promotions…",
+  body:"Sample sale message.\n\n(This is sample data in a design preview.)"}
+];
+const sentBox = [];
+const suggestions = [
+ {name:"Leah Klein",initial:"L",color:"purple",email:"leah.k@example.com"},
+ {name:"Moshe Adler",initial:"M",color:"teal",email:"moshe.a@example.com"},
+ {name:"Bracha Weiss",initial:"B",color:"violet",email:"bracha.w@example.com"},
+ {name:"Family Group",initial:"F",color:"pink",dark:true,email:"family@example.com"},
+ {name:"דוד לוי",initial:"ד",color:"green",email:"dovid.l@example.com"},
+ {name:"Tzipora Blum",initial:"T",color:"olive",email:"tzipora.b@example.com"}
+];
+let folder = "inbox";
+let lastSent = null;
+let toastTimer = null, snackTimer = null;
+
+/* ================= Helpers ================= */
+const KWG_ROOT = document.getElementById("kwgApp");
+const $ = s => KWG_ROOT.querySelector(s);
+const $$ = s => KWG_ROOT.querySelectorAll(s);
+function toast(msg){ const t=$("#kwgToast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200); }
+function starSVG(){ return '<svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'; }
+function linkify(text){
+  const esc = String(text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return esc.replace(/((https?:\/\/|www\.)[^\s<]+)/g, m=>{
+    const href = m.startsWith("www.") ? "https://"+m : m;
+    return `<a href="${href}" target="_blank" rel="noopener" style="color:#0B57D0;text-decoration:none">${m}</a>`;
+  });
+}
+
+/* ================= Inbox render ================= */
+function currentList(){
+  if(folder==="starred") return inbox.filter(m=>m.starred);
+  if(folder==="sent") return sentBox;
+  return inbox;
+}
+function render(){
+  const pane = $("#kwgPaneMail");
+  const q = $("#kwgSearchInput").value.trim().toLowerCase();
+  let list = currentList();
+  if(q) list = list.filter(m => (m.sender+" "+m.subject+" "+m.snippet).toLowerCase().includes(q));
+  let html = "";
+  if(folder==="inbox" && !q){
+    html += `<div class="promoRow" id="kwgPromoRow">
+      <div class="promoIconSlot"><svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg></div>
+      <div style="flex:1;min-width:0"><div class="promoTitle">All promotions</div><div class="promoSub">Ads • Tottini Sample Store - SALE.SALE.SALE</div></div>
+      <span class="promoBadge">50 new</span></div>`;
+  }
+  if(!list.length){
+    html += `<div class="emptyNote">${folder==="sent" ? "Nothing in Sent yet.<br>Messages you send from Compose land here." : folder==="starred" ? "No starred messages yet.<br>Tap a star on any message to keep it here." : "No messages match your search."}</div>`;
+  }
+  for(const m of list){
+    const w = m.unread ? "unread" : "read";
+    let extras = "";
+    if(m.attach) extras += `<span class="attachChip"><span class="pdfBadge">PDF</span><span class="attachLabel">${m.attach}</span></span>`;
+    if(m.code) extras += `<button class="copyChip" data-code="${m.code}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span>Copy code: ${m.code}</span></button>`;
+    if(m.images && m.images.length) extras += `<span class="attachChip"><img src="${m.images[0].url}" style="width:20px;height:20px;border-radius:4px;object-fit:cover"><span class="attachLabel">${m.images.length} photo${m.images.length>1?"s":""}</span></span>`;
+    html += `<div class="rowWrap" data-id="${m.id}">
+      <div class="swipeTray archive">Archive</div><div class="swipeTray delete">Delete</div>
+      <div class="mailRow" data-id="${m.id}">
+        <div class="avatar" style="background:${AV_COLORS[m.color]||'#2B7BB9'}">${m.initial}</div>
+        <div class="rowMain">
+          <div class="rowTop"><span class="sender ${w}">${m.sender}</span>${m.count?`<span class="threadCount">${m.count}</span>`:""}
+            <span class="rowTime"><span class="time ${w}">${m.time}</span><span class="unreadDot ${m.unread?"on":""}"></span></span></div>
+          <div class="subject ${w}">${m.subject}</div>
+          <div class="rowBottom"><div class="rowExtras"><div class="snippet">${linkify(m.snippet)}</div>${extras}</div>
+          <button class="starBtn ${m.starred?"starred":""}" data-star="${m.id}" aria-label="Star">${starSVG()}</button></div>
+        </div>
+      </div></div>`;
+  }
+  pane.innerHTML = html;
+  $("#kwgInboxCount").textContent = inbox.filter(m=>m.unread).length || "";
+  $("#kwgStarCount").textContent = inbox.filter(m=>m.starred).length || "";
+  $("#kwgSentCount").textContent = sentBox.length || "";
+  bindRows();
+}
+
+function bindRows(){
+  $$(".mailRow").forEach(row=>{
+    let sx=0, dx=0, dragging=false;
+    row.addEventListener("pointerdown", e=>{ sx=e.clientX; dragging=true; row.classList.add("pressed"); });
+    row.addEventListener("pointermove", e=>{
+      if(!dragging) return;
+      dx = e.clientX - sx;
+      if(Math.abs(dx)>6){ row.style.transform=`translateX(${dx}px)`; const wrap=row.parentElement;
+        wrap.querySelector(".archive").style.opacity = dx>0?1:0;
+        wrap.querySelector(".delete").style.opacity = dx<0?1:0; }
+    });
+    const end = e=>{
+      if(!dragging) return; dragging=false; row.classList.remove("pressed");
+      if(e.target.closest && e.target.closest("a")){ row.style.transform=""; dx=0; return; }
+      const id = +row.dataset.id;
+      if(dx>110){ archiveMsg(id); }
+      else if(dx<-110){ deleteMsg(id); }
+      else if(Math.abs(dx)<=6){ openReader(id); }
+      row.style.transform=""; dx=0;
+    };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", ()=>{ dragging=false; row.style.transform=""; dx=0; row.classList.remove("pressed"); });
+  });
+  $$("[data-star]").forEach(btn=>{
+    btn.addEventListener("pointerdown", e=>e.stopPropagation());
+    btn.addEventListener("click", e=>{
+      e.stopPropagation();
+      const m = inbox.find(x=>x.id===+btn.dataset.star) || sentBox.find(x=>x.id===+btn.dataset.star);
+      if(m){ m.starred=!m.starred; btn.classList.toggle("starred",m.starred); btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
+      setTimeout(render, 210);
+    });
+  });
+  $$(".copyChip").forEach(chip=>{
+    chip.addEventListener("pointerdown", e=>e.stopPropagation());
+    chip.addEventListener("click", async e=>{
+      e.stopPropagation();
+      const code = chip.dataset.code;
+      try{ await navigator.clipboard.writeText(code); }catch(_){}
+      const span = chip.querySelector("span");
+      const old = span.textContent;
+      span.textContent = "✓ Copied";
+      setTimeout(()=>{ span.textContent = old; }, 1500);
+    });
+  });
+  const pr = $("#kwgPromoRow");
+  if(pr) pr.addEventListener("click", ()=>toast("Promotions — sample group (demo)"));
+}
+
+function archiveMsg(id){
+  const i = inbox.findIndex(m=>m.id===id);
+  if(i>=0){ inbox.splice(i,1); render(); toast("Archived (sample)"); }
+}
+function deleteMsg(id){
+  const i = inbox.findIndex(m=>m.id===id);
+  if(i>=0){ inbox.splice(i,1); render(); toast("Deleted (sample)"); }
+}
+
+/* ================= Reader ================= */
+let readerId = null;
+function openReader(id){
+  const m = inbox.find(x=>x.id===id) || sentBox.find(x=>x.id===id);
+  if(!m) return;
+  readerId = id;
+  m.unread = false;
+  $("#kwgReaderSubject").textContent = m.subject;
+  $("#kwgReaderSender").textContent = m.sender;
+  $("#kwgReaderTime").textContent = m.time + " · to sample@kosherweb.app";
+  const av = $("#kwgReaderAvatar");
+  av.textContent = m.initial; av.style.background = AV_COLORS[m.color]||"#2B7BB9";
+  let rhtml = linkify(m.body || m.snippet);
+  if(m.images && m.images.length) rhtml += `<div id="kwgReaderImages">${m.images.map(im=>`<img src="${im.url}" alt="">`).join("")}</div>`;
+  $("#kwgReaderText").innerHTML = rhtml;
+  $("#kwgReaderStar").style.color = m.starred ? "#FBBC04" : "#5E5E5E";
+  $("#kwgReader").classList.add("open");
+  render();
+}
+$("#kwgReaderBack").addEventListener("click", ()=>{ $("#kwgReader").classList.remove("open"); });
+$("#kwgReaderStar").addEventListener("click", ()=>{
+  const m = inbox.find(x=>x.id===readerId) || sentBox.find(x=>x.id===readerId);
+  if(m){ m.starred=!m.starred; $("#kwgReaderStar").style.color = m.starred ? "#FBBC04" : "#5E5E5E"; render(); }
+});
+
+/* ================= Search / scroll / nav ================= */
+$("#kwgSearchInput").addEventListener("input", ()=>{ if(activePane==="kwgPaneChat") renderChats(); else render(); });
+$("#kwgMailScroll").addEventListener("scroll", e=>{
+  const el = e.target;
+  $("#kwgSearchPill").classList.toggle("scrolled", el.scrollTop>4);
+  const fab = $("#kwgFab");
+  if(el.scrollTop > (fab.dataset.lastTop||0) && el.scrollTop>40) fab.classList.add("collapsed"); else fab.classList.remove("collapsed");
+  fab.dataset.lastTop = el.scrollTop;
+});
+$$(".navTab").forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    $$(".navTab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    $$(".pane").forEach(p=>p.classList.remove("active"));
+    $("#"+tab.dataset.pane).classList.add("active");
+    activePane = tab.dataset.pane;
+    $("#kwgFab").style.display = activePane==="kwgPaneMail" ? "flex" : "none";
+    $("#kwgNewChatBtn").style.display = activePane==="kwgPaneChat" ? "flex" : "none";
+    $("#kwgSearchInput").placeholder = activePane==="kwgPaneChat" ? "Search in chat" : "Search in mail";
+    if(activePane==="kwgPaneChat") renderChats();
+  });
+});
+$("#kwgAccountAvatar").addEventListener("click", ()=>toast("Sample account — not a real mailbox"));
+
+/* ================= Drawer ================= */
+const drawer=$("#kwgDrawer"), dScrim=$("#kwgDrawerScrim");
+function setDrawer(open){ drawer.classList.toggle("open",open); dScrim.classList.toggle("open",open); }
+$("#kwgMenuBtn").addEventListener("click", ()=>setDrawer(true));
+dScrim.addEventListener("click", ()=>setDrawer(false));
+$$(".folderItem").forEach(f=>{
+  f.addEventListener("click", ()=>{
+    folder = f.dataset.folder;
+    $$(".folderItem").forEach(x=>x.classList.toggle("sel", x===f));
+    setDrawer(false);
+    KWG_ROOT.querySelector('.navTab[data-pane="kwgPaneMail"]').click();
+    render();
+  });
+});
+
+/* ================= Compose ================= */
+const scrim=$("#kwgComposeScrim");
+let recipients = [];
+function renderSuggestions(){
+  $("#kwgSuggestRow").innerHTML = suggestions.map((s,i)=>`
+    <div class="sugg" data-sugg="${i}">
+      <div class="sAvatar" style="background:${AV_COLORS[s.color]};${s.dark?"color:#7B1FA2;":""}">${s.initial}</div>
+      <div class="sName" dir="auto">${s.name}</div>
+    </div>`).join("");
+  $$("[data-sugg]").forEach(el=>{
+    el.addEventListener("click", ()=>{ addRecipient(suggestions[+el.dataset.sugg]); });
+  });
+}
+function addRecipient(s){
+  if(recipients.some(r=>r.email===s.email)) return;
+  recipients.push(s); renderChips(); validateSend();
+}
+function renderChips(){
+  const tf = $("#kwgToField");
+  tf.querySelectorAll(".recipChip").forEach(c=>c.remove());
+  recipients.forEach((r,i)=>{
+    const chip = document.createElement("span");
+    chip.className = "recipChip";
+    chip.innerHTML = `<span class="mini" style="background:${AV_COLORS[r.color]}">${r.initial}</span>${r.name}<button aria-label="Remove">×</button>`;
+    chip.querySelector("button").addEventListener("click", ()=>{ recipients.splice(i,1); renderChips(); validateSend(); });
+    tf.insertBefore(chip, $("#kwgToInput"));
+  });
+  updateCaret();
+}
+function updateCaret(){
+  const empty = recipients.length===0 && !$("#kwgToInput").value;
+  $("#kwgFakeCaret").style.display = empty ? "block" : "none";
+  if(empty) $("#kwgToInput").style.minWidth = "8px"; else $("#kwgToInput").style.minWidth = "90px";
+}
+function composeDirty(){
+  return recipients.length || pendingImages.length || $("#kwgToInput").value.trim() || $("#kwgSubjectInput").value.trim() || $("#kwgBodyInput").value.trim() || $("#kwgCcInput").value.trim() || $("#kwgBccInput").value.trim();
+}
+function validateSend(){
+  const typed = $("#kwgToInput").value.trim();
+  const ok = recipients.length>0 || /.+@.+\..+/.test(typed);
+  $("#kwgSendBtn").classList.toggle("valid", !!ok);
+}
+function openCompose(prefill){
+  scrim.classList.remove("closing"); scrim.classList.add("open");
+  if(prefill){
+    recipients = prefill.recipients||[]; renderChips();
+    pendingImages = prefill.images||[]; renderAttachRow();
+    $("#kwgSubjectInput").value = prefill.subject||"";
+    $("#kwgBodyInput").value = prefill.body||"";
+  }
+  validateSend(); updateCaret();
+}
+function closeCompose(anim=true){
+  if(!anim){ scrim.classList.remove("open","closing"); return; }
+  scrim.classList.add("closing");
+  setTimeout(()=>scrim.classList.remove("open","closing"), 200);
+}
+function resetCompose(){
+  recipients = []; renderChips();
+  ["kwgToInput","kwgCcInput","kwgBccInput","kwgSubjectInput","kwgBodyInput"].forEach(id=>$("#"+id).value="");
+  $("#kwgCcBlock").style.display="none"; $("#kwgCcChevron").classList.remove("open");
+  pendingImages.forEach(im=>URL.revokeObjectURL(im.url)); pendingImages=[]; renderAttachRow();
+  validateSend(); updateCaret();
+}
+$("#kwgFab").addEventListener("click", ()=>openCompose());
+$("#kwgToInput").addEventListener("input", ()=>{ validateSend(); updateCaret(); });
+$("#kwgToInput").addEventListener("keydown", e=>{
+  if(e.key==="Enter" || e.key===","){
+    const v = $("#kwgToInput").value.trim().replace(/,$/,"");
+    if(/.+@.+\..+/.test(v)){ e.preventDefault(); addRecipient({name:v, initial:v[0].toUpperCase(), color:"steel", email:v}); $("#kwgToInput").value=""; validateSend(); updateCaret(); }
+  }
+});
+$("#kwgCcBtn").addEventListener("click", ()=>{
+  const b = $("#kwgCcBlock"); const open = b.style.display!=="block";
+  b.style.display = open ? "block" : "none";
+  $("#kwgCcChevron").classList.toggle("open", open);
+});
+let pendingImages = [];
+function renderAttachRow(){
+  const row = $("#kwgAttachRow");
+  row.innerHTML = "";
+  row.classList.toggle("on", pendingImages.length>0);
+  pendingImages.forEach((im,i)=>{
+    const t = document.createElement("span");
+    t.className = "attachThumb";
+    t.innerHTML = `<img src="${im.url}" alt=""><button aria-label="Remove photo">×</button>`;
+    t.querySelector("button").addEventListener("click", ()=>{ URL.revokeObjectURL(im.url); pendingImages.splice(i,1); renderAttachRow(); });
+    row.appendChild(t);
+  });
+}
+$("#kwgAttachBtn").addEventListener("click", ()=>{ $("#kwgImgPicker").click(); });
+$("#kwgImgPicker").addEventListener("change", e=>{
+  const files = Array.from(e.target.files||[]);
+  files.forEach(f=>{ if(f.type.startsWith("image/")) pendingImages.push({url:URL.createObjectURL(f), name:f.name}); });
+  e.target.value = "";
+  renderAttachRow();
+  if(files.length) toast(files.length + (files.length>1 ? " photos attached" : " photo attached"));
+});
+$("#kwgAiBtn").addEventListener("click", ()=>toast("Writing help is a demo in this preview"));
+$("#kwgMoreBtn").addEventListener("click", e=>{ e.stopPropagation(); $("#kwgMoreMenu").classList.toggle("open"); });
+document.addEventListener("click", e=>{ if(!e.target.closest("#kwgMoreMenu") && !e.target.closest("#kwgMoreBtn")) $("#kwgMoreMenu").classList.remove("open"); });
+
+function requestClose(){
+  if(composeDirty()){ $("#kwgDiscardScrim").classList.add("open"); }
+  else { closeCompose(); resetCompose(); }
+}
+$("#kwgComposeClose").addEventListener("click", requestClose);
+scrim.addEventListener("click", e=>{ if(e.target===scrim) requestClose(); });
+$("#kwgDCancel").addEventListener("click", ()=>$("#kwgDiscardScrim").classList.remove("open"));
+$("#kwgDDiscard").addEventListener("click", ()=>{ $("#kwgDiscardScrim").classList.remove("open"); closeCompose(); resetCompose(); });
+function saveDraft(){
+  $("#kwgDiscardScrim").classList.remove("open"); $("#kwgMoreMenu").classList.remove("open");
+  closeCompose(); toast("Draft saved (sample — kept in this demo only)");
+}
+$("#kwgDSave").addEventListener("click", saveDraft);
+$("#kwgSaveDraftBtn").addEventListener("click", saveDraft);
+$("#kwgDiscardBtn").addEventListener("click", ()=>{ $("#kwgMoreMenu").classList.remove("open"); requestClose(); });
+
+$("#kwgSendBtn").addEventListener("click", ()=>{
+  const typed = $("#kwgToInput").value.trim();
+  if(typed && /.+@.+\..+/.test(typed)){ addRecipient({name:typed, initial:typed[0].toUpperCase(), color:"steel", email:typed}); $("#kwgToInput").value=""; }
+  if(!recipients.length){ toast("Add a recipient first"); $("#kwgToInput").focus(); return; }
+  const imgs = pendingImages; pendingImages = [];
+  const msg = {
+    id: ++uid,
+    sender: "To: " + recipients.map(r=>r.name).join(", "),
+    initial: "Y", color: "steel", unread:false, starred:false,
+    time: "Now",
+    subject: $("#kwgSubjectInput").value.trim() || "(no subject)",
+    snippet: ($("#kwgBodyInput").value.trim() || (imgs.length ? "Photo" : "")).slice(0,80),
+    body: $("#kwgBodyInput").value,
+    images: imgs,
+    recipients: recipients.slice()
+  };
+  sentBox.unshift(msg); lastSent = msg;
+  closeCompose(); resetCompose();
+  if(folder!=="sent") render(); else render();
+  const sb = $("#kwgSnackbar"); sb.classList.add("show");
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(()=>sb.classList.remove("show"), 4500);
+});
+$("#kwgUndoBtn").addEventListener("click", ()=>{
+  $("#kwgSnackbar").classList.remove("show");
+  if(!lastSent) return;
+  const i = sentBox.findIndex(m=>m.id===lastSent.id);
+  if(i>=0) sentBox.splice(i,1);
+  const draft = { recipients:lastSent.recipients||[], subject:lastSent.subject==="(no subject)"?"":lastSent.subject, body:lastSent.body||"", images:lastSent.images||[] };
+  lastSent = null;
+  render();
+  openCompose(draft);
+});
+
+/* ================= Chat (sample conversations) ================= */
+let activePane = "kwgPaneMail";
+let currentChat = null;
+const chats = [
+ {id:"c1",name:"Moshe Adler",initial:"M",color:"teal",active:true,unread:2,time:"9:50 AM",space:false,msgs:[
+   {from:"them",text:"Hi! Is the sample listing in Spring Valley still open?",time:"9:41 AM"},
+   {from:"me",text:"Yes, it is still shown in the Real Estate section.",time:"9:45 AM"},
+   {from:"them",text:"Great — I put the details here: https://kosherweb.app",time:"9:50 AM"}]},
+ {id:"c2",name:"Dovid Levi",initial:"ד",color:"green",active:false,unread:0,time:"Yesterday",space:false,msgs:[
+   {from:"them",text:"Did you see this week's circular?",time:"Yesterday"},
+   {from:"me",text:"Yes — the specials look good this week.",time:"Yesterday"}]},
+ {id:"c3",name:"Family Group",initial:"F",color:"pink",dark:true,active:true,unread:0,time:"Tue",space:true,msgs:[
+   {from:"them",text:"Reminder: the Shabbos list closes Thursday night.",time:"Tue"}]},
+ {id:"c4",name:"Kosher Web Team",initial:"K",color:"steel",active:true,unread:0,time:"Mon",space:true,msgs:[
+   {from:"them",text:"New specials were posted this morning.",time:"Mon"}]}
+];
+function chatSnippet(c){
+  const m = c.msgs[c.msgs.length-1];
+  if(!m) return "No messages yet";
+  return (m.from==="me" ? "You: " : "") + (m.img ? "Photo" : m.text);
+}
+function renderChats(){
+  const q = activePane==="kwgPaneChat" ? $("#kwgSearchInput").value.trim().toLowerCase() : "";
+  const match = c => !q || c.name.toLowerCase().includes(q);
+  const row = c => `<div class="chatRow" data-chat="${c.id}">
+      <div class="cAvatar"><div class="avatar" style="background:${AV_COLORS[c.color]};${c.dark?"color:#7B1FA2;":""}">${c.initial}</div>${c.active?'<span class="presence"></span>':""}</div>
+      <div class="chatRowMain"><div class="chatRowName ${c.unread?"unread":""}">${c.name}</div><div class="chatRowSnip">${linkify(chatSnippet(c))}</div></div>
+      <div class="chatRowTime">${c.time}${c.unread?`<span class="chatUnread">${c.unread}</span>`:""}</div></div>`;
+  $("#kwgDmList").innerHTML = chats.filter(c=>!c.space && match(c)).map(row).join("") || '<div class="emptyNote">No chats match.</div>';
+  $("#kwgSpList").innerHTML = chats.filter(c=>c.space && match(c)).map(row).join("");
+  $$("[data-chat]").forEach(r=>r.addEventListener("click", ()=>openChat(r.dataset.chat)));
+  const total = chats.reduce((a,c)=>a+(c.unread||0),0);
+  const badge = KWG_ROOT.querySelector('.navTab[data-pane="kwgPaneChat"] .navBadge');
+  if(badge){ badge.textContent = total || ""; badge.style.display = total ? "flex" : "none"; }
+}
+function renderChatMsgs(){
+  const c = chats.find(x=>x.id===currentChat); if(!c) return;
+  let html = '<div class="chatDay">Today</div>';
+  for(const m of c.msgs){
+    const inner = m.img ? `<img src="${m.img}" alt="">` : linkify(m.text);
+    if(m.from==="them"){
+      html += `<div class="bRow them"><div class="bAvatar" style="background:${AV_COLORS[c.color]};${c.dark?"color:#7B1FA2;":""}">${c.initial}</div><div class="bCol"><div class="bName">${c.name}</div><div class="bubble">${inner}</div><div class="bTime">${m.time}</div></div></div>`;
+    } else {
+      html += `<div class="bRow me"><div class="bCol"><div class="bubble">${inner}</div><div class="bTime">${m.time}</div></div></div>`;
+    }
+  }
+  const box = $("#kwgChatMsgs"); box.innerHTML = html; box.scrollTop = box.scrollHeight;
+}
+function openChat(id){
+  const c = chats.find(x=>x.id===id); if(!c) return;
+  currentChat = id;
+  c.unread = 0;
+  $("#kwgChatName").textContent = c.name;
+  $("#kwgChatStatus").textContent = c.active ? "Active" : "Last seen recently";
+  $("#kwgChatStatus").style.color = c.active ? "#188038" : "var(--text-tertiary)";
+  const av = $("#kwgChatAvatar");
+  av.textContent = c.initial; av.style.background = AV_COLORS[c.color]; av.style.color = c.dark ? "#7B1FA2" : "#fff";
+  $("#kwgChatPresence").style.display = c.active ? "block" : "none";
+  $("#kwgChatView").classList.add("open");
+  renderChatMsgs(); renderChats();
+}
+$("#kwgChatBack").addEventListener("click", ()=>{ $("#kwgChatView").classList.remove("open"); currentChat = null; });
+function sendChat(){
+  const v = $("#kwgChatInput").value.trim(); if(!v || !currentChat) return;
+  const c = chats.find(x=>x.id===currentChat);
+  c.msgs.push({from:"me", text:v, time:"Now"}); c.time = "Now";
+  $("#kwgChatInput").value = "";
+  $("#kwgEmojiRow").classList.remove("open");
+  renderChatMsgs(); renderChats();
+}
+$("#kwgChatSend").addEventListener("click", sendChat);
+$("#kwgChatInput").addEventListener("keydown", e=>{ if(e.key==="Enter") sendChat(); });
+$("#kwgChatAttach").addEventListener("click", ()=>$("#kwgChatImgPicker").click());
+$("#kwgChatImgPicker").addEventListener("change", e=>{
+  const files = Array.from(e.target.files||[]); e.target.value = "";
+  if(!currentChat) return;
+  const c = chats.find(x=>x.id===currentChat);
+  let added = false;
+  files.forEach(f=>{ if(f.type.startsWith("image/")){ c.msgs.push({from:"me", img:URL.createObjectURL(f), time:"Now"}); added = true; } });
+  if(added){ c.time = "Now"; renderChatMsgs(); renderChats(); }
+});
+const EMOJIS = ["😀","😂","👍","🙏","✅","🎉","❤️","🔥"];
+$("#kwgEmojiRow").innerHTML = EMOJIS.map(e=>`<button data-emoji="${e}">${e}</button>`).join("");
+$$("[data-emoji]").forEach(b=>b.addEventListener("click", ()=>{ $("#kwgChatInput").value += b.dataset.emoji; $("#kwgChatInput").focus(); }));
+$("#kwgChatEmoji").addEventListener("click", ()=>$("#kwgEmojiRow").classList.toggle("open"));
+document.addEventListener("click", e=>{
+  const row = $("#kwgEmojiRow");
+  if(row.classList.contains("open") && !e.target.closest("#kwgEmojiRow") && !e.target.closest("#kwgChatEmoji")) row.classList.remove("open");
+});
+["kwgChatVideo","kwgChatCall","kwgChatSearchBtn","kwgChatMore"].forEach(id=>$("#"+id).addEventListener("click", ()=>toast("Sample chat — calls and search are layout only in this demo")));
+function openPicker(){
+  $("#kwgPickerList").innerHTML = suggestions.map((s,i)=>`<button class="pickRow" data-pick="${i}"><span class="avatar" style="background:${AV_COLORS[s.color]};${s.dark?"color:#7B1FA2;":""}">${s.initial}</span>${s.name}</button>`).join("");
+  $$("[data-pick]").forEach(b=>b.addEventListener("click", ()=>{
+    const s = suggestions[+b.dataset.pick];
+    let c = chats.find(x=>x.name===s.name);
+    if(!c){ c = {id:"c"+(++uid), name:s.name, initial:s.initial, color:s.color, dark:!!s.dark, active:true, unread:0, time:"Now", space:false, msgs:[]}; chats.unshift(c); }
+    $("#kwgPickerScrim").classList.remove("open");
+    renderChats(); openChat(c.id);
+  }));
+  $("#kwgPickerScrim").classList.add("open");
+}
+$("#kwgPickerScrim").addEventListener("click", e=>{ if(e.target.id==="kwgPickerScrim") e.target.classList.remove("open"); });
+$("#kwgNewChatBtn").addEventListener("click", openPicker);
+$("#kwgDmAdd").addEventListener("click", openPicker);
+$("#kwgSpAdd").addEventListener("click", ()=>toast("Sample — spaces are layout only in this demo"));
+
+renderSuggestions();
+render();
+renderChats();
+updateCaret();
+})();
+  
   </script>
 </body>
 </html>
