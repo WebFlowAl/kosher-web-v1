@@ -1075,8 +1075,25 @@
       .kwc-log { scroll-behavior: auto; }
     }
   </style>
+
+<style>
+/* Icon intro (owner 2026-12-24): GLASS version first, bigger, with shine — then FLAT stays */
+.kw-intro { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; pointer-events: none; }
+.kw-intro .kw-intro-stage { position: relative; }
+.kw-intro img.kw-intro-glass, .kw-intro img.kw-intro-flat { display: block; width: 100%; height: auto; }
+.kw-intro img.kw-intro-flat { position: absolute; inset: 0; opacity: 0; }
+.kw-intro .kw-intro-shine { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; -webkit-mask-position: center;
+  mask-size: contain; mask-repeat: no-repeat; mask-position: center; }
+.kw-intro .kw-intro-shine::before { content: ''; position: absolute; top: -25%; bottom: -25%; width: 42%; left: -65%;
+  background: linear-gradient(105deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.6) 50%, rgba(255,255,255,0) 100%);
+  transform: skewX(-18deg); }
+.kw-intro.playing .kw-intro-shine::before { animation: kwIntroShine 1.1s ease .2s 1 both; }
+@keyframes kwIntroShine { to { left: 135%; } }
+</style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+<div class="kw-intro" id="kwIntro" aria-hidden="true"><div class="kw-intro-stage" style="width:180px"><img class="kw-intro-glass" src="assets/kosher-shop/bag-glass.png" alt=""><img class="kw-intro-flat" src="assets/kosher-shop/bag-flat.png" alt=""><div class="kw-intro-shine" style="-webkit-mask-image:url('assets/kosher-shop/bag-glass.png');mask-image:url('assets/kosher-shop/bag-glass.png')"></div></div></div>
 
   <!-- =========================================================================
        1. SNAPPY 0.5-SECOND PURE WHITE SPLASH SCREEN
@@ -1314,7 +1331,7 @@
     <section id="view-baby" class="hidden pt-4 spring-in">
       <div class="shop-head">
         <div class="shop-brandrow">
-          <img src="assets/kosher-shop/kosherbag-icon.png" alt="" />
+          <img id="brandIcon" src="assets/kosher-shop/bag-flat.png" alt="" title="Replay intro" onclick="playIconIntro()" style="cursor:pointer" />
           <h2>KosherWeb Shop</h2>
           <span class="shop-sub">Baby &amp; Gear • Furniture</span>
         </div>
@@ -2585,6 +2602,7 @@
     const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item"];
     let currentView = "home";
     function navigateTo(view) {
+      const kwFromDetail = currentView === "baby-item" || currentView === "furniture-item";
       if (DIRCAT_BY_ID[view]) { openDirCat(DIRCAT_BY_ID[view]); return; }
       if (view === "furniture" || view === "baby") {
         const fromDetail = currentView === "baby-item" || currentView === "furniture-item";
@@ -2610,6 +2628,10 @@
       }
       if (view === "cars") showCarsGrid();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (view === "baby" && !kwFromDetail) {
+        const kwKbOv = document.getElementById("kbTransitionOverlay");
+        if (!kwKbOv || !kwKbOv.classList.contains("is-active")) setTimeout(() => { if (window.playIconIntro) window.playIconIntro(); }, 90);
+      }
     }
 
     document.getElementById("btn-back").addEventListener("click", () => {
@@ -4655,5 +4677,45 @@ updateCaret();
 })();
   
   </script>
+
+<script>
+window.playIconIntro = function() {
+  var target = document.getElementById('brandIcon');
+  var ov = document.getElementById('kwIntro');
+  if (!target || !ov) return;
+  var stage = ov.querySelector('.kw-intro-stage');
+  var glass = ov.querySelector('.kw-intro-glass');
+  var flat = ov.querySelector('.kw-intro-flat');
+  stage.getAnimations().forEach(function(a){ a.cancel(); });
+  glass.getAnimations().forEach(function(a){ a.cancel(); });
+  flat.getAnimations().forEach(function(a){ a.cancel(); });
+  ov.classList.remove('playing'); void ov.offsetWidth; ov.classList.add('playing');
+  ov.style.display = 'flex';
+  target.style.opacity = '0';
+  var done = false;
+  function finish() { if (done) return; done = true; ov.style.display = 'none'; ov.classList.remove('playing'); target.style.opacity = '1'; }
+  stage.animate([
+    { transform: 'scale(.7)', opacity: 0 },
+    { transform: 'scale(1.045)', opacity: 1, offset: .55 },
+    { transform: 'scale(1)', opacity: 1 }
+  ], { duration: 950, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+  setTimeout(function() {
+    var s = stage.getBoundingClientRect(), b = target.getBoundingClientRect();
+    if (!s.width || !b.width) { finish(); return; }
+    var dx = (b.left + b.width / 2) - (s.left + s.width / 2);
+    var dy = (b.top + b.height / 2) - (s.top + s.height / 2);
+    var sc = b.width / s.width;
+    var fly = stage.animate([
+      { transform: 'translate(0px,0px) scale(1)' },
+      { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' }
+    ], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+    glass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 430, fill: 'forwards' });
+    flat.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 430, fill: 'forwards' });
+    fly.onfinish = finish;
+    setTimeout(finish, 750);
+  }, 1020);
+  setTimeout(finish, 2400);
+};
+</script>
 </body>
 </html>
