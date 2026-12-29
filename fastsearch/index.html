@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Fast Search v2 — Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root{
+    --base:#f8fafc;
+    --card:rgba(255,255,255,0.80);
+    --card-solid:#ffffff;
+    --border:1px solid rgba(15,23,42,0.08);
+    --text:#0f172a;
+    --muted:#64748b;
+    --accent:#2563eb;
+    --accent2:#db2777;
+    --chip-bg:rgba(15,23,42,0.05);
+    --input-bg:rgba(255,255,255,0.9);
+    --shadow:0 8px 32px rgba(15,23,42,0.08);
+    --red:#dc2626;
+    --red-bg:rgba(220,38,38,0.10);
+    --green:#15803d;
+    --green-bg:rgba(21,128,61,0.12);
+    --gold:#b45309;
+    --gold-bg:rgba(180,83,9,0.12);
+    --nav-bg:rgba(255,255,255,0.85);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --base:#0b1220;
+      --card:rgba(15,23,42,0.75);
+      --card-solid:#111c33;
+      --border:1px solid rgba(255,255,255,0.10);
+      --text:#f1f5f9;
+      --muted:#94a3b8;
+      --chip-bg:rgba(255,255,255,0.07);
+      --input-bg:rgba(255,255,255,0.06);
+      --shadow:0 8px 32px rgba(0,0,0,0.45);
+      --red-bg:rgba(220,38,38,0.22);
+      --green-bg:rgba(21,128,61,0.25);
+      --gold-bg:rgba(180,83,9,0.25);
+      --nav-bg:rgba(11,18,32,0.88);
+    }
+  }
+  :root[data-theme="dark"]{
+    --base:#0b1220;
+    --card:rgba(15,23,42,0.75);
+    --card-solid:#111c33;
+    --border:1px solid rgba(255,255,255,0.10);
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --chip-bg:rgba(255,255,255,0.07);
+    --input-bg:rgba(255,255,255,0.06);
+    --shadow:0 8px 32px rgba(0,0,0,0.45);
+    --red-bg:rgba(220,38,38,0.22);
+    --green-bg:rgba(21,128,61,0.25);
+    --gold-bg:rgba(180,83,9,0.25);
+    --nav-bg:rgba(11,18,32,0.88);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 15% -5%, rgba(37,99,235,0.14), transparent 60%),
+      radial-gradient(800px 500px at 90% 0%, rgba(219,39,119,0.10), transparent 60%),
+      var(--base);
+    color:var(--text);
+    min-height:100vh;
+    padding-bottom:96px;
+    transition:background .2s ease,color .2s ease;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:24px; }
+  @media (max-width:640px){ .wrap{ padding:16px; } }
+
+  /* ---------- header ---------- */
+  .topbar{ display:flex; justify-content:space-between; align-items:center; height:64px; }
+  .addr-pill{
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    background:var(--card); border:var(--border); border-radius:999px;
+    padding:9px 16px 9px 10px; font-size:14px; font-weight:600; color:var(--text);
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    box-shadow:var(--shadow); transition:all .2s ease; max-width:70vw;
+  }
+  .addr-pill .pin{
+    width:28px; height:28px; border-radius:50%; flex:0 0 auto;
+    background:var(--chip-bg); display:flex; align-items:center; justify-content:center;
+  }
+  .addr-pill .pin svg{ width:16px; height:16px; fill:var(--muted); }
+  .addr-pill.alert .pin{ background:var(--red); }
+  .addr-pill.alert .pin svg{ fill:#fff; }
+  .addr-pill.alert{ color:var(--red); }
+  .addr-pill span.label{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bell{
+    width:44px; height:44px; border-radius:50%; cursor:pointer; flex:0 0 auto;
+    background:var(--card); border:var(--border); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); transition:all .2s ease;
+  }
+  .bell svg{ width:20px; height:20px; fill:var(--muted); }
+  .brand{ text-align:center; margin:6px 0 2px; font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700; }
+  h1.title{ text-align:center; font-size:clamp(42px,7vw,64px); font-weight:800; letter-spacing:-0.02em; line-height:1.05; }
+  h1.title .fast{ background:linear-gradient(92deg,#2563eb 0%,#7c3aed 45%,#db2777 80%,#f97316 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tagline{ text-align:center; color:var(--muted); font-size:16px; margin:8px auto 22px; max-width:560px; }
+  .preview-note{
+    text-align:center; font-size:12.5px; font-weight:700; color:var(--gold);
+    background:var(--gold-bg); border-radius:999px; padding:5px 14px;
+    width:fit-content; margin:0 auto 18px;
+  }
+
+  /* ---------- search ---------- */
+  .search-shell{ position:relative; max-width:820px; margin:0 auto; }
+  .searchbar{
+    display:flex; align-items:center; gap:8px; height:56px; border-radius:999px;
+    background:var(--input-bg); border:var(--border); box-shadow:var(--shadow);
+    padding:6px 6px 6px 20px; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  }
+  .searchbar svg.mag{ width:20px; height:20px; fill:var(--muted); flex:0 0 auto; }
+  .searchbar input{
+    flex:1; border:none; outline:none; background:transparent; min-width:0;
+    font-size:17px; color:var(--text);
+  }
+  .searchbar input::placeholder{ color:var(--muted); }
+  .searchbar .icon-btn{ background:none; border:none; cursor:pointer; padding:6px; display:flex; }
+  .searchbar .icon-btn svg{ width:21px; height:21px; fill:var(--muted); }
+  .search-btn{
+    background:var(--accent); color:#fff; border:none; cursor:pointer;
+    height:44px; padding:0 26px; border-radius:999px; font-size:16px; font-weight:700;
+    transition:opacity .2s ease;
+  }
+  .search-btn:hover{ opacity:.88; }
+  .suggest{
+    position:absolute; left:0; right:0; top:calc(100% + 8px); z-index:40;
+    background:var(--card); border:var(--border); border-radius:18px; box-shadow:var(--shadow);
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    overflow:hidden; display:none;
+  }
+  .suggest.open{ display:block; }
+  .suggest button{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:none; border:none; cursor:pointer; padding:13px 18px;
+    font-size:15.5px; color:var(--text); transition:background .15s ease;
+  }
+  .suggest button:hover{ background:var(--chip-bg); }
+  .suggest button svg{ width:16px; height:16px; fill:var(--muted); flex:0 0 auto; }
+  .suggest .ai-tag{ margin-left:auto; font-size:11px; font-weight:700; color:var(--muted); letter-spacing:.06em; }
+
+  /* ---------- gate banner ---------- */
+  .gate{
+    display:none; max-width:820px; margin:14px auto 0; cursor:pointer;
+    background:var(--red-bg); color:var(--red); border:1px solid rgba(220,38,38,0.35);
+    border-radius:14px; padding:12px 18px; font-weight:700; font-size:15px;
+    align-items:center; gap:10px; justify-content:center; text-align:center;
+  }
+  .gate.show{ display:flex; }
+  .gate svg{ width:18px; height:18px; fill:var(--red); flex:0 0 auto; }
+
+  /* ---------- chips ---------- */
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; max-width:900px; margin:16px auto 0; }
+  .chip{
+    border:var(--border); background:var(--card); color:var(--text); cursor:pointer;
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border-radius:999px; padding:8px 15px; font-size:14px; font-weight:600;
+    display:inline-flex; align-items:center; gap:7px; transition:all .15s ease;
+  }
+  .chip .dot{ width:10px; height:10px; border-radius:50%; flex:0 0 auto; }
+  .chip.active{ background:#0f172a; color:#fff; border-color:#0f172a; }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .chip.active{ background:#f1f5f9; color:#0f172a; border-color:#f1f5f9; } }
+  :root[data-theme="dark"] .chip.active{ background:#f1f5f9; color:#0f172a; border-color:#f1f5f9; }
+
+  /* ---------- dock ---------- */
+  .dock{ display:grid; grid-template-columns:repeat(5,1fr); gap:12px; max-width:900px; margin:22px auto 0; }
+  @media (max-width:640px){ .dock{ gap:8px; } }
+  .dock-btn{
+    background:var(--card); border:var(--border); border-radius:20px; cursor:pointer;
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:var(--shadow);
+    padding:18px 6px 14px; display:flex; flex-direction:column; align-items:center; gap:7px;
+    color:var(--text); transition:transform .15s ease;
+  }
+  .dock-btn:hover{ transform:translateY(-2px); }
+  .dock-btn svg{ width:27px; height:27px; fill:var(--muted); }
+  .dock-btn .d-name{ font-size:15px; font-weight:700; line-height:1.1; text-align:center; }
+  .dock-btn .d-sub{ font-size:10.5px; font-weight:700; letter-spacing:.09em; color:var(--muted); text-transform:uppercase; text-align:center; }
+  .dock-btn.alert svg{ fill:var(--red); }
+  .dock-btn.alert .d-name{ color:var(--red); }
+  .dock-btn.alert{ border-color:rgba(220,38,38,0.45); }
+
+  /* ---------- results ---------- */
+  .results-head{ max-width:1180px; margin:30px auto 0; display:none; }
+  .results-head.show{ display:block; }
+  .results-head h2{ font-size:20px; font-weight:800; }
+  .results-head p{ color:var(--muted); font-size:14px; margin-top:3px; }
+  .grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:16px; display:none;
+  }
+  .grid.show{ display:grid; }
+  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+  .card{
+    background:var(--card); border:var(--border); border-radius:22px; box-shadow:var(--shadow);
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    padding:18px; display:flex; flex-direction:column; gap:12px;
+  }
+  .card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .box-badge{ font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  .store-name{ font-size:16.5px; font-weight:800; margin-top:2px; }
+  .store-origin{ font-size:13px; color:var(--muted); }
+  .status-pill{ font-size:11.5px; font-weight:700; border-radius:999px; padding:5px 11px; white-space:nowrap; background:var(--gold-bg); color:var(--gold); }
+  .status-pill.ok{ background:var(--green-bg); color:var(--green); }
+  .img-frame{
+    background:#ffffff; border:1px solid rgba(15,23,42,0.08); border-radius:16px;
+    aspect-ratio:4/3; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;
+  }
+  .img-frame svg{ width:78%; height:78%; }
+  .verified-pill{
+    align-self:flex-start; font-size:12px; font-weight:700; color:var(--muted);
+    background:var(--chip-bg); border-radius:999px; padding:4px 12px;
+  }
+  .p-title{ font-size:17px; font-weight:800; line-height:1.25; }
+  .p-specs{ font-size:13.5px; color:var(--muted); margin-top:3px; }
+  .price-row{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:auto; }
+  .price{ font-size:21px; font-weight:800; }
+  .eta{ font-size:12.5px; font-weight:700; margin-top:4px; display:inline-block; border-radius:999px; padding:4px 11px; background:var(--chip-bg); color:var(--text); }
+  .eta.green{ background:var(--green-bg); color:var(--green); }
+  .checkout{
+    background:#0f172a; color:#fff; border:none; cursor:pointer; border-radius:999px;
+    padding:12px 24px; font-size:15px; font-weight:700; transition:opacity .2s ease; white-space:nowrap;
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .checkout{ background:#f1f5f9; color:#0f172a; } }
+  :root[data-theme="dark"] .checkout{ background:#f1f5f9; color:#0f172a; }
+  .checkout:hover{ opacity:.85; }
+  /* loading state */
+  .loading-box{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:26px 0 8px; }
+  .count-ring{
+    width:86px; height:86px; border-radius:50%; position:relative;
+    display:flex; align-items:center; justify-content:center;
+    font-size:34px; font-weight:800;
+  }
+  .count-ring::before{
+    content:""; position:absolute; inset:0; border-radius:50%;
+    border:4px solid var(--chip-bg); border-top-color:var(--accent);
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .loading-box .l-title{ font-weight:700; font-size:15.5px; text-align:center; }
+  .loading-box .l-sub{ color:var(--muted); font-size:13px; text-align:center; }
+  .skeleton{ height:14px; border-radius:7px; background:var(--chip-bg); width:70%; }
+  .hidden{ display:none !important; }
+  .empty-hint{
+    max-width:820px; margin:34px auto 0; text-align:center; color:var(--muted);
+    background:var(--card); border:var(--border); border-radius:20px; padding:26px 20px;
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); box-shadow:var(--shadow);
+  }
+  .empty-hint strong{ color:var(--text); display:block; font-size:16.5px; margin-bottom:5px; }
+
+  /* ---------- slide-overs & modal ---------- */
+  .scrim{
+    position:fixed; inset:0; background:rgba(2,6,17,0.45); z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  .scrim.show{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:fixed; top:0; right:0; height:100dvh; width:min(400px,92vw); z-index:70;
+    background:var(--card-solid); border-left:var(--border); box-shadow:-12px 0 40px rgba(0,0,0,0.25);
+    transform:translateX(105%); transition:transform .2s ease; padding:22px; overflow-y:auto;
+  }
+  .sheet.show{ transform:translateX(0); }
+  .sheet h3{ font-size:19px; font-weight:800; display:flex; align-items:center; justify-content:space-between; }
+  .sheet .close-x{ background:var(--chip-bg); border:none; width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:16px; color:var(--text); }
+  .sheet .sub{ color:var(--muted); font-size:13.5px; margin:6px 0 16px; }
+  .hist-item{
+    display:flex; align-items:center; gap:10px; padding:12px 6px; border-bottom:1px solid var(--chip-bg);
+  }
+  .hist-item .q{ flex:1; font-weight:600; font-size:15px; cursor:pointer; }
+  .hist-item .when{ font-size:12px; color:var(--muted); }
+  .hist-item .del{ background:none; border:none; cursor:pointer; color:var(--red); font-size:17px; padding:4px 8px; }
+  .sheet .wide-btn{
+    width:100%; margin-top:16px; padding:13px; border-radius:14px; border:var(--border);
+    background:var(--card); color:var(--text); font-weight:700; font-size:15px; cursor:pointer;
+  }
+  .sheet .wide-btn.danger{ color:var(--red); }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:13px; font-weight:700; margin-bottom:6px; }
+  .field input,.field select{
+    width:100%; padding:12px 14px; border-radius:12px; border:var(--border);
+    background:var(--input-bg); color:var(--text); font-size:15px; outline:none;
+  }
+  .toggle-row{ display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(--chip-bg); }
+  .toggle-row .t-label{ font-weight:600; font-size:15px; }
+  .toggle-row .t-sub{ font-size:12.5px; color:var(--muted); }
+  .switch{ position:relative; width:50px; height:28px; flex:0 0 auto; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .switch .track{ position:absolute; inset:0; border-radius:999px; background:var(--chip-bg); transition:background .15s ease; cursor:pointer; }
+  .switch .track::after{ content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:#fff; top:3px; left:3px; transition:left .15s ease; box-shadow:0 1px 4px rgba(0,0,0,0.3); }
+  .switch input:checked + .track{ background:var(--accent); }
+  .switch input:checked + .track::after{ left:25px; }
+  .modal{
+    position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; padding:18px;
+  }
+  .modal.show{ display:flex; }
+  .modal-box{
+    background:var(--card-solid); border:var(--border); border-radius:24px; box-shadow:var(--shadow);
+    width:min(460px,100%); padding:26px; max-height:90dvh; overflow-y:auto;
+  }
+  .modal-box h3{ font-size:20px; font-weight:800; margin-bottom:4px; }
+  .modal-box .sub{ color:var(--muted); font-size:14px; margin-bottom:18px; }
+  .modal-actions{ display:flex; gap:10px; margin-top:6px; }
+  .btn-primary{ flex:1; background:var(--accent); color:#fff; border:none; border-radius:14px; padding:14px; font-size:15.5px; font-weight:700; cursor:pointer; }
+  .btn-ghost{ flex:1; background:var(--chip-bg); color:var(--text); border:none; border-radius:14px; padding:14px; font-size:15.5px; font-weight:700; cursor:pointer; }
+  .stripe-box{
+    border:var(--border); border-radius:16px; padding:16px; background:var(--chip-bg); font-size:14px; line-height:1.55;
+  }
+  .stripe-box strong{ display:block; font-size:15.5px; margin-bottom:4px; }
+
+  .store-link{ font-size:13.5px; font-weight:700; color:var(--accent); text-decoration:none; }
+  .store-link:hover{ text-decoration:underline; }
+
+  /* ---------- fs4 additions: avatar, size row, save, detail ---------- */
+  .top-actions{ display:flex; gap:10px; align-items:center; }
+  .avatar-btn{
+    width:44px; height:44px; border-radius:50%; cursor:pointer; flex:0 0 auto;
+    background:linear-gradient(135deg,#2563eb,#7c3aed 55%,#db2777); color:#fff; border:none;
+    font-weight:800; font-size:14px; letter-spacing:.03em; box-shadow:var(--shadow);
+  }
+  .size-label{ align-self:center; font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  .card-actions{ display:flex; gap:8px; align-items:center; }
+  .save-btn{
+    background:var(--chip-bg); color:var(--text); border:var(--border); cursor:pointer;
+    border-radius:999px; padding:12px 18px; font-size:14.5px; font-weight:700; white-space:nowrap;
+    transition:all .15s ease;
+  }
+  .save-btn.saved{ background:var(--green-bg); color:var(--green); }
+  .kv{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-bottom:1px solid var(--chip-bg); font-size:14.5px; }
+  .kv .k{ color:var(--muted); font-weight:600; }
+  .kv .v{ font-weight:700; text-align:right; }
+
+  .store-link{ font-size:13.5px; font-weight:700; color:var(--accent); text-decoration:none; }
+  .store-link:hover{ text-decoration:underline; }
+
+  .store-link{ font-size:13.5px; font-weight:700; color:var(--accent); text-decoration:none; }
+  .store-link:hover{ text-decoration:underline; }
+
+  /* ---------- bottom nav ---------- */
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background:var(--nav-bg); border-top:var(--border);
+    backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    display:flex; justify-content:space-around; padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  }
+  .nav-btn{ background:none; border:none; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; color:var(--muted); font-size:12px; font-weight:600; padding:4px 14px; border-radius:14px; }
+  .nav-btn svg{ width:23px; height:23px; fill:currentColor; }
+  .nav-btn.active{ color:var(--accent); }
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:104px; transform:translateX(-50%) translateY(20px);
+    background:#0f172a; color:#fff; padding:13px 20px; border-radius:14px; font-size:14.5px; font-weight:600;
+    box-shadow:0 12px 34px rgba(0,0,0,0.35); z-index:100; opacity:0; pointer-events:none;
+    transition:all .2s ease; max-width:min(520px,92vw); text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- header -->
+  <div class="topbar">
+    <button class="addr-pill alert" id="addrPill" type="button">
+      <span class="pin"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
+      <span class="label" id="addrPillLabel">Confirm address</span>
+    </button>
+    <div class="top-actions">
+      <button class="bell" id="bellBtn" type="button" aria-label="Notifications">
+        <svg viewBox="0 0 24 24"><path d="M12 22a2.4 2.4 0 0 0 2.4-2.4H9.6A2.4 2.4 0 0 0 12 22zm7-5.3v1.3H5v-1.3l2-2.7V9a5 5 0 0 1 4-4.9V3.5a1 1 0 1 1 2 0v.6a5 5 0 0 1 4 4.9v5l2 2.7z"/></svg>
+      </button>
+      <button class="avatar-btn" id="avatarBtn" type="button" aria-label="Device and settings">KW</button>
+    </div>
+  </div>
+
+  <div class="brand">KosherWeb</div>
+  <h1 class="title"><span class="fast">Fast</span> Search</h1>
+  <p class="tagline">Type what you want to buy. Watch it search store by store — then see the best price.</p>
+  <div class="preview-note">PREVIEW — real prices checked Dec 28, 2026 · live search connects Jan 1</div>
+
+  <!-- search -->
+  <div class="search-shell">
+    <form class="searchbar" id="searchForm" autocomplete="off">
+      <svg class="mag" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+      <input id="searchInput" type="text" placeholder="Search" aria-label="Search">
+      <button class="icon-btn" type="button" id="micBtn" aria-label="Voice search"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1A7 7 0 0 0 19 12h-2z"/></svg></button>
+      <button class="icon-btn" type="button" id="camBtn" aria-label="Search by photo"><svg viewBox="0 0 24 24"><path d="M9 3L7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg></button>
+      <button class="search-btn" type="submit">Search</button>
+    </form>
+    <div class="suggest" id="suggestBox"></div>
+  </div>
+
+  <!-- address gate -->
+  <div class="gate" id="gateBanner" role="alert">
+    <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+    <span>Please confirm your mailing address first.</span>
+  </div>
+
+  <!-- chips -->
+  <div class="chips" id="chipRow">
+    <button class="chip" type="button" data-color="Red"><span class="dot" style="background:#ef4444"></span>Red</button>
+    <button class="chip" type="button" data-color="Blue"><span class="dot" style="background:#3b82f6"></span>Blue</button>
+    <button class="chip" type="button" data-color="Green"><span class="dot" style="background:#22c55e"></span>Green</button>
+    <button class="chip" type="button" data-color="Orange"><span class="dot" style="background:#f97316"></span>Orange</button>
+    <button class="chip" type="button" data-color="Gray"><span class="dot" style="background:#9ca3af"></span>Gray</button>
+    <button class="chip" type="button" id="customColorBtn">+ Type Custom</button>
+    <button class="chip active" type="button" id="skipColorBtn">Skip</button>
+    <button class="chip active" type="button" data-filter="all">All Results</button>
+    <button class="chip" type="button" data-filter="instock">In Stock</button>
+    <button class="chip" type="button" data-filter="under50">Under $50</button>
+    <button class="chip" type="button" data-filter="pickup">Local Pickup</button>
+    <button class="chip" type="button" data-filter="sameday">Same-Day</button>
+    <button class="chip" type="button" data-filter="kosher">Kosher Certified</button>
+  </div>
+  <div class="chips" id="sizeRow" style="margin-top:10px;">
+    <span class="size-label">Size</span>
+    <button class="chip" type="button" data-size="Small">Small</button>
+    <button class="chip" type="button" data-size="Medium">Medium</button>
+    <button class="chip" type="button" data-size="Large">Large</button>
+    <button class="chip" type="button" data-size="XL">XL</button>
+    <button class="chip active" type="button" id="skipSizeBtn">Any size</button>
+  </div>
+
+  <!-- dock -->
+  <div class="dock">
+    <button class="dock-btn" type="button" id="dockHistory">
+      <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 8.9 10h-2.2A7 7 0 1 1 13 5v4.3l5.2-5.2L13 3zm0 5v5l4.3 2.5.8-1.3-3.1-1.8V8h-2z" transform="scale(-1,1) translate(-24,0)"/></svg>
+      <span class="d-name">History</span><span class="d-sub">30-Day</span>
+    </button>
+    <button class="dock-btn alert" type="button" id="dockAddress">
+      <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      <span class="d-name">Address</span><span class="d-sub">Mailing</span>
+    </button>
+    <button class="dock-btn" type="button" id="dockCards">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4v-6h16v6zM4 8h16v2H4z"/></svg>
+      <span class="d-name">Cards</span><span class="d-sub">Payment</span>
+    </button>
+    <button class="dock-btn" type="button" id="dockFilters">
+      <svg viewBox="0 0 24 24"><path d="M3 5h2.2l3.3 4.2v5.3l3 2v-7.3L14.8 5H21V3H3v2zm14 6h4v2h-4zM15 15h6v2h-6z"/></svg>
+      <span class="d-name">Filters</span><span class="d-sub">Search</span>
+    </button>
+    <button class="dock-btn" type="button" id="dockSettings">
+      <svg viewBox="0 0 24 24"><path d="M19.1 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.6 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.1 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z" transform="scale(0.92) translate(1,1)"/></svg>
+      <span class="d-name">Settings</span><span class="d-sub">Account</span>
+    </button>
+  </div>
+
+  <!-- results -->
+  <div class="empty-hint" id="emptyHint">
+    <strong>Try a checked search</strong>
+    Type “t-shirt”, “headphones”, “backpack”, “sneakers”, “jeans”, “watch”, “sunglasses” or “coffee maker” above and press Search to see real prices checked today (Dec 28, 2026).
+  </div>
+
+  <div class="results-head" id="resultsHead">
+    <h2 id="resultsTitle">Results</h2>
+    <p>Real prices checked Dec 28, 2026 — live search connects when the back end returns (Jan 1).</p>
+  </div>
+  <div class="grid" id="resultsGrid"></div>
+
+</div>
+
+<!-- bottom nav -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" type="button" id="navHome"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3l9-8z"/></svg>Home</button>
+  <button class="nav-btn" type="button" id="navSaved"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Saved</button>
+  <button class="nav-btn" type="button" id="navSearches"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>Searches</button>
+  <button class="nav-btn" type="button" id="navProfile"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>Profile</button>
+</nav>
+
+<!-- scrim -->
+<div class="scrim" id="scrim"></div>
+
+<!-- history sheet -->
+<aside class="sheet" id="historySheet" aria-hidden="true">
+  <h3>Search history <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">Last 30 days, saved on this device only. Repeated searches are kept once.</p>
+  <div id="historyList"></div>
+  <button class="wide-btn danger" type="button" id="clearHistoryBtn">Clear all history</button>
+</aside>
+
+<!-- saved sheet -->
+<aside class="sheet" id="savedSheet" aria-hidden="true">
+  <h3>Saved items <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">Saved on this device only. Tap an item to see its details.</p>
+  <div id="savedList"></div>
+</aside>
+
+<!-- cards sheet -->
+<aside class="sheet" id="cardsSheet" aria-hidden="true">
+  <h3>Cards &amp; payment <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">How payment works on Fast Search.</p>
+  <div class="stripe-box">
+    <strong>Payments run through Stripe’s secure hosted page.</strong>
+    Your card numbers are never typed into this app and are never stored on this tablet or on our back end. When you check out, you are taken to Stripe’s own secure page to pay.
+  </div>
+  <button class="wide-btn" type="button" id="stripeBtn">Open Stripe secure checkout (demo)</button>
+  <p class="sub" style="margin-top:14px;">In this preview the button does not open a real page — checkout switches on when the back end goes live.</p>
+</aside>
+
+<!-- filters sheet -->
+<aside class="sheet" id="filtersSheet" aria-hidden="true">
+  <h3>Filter settings <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">Saved on this device. Applied to the checked results in this preview.</p>
+  <div class="toggle-row"><div><div class="t-label">In Stock only</div><div class="t-sub">Hide items that are out of stock</div></div><label class="switch"><input type="checkbox" id="fInStock"><span class="track"></span></label></div>
+  <div class="toggle-row"><div><div class="t-label">Kosher Certified only</div><div class="t-sub">Only kosher-certified results</div></div><label class="switch"><input type="checkbox" id="fKosher"><span class="track"></span></label></div>
+  <div class="toggle-row"><div><div class="t-label">Local Pickup</div><div class="t-sub">Prefer stores with local pickup</div></div><label class="switch"><input type="checkbox" id="fPickup"><span class="track"></span></label></div>
+  <div class="field" style="margin-top:16px;">
+    <label for="fPriceCap">Price cap</label>
+    <select id="fPriceCap">
+      <option value="0">No cap</option>
+      <option value="25">Under $25</option>
+      <option value="50">Under $50</option>
+      <option value="100">Under $100</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="fBrand">Preferred brand (optional)</label>
+    <input id="fBrand" type="text" placeholder="e.g. Classic Wear">
+  </div>
+  <button class="wide-btn" type="button" id="saveFiltersBtn">Save filters</button>
+</aside>
+
+<!-- settings sheet -->
+<aside class="sheet" id="settingsSheet" aria-hidden="true">
+  <h3>App settings <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">Device and display preferences for this tablet.</p>
+  <div class="field">
+    <label for="sTheme">Display mode</label>
+    <select id="sTheme">
+      <option value="device">Follow device (dark at night)</option>
+      <option value="light">Light always</option>
+      <option value="dark">Dark always</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Device ID</label>
+    <input id="sDeviceId" type="text" readonly>
+  </div>
+  <p class="sub">Your searches, address, filters and history are kept separate per device ID and never mix with another tablet.</p>
+  <button class="wide-btn danger" type="button" id="clearSessionBtn">Clear this device’s saved data</button>
+</aside>
+
+<!-- product detail modal -->
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal-box">
+    <h3 id="dTitle">Item</h3>
+    <p class="sub" id="dStore"></p>
+    <div class="img-frame" id="dFrame" style="margin-bottom:12px;"></div>
+    <div id="dRows"></div>
+    <div class="modal-actions" style="margin-top:14px;">
+      <button class="btn-ghost" type="button" id="dSaveBtn">Save item</button>
+      <button class="btn-primary" type="button" id="dCheckoutBtn">Checkout</button>
+    </div>
+    <div class="modal-actions">
+      <a class="store-link" id="dStoreLink" target="_blank" rel="noopener" style="align-self:center;">View at store ↗</a>
+      <button class="btn-ghost" type="button" id="dCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- address modal -->
+<div class="modal" id="addressModal" aria-hidden="true">
+  <div class="modal-box">
+    <h3>Confirm your mailing address</h3>
+    <p class="sub">Shipping prices and delivery times are calculated for this address. Saved on this device only.</p>
+    <form id="addressForm">
+      <div class="field"><label for="aName">Full name</label><input id="aName" type="text" required placeholder="Your name"></div>
+      <div class="field"><label for="aStreet">Street address</label><input id="aStreet" type="text" required placeholder="123 Main Street"></div>
+      <div class="field"><label for="aCity">City</label><input id="aCity" type="text" required placeholder="Monsey"></div>
+      <div class="field"><label for="aZip">ZIP code</label><input id="aZip" type="text" required inputmode="numeric" placeholder="10952"></div>
+      <div class="modal-actions">
+        <button class="btn-ghost" type="button" id="addrCancel">Not now</button>
+        <button class="btn-primary" type="submit">Confirm address</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var LS = {
+    addr: "fs2_address_v1",
+    hist: "fs2_history_v1",
+    filters: "fs2_filters_v1",
+    theme: "fs2_theme_v1",
+    device: "fs2_device_v1"
+  };
+  function load(key, fallback){ try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e){ return fallback; } }
+  function save(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+
+  /* ---------- device id ---------- */
+  var deviceId = load(LS.device, null);
+  if(!deviceId){
+    deviceId = "KW-" + Math.random().toString(36).slice(2,8).toUpperCase();
+    save(LS.device, deviceId);
+  }
+  $("sDeviceId").value = deviceId;
+
+  /* ---------- toast ---------- */
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3400);
+  }
+
+  /* ---------- theme ---------- */
+  function applyTheme(mode){
+    if(mode === "dark") document.documentElement.setAttribute("data-theme","dark");
+    else if(mode === "light") document.documentElement.setAttribute("data-theme","light");
+    else document.documentElement.removeAttribute("data-theme");
+  }
+  var themeMode = load(LS.theme, "device");
+  $("sTheme").value = themeMode;
+  applyTheme(themeMode);
+  $("sTheme").addEventListener("change", function(){
+    themeMode = this.value; save(LS.theme, themeMode); applyTheme(themeMode);
+    toast(themeMode === "device" ? "Display follows this device." : "Display set to " + themeMode + ".");
+  });
+
+  /* ---------- sheets ---------- */
+  var sheets = ["historySheet","cardsSheet","filtersSheet","settingsSheet","savedSheet"];
+  function openSheet(id){
+    closeSheets();
+    $("scrim").classList.add("show");
+    $(id).classList.add("show"); $(id).setAttribute("aria-hidden","false");
+  }
+  function closeSheets(){
+    $("scrim").classList.remove("show");
+    sheets.forEach(function(id){ $(id).classList.remove("show"); $(id).setAttribute("aria-hidden","true"); });
+  }
+  $("scrim").addEventListener("click", closeSheets);
+  document.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", closeSheets); });
+
+  /* ---------- address gate ---------- */
+  var pendingSearch = null;
+  function getAddress(){ return load(LS.addr, null); }
+  function refreshAddressUI(){
+    var a = getAddress();
+    var pill = $("addrPill"), dock = $("dockAddress");
+    if(a){
+      pill.classList.remove("alert"); dock.classList.remove("alert");
+      $("addrPillLabel").textContent = a.street + ", " + a.zip;
+      $("gateBanner").classList.remove("show");
+    } else {
+      pill.classList.add("alert"); dock.classList.add("alert");
+      $("addrPillLabel").textContent = "Confirm address";
+    }
+  }
+  function triggerGate(query){
+    if(getAddress()) return false;
+    $("gateBanner").classList.add("show");
+    $("dockAddress").classList.add("alert");
+    $("addrPill").classList.add("alert");
+    if(query) pendingSearch = query;
+    return true;
+  }
+  function openAddressModal(){
+    var a = getAddress();
+    if(a){ $("aName").value = a.name||""; $("aStreet").value = a.street||""; $("aCity").value = a.city||""; $("aZip").value = a.zip||""; }
+    $("addressModal").classList.add("show"); $("addressModal").setAttribute("aria-hidden","false");
+  }
+  function closeAddressModal(){ $("addressModal").classList.remove("show"); $("addressModal").setAttribute("aria-hidden","true"); }
+  $("addrPill").addEventListener("click", openAddressModal);
+  $("dockAddress").addEventListener("click", openAddressModal);
+  $("gateBanner").addEventListener("click", openAddressModal);
+  $("addrCancel").addEventListener("click", closeAddressModal);
+  $("addressForm").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var a = { name: $("aName").value.trim(), street: $("aStreet").value.trim(), city: $("aCity").value.trim(), zip: $("aZip").value.trim() };
+    if(!a.name || !a.street || !a.city || !a.zip){ toast("Please fill in the full address."); return; }
+    save(LS.addr, a);
+    closeAddressModal(); refreshAddressUI();
+    toast("Address confirmed — recalculating shipping for all 4 boxes.");
+    if(pendingSearch){ var q = pendingSearch; pendingSearch = null; runSearch(q); }
+    else if(lastQuery){ runSearch(lastQuery); }
+  });
+
+  /* ---------- history ---------- */
+  var DAY = 24*60*60*1000;
+  function getHistory(){
+    var h = load(LS.hist, []);
+    var cutoff = Date.now() - 30*DAY;
+    var pruned = h.filter(function(x){ return x.ts >= cutoff; });
+    if(pruned.length !== h.length) save(LS.hist, pruned);
+    return pruned;
+  }
+  function addHistory(q){
+    var h = getHistory();
+    var key = q.toLowerCase();
+    h = h.filter(function(x){ return x.q.toLowerCase() !== key; });
+    h.unshift({ q: q, ts: Date.now() });
+    save(LS.hist, h);
+  }
+  function renderHistory(){
+    var h = getHistory();
+    var box = $("historyList");
+    if(!h.length){ box.innerHTML = '<p class="sub">No searches yet on this device.</p>'; return; }
+    box.innerHTML = "";
+    h.forEach(function(item){
+      var row = document.createElement("div"); row.className = "hist-item";
+      var d = new Date(item.ts);
+      var when = d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+      var q = document.createElement("span"); q.className = "q"; q.textContent = item.q;
+      q.addEventListener("click", function(){ closeSheets(); $("searchInput").value = item.q; submitSearch(item.q); });
+      var w = document.createElement("span"); w.className = "when"; w.textContent = when;
+      var del = document.createElement("button"); del.className = "del"; del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label","Remove");
+      del.addEventListener("click", function(){
+        var nh = getHistory().filter(function(x){ return !(x.q === item.q && x.ts === item.ts); });
+        save(LS.hist, nh); renderHistory();
+      });
+      row.appendChild(q); row.appendChild(w); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  $("dockHistory").addEventListener("click", function(){ renderHistory(); openSheet("historySheet"); });
+  $("clearHistoryBtn").addEventListener("click", function(){ save(LS.hist, []); renderHistory(); toast("Search history cleared on this device."); });
+
+  /* ---------- dock panels ---------- */
+  $("dockCards").addEventListener("click", function(){ openSheet("cardsSheet"); });
+  $("stripeBtn").addEventListener("click", function(){ toast("Demo only — checkout opens Stripe’s secure hosted page once the back end is live."); });
+  $("dockFilters").addEventListener("click", function(){ openSheet("filtersSheet"); });
+  $("dockSettings").addEventListener("click", function(){ openSheet("settingsSheet"); });
+  $("bellBtn").addEventListener("click", function(){ toast("No new notifications in this preview."); });
+  $("micBtn").addEventListener("click", function(){ toast("Voice search is not part of this preview."); });
+  $("camBtn").addEventListener("click", function(){ toast("Photo search is not part of this preview."); });
+  document.querySelectorAll("[data-navsoon]").forEach(function(b){
+    b.addEventListener("click", function(){ toast(b.getAttribute("data-navsoon") + " is not built in this preview."); });
+  });
+  $("navHome").addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
+  $("navSaved").addEventListener("click", function(){ renderSaved(); openSheet("savedSheet"); });
+  $("navSearches").addEventListener("click", function(){ renderHistory(); openSheet("historySheet"); });
+  $("navProfile").addEventListener("click", function(){ openSheet("settingsSheet"); });
+  $("avatarBtn").addEventListener("click", function(){ openSheet("settingsSheet"); });
+
+  /* ---------- filters ---------- */
+  var filters = load(LS.filters, { inStock:false, kosher:false, pickup:false, priceCap:0, brand:"" });
+  $("fInStock").checked = !!filters.inStock;
+  $("fKosher").checked = !!filters.kosher;
+  $("fPickup").checked = !!filters.pickup;
+  $("fPriceCap").value = String(filters.priceCap || 0);
+  $("fBrand").value = filters.brand || "";
+  $("saveFiltersBtn").addEventListener("click", function(){
+    filters = { inStock: $("fInStock").checked, kosher: $("fKosher").checked, pickup: $("fPickup").checked, priceCap: parseInt($("fPriceCap").value,10)||0, brand: $("fBrand").value.trim() };
+    save(LS.filters, filters);
+    closeSheets(); toast("Filters saved on this device.");
+    if(lastQuery && getAddress()) runSearch(lastQuery);
+  });
+  $("clearSessionBtn").addEventListener("click", function(){
+    [LS.addr, LS.hist, LS.filters].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    closeSheets(); refreshAddressUI(); renderHistory();
+    toast("This device’s saved address, history and filters were cleared.");
+  });
+
+  /* ---------- chips ---------- */
+  var activeColor = "";
+  document.querySelectorAll("#chipRow .chip[data-color]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      document.querySelectorAll("#chipRow .chip[data-color]").forEach(function(c){ c.classList.remove("active"); });
+      $("skipColorBtn").classList.remove("active");
+      chip.classList.add("active");
+      activeColor = chip.getAttribute("data-color");
+      if(lastQuery && getAddress()) runSearch(lastQuery);
+    });
+  });
+  $("customColorBtn").addEventListener("click", function(){
+    var c = window.prompt("Type a color:");
+    if(c && c.trim()){
+      document.querySelectorAll("#chipRow .chip[data-color]").forEach(function(x){ x.classList.remove("active"); });
+      $("skipColorBtn").classList.remove("active");
+      activeColor = c.trim();
+      toast("Color set to " + activeColor + ".");
+      if(lastQuery && getAddress()) runSearch(lastQuery);
+    }
+  });
+  $("skipColorBtn").addEventListener("click", function(){
+    document.querySelectorAll("#chipRow .chip[data-color]").forEach(function(x){ x.classList.remove("active"); });
+    $("skipColorBtn").classList.add("active");
+    activeColor = "";
+    toast("Color filter skipped.");
+    if(lastQuery && getAddress()) runSearch(lastQuery);
+  });
+  document.querySelectorAll("#chipRow .chip[data-filter]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      if(chip.getAttribute("data-filter") === "all"){
+        document.querySelectorAll("#chipRow .chip[data-filter]").forEach(function(c){ c.classList.remove("active"); });
+        chip.classList.add("active");
+      } else {
+        chip.classList.toggle("active");
+        document.querySelector('#chipRow .chip[data-filter="all"]').classList.remove("active");
+      }
+      if(lastQuery && getAddress()) runSearch(lastQuery);
+    });
+  });
+  function activeFilters(){
+    var out = [];
+    document.querySelectorAll("#chipRow .chip[data-filter].active").forEach(function(c){ out.push(c.getAttribute("data-filter")); });
+    return out;
+  }
+
+  /* ---------- autocomplete (simulated, local) ---------- */
+  var SUGGESTIONS = {
+    "t-shirt": ["blue t-shirt","men's t-shirt","cotton t-shirt","t-shirt under $20","white t-shirt"],
+    "shirt": ["blue shirt","men's shirt","cotton shirt","dress shirt"],
+    "clothing": ["white clothing","men's clothing","children's clothing","clothing on sale"],
+    "headphones": ["wireless headphones","headphones under $50","noise cancelling headphones","kids headphones"],
+    "backpack": ["school backpack","backpack under $30","leather backpack","kids backpack"],
+    "shoes": ["sneakers","men's shoes","running shoes","shoes under $60"],
+    "sneakers": ["sneakers under $100","white sneakers","running sneakers"],
+    "jeans": ["blue jeans","men's jeans","jeans under $50","black jeans"],
+    "watch": ["wrist watch","men's watch","watch under $50","digital watch"],
+    "sunglasses": ["sunglasses under $50","black sunglasses","designer sunglasses"],
+    "coffee": ["coffee maker","coffee maker under $100","12-cup coffee maker"],
+    "jacket": ["winter jacket","men's jacket","kids jacket"]
+  };
+  var input = $("searchInput"), suggestBox = $("suggestBox");
+  function showSuggestions(){
+    var q = input.value.trim().toLowerCase();
+    if(q.length < 2){ suggestBox.classList.remove("open"); suggestBox.innerHTML = ""; return; }
+    var list = [];
+    Object.keys(SUGGESTIONS).forEach(function(k){
+      if(q.indexOf(k) === 0 || k.indexOf(q) === 0) list = list.concat(SUGGESTIONS[k]);
+    });
+    if(!list.length) list = [q + " near me", q + " on sale", q + " under $50"];
+    list = list.filter(function(s, i){ return list.indexOf(s) === i; }).slice(0,5);
+    suggestBox.innerHTML = "";
+    list.forEach(function(s){
+      var b = document.createElement("button"); b.type = "button";
+      b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
+      var sp = document.createElement("span"); sp.textContent = s;
+      var tag = document.createElement("span"); tag.className = "ai-tag"; tag.textContent = "AI";
+      b.appendChild(sp); b.appendChild(tag);
+      b.addEventListener("click", function(){
+        input.value = s; suggestBox.classList.remove("open");
+        submitSearch(s);
+      });
+      suggestBox.appendChild(b);
+    });
+    suggestBox.classList.add("open");
+  }
+  input.addEventListener("input", function(){
+    showSuggestions();
+    if(input.value.trim().length > 0 && !getAddress()) triggerGate(input.value.trim());
+  });
+  input.addEventListener("focus", showSuggestions);
+  document.addEventListener("click", function(e){
+    if(!e.target.closest(".search-shell")) suggestBox.classList.remove("open");
+  });
+
+  /* ---------- category fallback art (used only when a checked item has no usable product photo) ---------- */
+  function svgTee(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><path d="M70 30 L40 42 L28 78 L52 84 L52 132 L148 132 L148 84 L172 78 L160 42 L130 30 C124 44 112 50 100 50 C88 50 76 44 70 30 Z" fill="'+color+'" stroke="rgba(15,23,42,0.18)" stroke-width="2"/><path d="M70 30 C76 44 88 50 100 50 C112 50 124 44 130 30 C118 40 82 40 70 30Z" fill="rgba(255,255,255,0.25)"/></svg>';
+  }
+  function svgHeadphones(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><path d="M45 105 C45 55 70 32 100 32 C130 32 155 55 155 105" fill="none" stroke="'+color+'" stroke-width="13"/><rect x="32" y="98" width="30" height="46" rx="13" fill="'+color+'"/><rect x="138" y="98" width="30" height="46" rx="13" fill="'+color+'"/><rect x="40" y="108" width="14" height="26" rx="7" fill="rgba(255,255,255,0.3)"/><rect x="146" y="108" width="14" height="26" rx="7" fill="rgba(255,255,255,0.3)"/></svg>';
+  }
+  function svgBackpack(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><path d="M78 34 C78 20 90 14 100 14 C110 14 122 20 122 34" fill="none" stroke="'+color+'" stroke-width="9"/><rect x="55" y="32" width="90" height="112" rx="20" fill="'+color+'"/><rect x="72" y="88" width="56" height="42" rx="12" fill="rgba(255,255,255,0.28)"/><rect x="72" y="52" width="56" height="10" rx="5" fill="rgba(255,255,255,0.35)"/></svg>';
+  }
+  function svgSneakers(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><path d="M28 108 L28 92 C44 88 58 78 72 62 L84 48 C88 44 94 44 98 48 L104 54 L118 44 L126 52 L112 66 C126 76 146 84 168 88 L172 108 Z" fill="'+color+'" stroke="rgba(15,23,42,0.18)" stroke-width="2"/><rect x="26" y="106" width="148" height="14" rx="6" fill="rgba(255,255,255,0.55)" stroke="rgba(15,23,42,0.15)"/><path d="M84 62 L108 74 M78 74 L100 84" stroke="rgba(255,255,255,0.6)" stroke-width="4" stroke-linecap="round"/></svg>';
+  }
+  function svgJeans(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><path d="M64 18 L136 18 L146 142 L114 142 L102 62 L98 62 L86 142 L54 142 Z" fill="'+color+'" stroke="rgba(15,23,42,0.18)" stroke-width="2"/><rect x="64" y="18" width="72" height="12" fill="rgba(255,255,255,0.25)"/><path d="M66 44 C76 52 88 54 96 50 M134 44 C124 52 112 54 104 50" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="3"/></svg>';
+  }
+  function svgWatch(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><rect x="84" y="6" width="32" height="34" rx="8" fill="'+color+'"/><rect x="84" y="120" width="32" height="34" rx="8" fill="'+color+'"/><circle cx="100" cy="80" r="42" fill="#f8fafc" stroke="'+color+'" stroke-width="7"/><path d="M100 80 L100 58 M100 80 L116 88" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="80" r="4" fill="#0f172a"/></svg>';
+  }
+  function svgGlasses(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><path d="M14 62 L52 66 M148 66 L186 62" stroke="'+color+'" stroke-width="7" stroke-linecap="round"/><rect x="26" y="62" width="62" height="44" rx="16" fill="'+color+'" opacity="0.88"/><rect x="112" y="62" width="62" height="44" rx="16" fill="'+color+'" opacity="0.88"/><path d="M88 70 C94 64 106 64 112 70" fill="none" stroke="'+color+'" stroke-width="6"/></svg>';
+  }
+  function svgCoffee(color){
+    return '<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg"><rect x="62" y="14" width="76" height="20" rx="6" fill="'+color+'"/><path d="M62 34 L138 34 L132 66 L68 66 Z" fill="'+color+'" opacity="0.75"/><rect x="76" y="74" width="48" height="34" rx="6" fill="#e2e8f0" stroke="rgba(15,23,42,0.2)" stroke-width="2"/><path d="M82 84 C90 80 96 92 104 88 C110 85 114 90 118 88 L118 100 L82 100 Z" fill="#6f4e37"/><rect x="58" y="112" width="84" height="8" rx="4" fill="'+color+'"/><rect x="70" y="128" width="60" height="18" rx="5" fill="'+color+'" opacity="0.55"/></svg>';
+  }
+  var COLOR_HEX = { Blue:"#2f6db3", Red:"#c0392b", Green:"#2e8b57", Orange:"#e67e22", Gray:"#8a8f98", White:"#e8eaed", Black:"#23272e" };
+  function colorHex(c){ return COLOR_HEX[c] || "#2f6db3"; }
+  var CAT_ART = { "t-shirt":svgTee, "headphones":svgHeadphones, "backpack":svgBackpack, "sneakers":svgSneakers, "jeans":svgJeans, "wrist watch":svgWatch, "sunglasses":svgGlasses, "coffee maker":svgCoffee };
+  var CAT_ART_COLOR = { "t-shirt":"Blue", "headphones":"Black", "backpack":"Gray", "sneakers":"Red", "jeans":"Blue", "wrist watch":"Black", "sunglasses":"Black", "coffee maker":"Gray" };
+  function artFor(catKey, c){
+    var fn = CAT_ART[catKey] || svgTee;
+    return fn(colorHex(c || CAT_ART_COLOR[catKey] || "Blue"));
+  }
+
+  /* ---------- real checked data (SerpApi Google Shopping, checked Dec 28, 2026) ---------- */
+  var REAL_DATA = {"t-shirt":[{"idx":0,"t":"True Classic Crew","s":"True Classic","p":99.99,"r":4.5,"n":30000,"d":"Free delivery on $100+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:760005294993682020,productid:2861030247595281802,headlineOfferDocid:539969311332885990,imageDocid:14620820511655530143,rds:PC_9761035172857376179|PROD_PC_9761035172857376179,gpcid:9761035172857376179,mid:576462575955198394,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQVr8HRfTCt1R0clecQNk2AxEG-Vv4ojQgjW0h_joO3DdpXlnBNMgAVqO35TEyHLveRGCUlTwBuBFAYY8rpVxgEO2A137obEi2qHTuimnHNbOxgwnsS6TQbeLA"},{"idx":1,"t":"Next Level Men's Triblend T-Shirt","s":"The Adair Group","p":9.67,"r":4.9,"n":7200,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:2307320569206911406,productid:963881108593639825,headlineOfferDocid:10170996244302248006,imageDocid:17427907256498266957,rds:PC_855215003450934384|PROD_PC_855215003450934384,gpcid:855215003450934384,mid:576462778786410696,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQ7H84cZrlpccOBuAG733VUXYXMjMnQlg6TB2aGQNSAbi08rn-JKszfEd1hgIV7s8Yyrgvs2LpxbE0hggitpsbXcREzDmioIxOvSYcCVWRLYYvi--o7OHjL"},{"idx":2,"t":"Crew Neck T-Shirt | Blue | 3XL | UNIQLO US","s":"Uniqlo","p":24.9,"r":4.8,"n":211,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:9630906255065295899,productid:14800688741791202282,headlineOfferDocid:3369401709970154308,imageDocid:17336478521476554701,rds:PC_9645436031664426158|PROD_PC_9645436031664426158,gpcid:9645436031664426158,mid:576462566262733610,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":3,"t":"Gildan Men's Heavy Cotton T-Shirt","s":"Be Blanks","p":2.84,"r":4.7,"n":76000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:9853017434550415413,productid:2752763527712726590,headlineOfferDocid:4367877509737703114,imageDocid:12331114951863245169,rds:PC_15973933266015545030|PROD_PC_15973933266015545030,gpcid:15973933266015545030,mid:576462576252620993,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTFTv6rdxdBOJTUDECMRx94pgD0gzrWkB1lclRWjoPc6YyadfHAwvMXOuPLbM-FynecSnrEJIlQwaJuKd_MxXEJW3QbFy8HmQ"},{"idx":4,"t":"Men's Duluth Trading Longtail T Relaxed Fit Short Sleeve T-Shirt","s":"Duluth Trading Company","p":16.99,"r":4.7,"n":6200,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:13306470559589886228,productid:6124069616345303931,headlineOfferDocid:9551358061015240152,imageDocid:1290519058369460037,rds:PC_12950724254452161878|PROD_PC_12950724254452161878,gpcid:12950724254452161878,mid:576462516931818366,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRGarxSbvHjldozXZ5NUNW9SbygCd9a2Gle6lCF5m1aVtQ1SCIfTKbGml80QnlXrBM1XZ0qq3-K9v96GZ_llVedkchl8KTE5V0vpfbcTejioM4w4m4d0lmk"},{"idx":5,"t":"Men's Duluth Trading Graphic Standard Fit T-Shirt","s":"Duluth Trading Company","p":19.99,"r":2.9,"n":9,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:3057550832388989177,productid:7686939810778596170,headlineOfferDocid:1765890293960651416,imageDocid:7336403831950479279,rds:PC_4689858555210911804|PROD_PC_4689858555210911804,gpcid:4689858555210911804,mid:576462581378023597,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQEEBt7enFSvGzkhshpQou2vlVTVEGwfK17_2rPkEJH03IQkxyeBtlcdekg4bYom4YHYrgPAL0pnJY0D5wUpFda27S0vP2N89gq7Vh1ZUj7gSC5kJRisbj9dw"},{"idx":6,"t":"Men's Abercrombie & Fitch Classic Essential Tee","s":"Abercrombie & Fitch","p":25.0,"r":4.8,"n":1600,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:11350202036479752686,productid:10377297085174653291,headlineOfferDocid:1346066733965242963,imageDocid:2020107758798637957,rds:PC_7613368631459594561|PROD_PC_7613368631459594561,gpcid:7613368631459594561,mid:576462875867058459,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTOmcFJMc7lfSW1cJF0ROExB-AO7EqyoNXVLFOvL_1YBQGPOTXOTNveeUBa30PDmaXO3NbDdB5JLUq5QMr8h2TIoXDcjznpKtFTeYf-xMu8KAMta2g8f_LIRw"},{"idx":7,"t":"UNIQLO Men's SUPIMA Cotton T-Shirt","s":"Uniqlo","p":24.9,"r":4.7,"n":71,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:16458661437523308506,productid:14275056852039960049,headlineOfferDocid:4086513452041148435,imageDocid:13870108270513259464,rds:PC_11859334391171739149|PROD_PC_11859334391171739149,gpcid:11859334391171739149,mid:576462543685121709,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":8,"t":"UNIQLO Men's Crew Neck T-Shirt","s":"Uniqlo","p":24.9,"r":null,"n":null,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:18021509957190727183,productid:4624865382681913808,headlineOfferDocid:874265930996285002,imageDocid:8361033532729185749,gpcid:7714474499115628988,mid:576462918407916210,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":9,"t":"Men's Duluth Trading Longtail T Relaxed Fit SS Logo T-Shirt","s":"Duluth Trading Company","p":29.95,"r":4.1,"n":119,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:962268111343791828,productid:9926073070888465685,headlineOfferDocid:8219255035554272471,imageDocid:1900048975382696997,rds:PC_1092181886368965138|PROD_PC_1092181886368965138,gpcid:1092181886368965138,mid:576462772092979195,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRNtiPQlERzc5Q20J0MGWkLrgTJSKyfwNR-St46H4hTc66yfxpMzOfI2DtcA4OCAnvJ8cwKvYCKRMD1eFEKKCd2u7hB12008S2GDtM6FC-4guNXwRP5QuRDyQ"},{"idx":10,"t":"Gildan Men's DryBlend T-Shirt","s":"Joe's USA","p":8.75,"r":4.8,"n":29000,"d":"Free delivery on $300+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:2059461720170707243,productid:12663983054405815108,headlineOfferDocid:6878176277204525502,imageDocid:553821332894095762,rds:PC_10107820913934339393|PROD_PC_10107820913934339393,gpcid:10107820913934339393,mid:576462567280891260,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":11,"t":"Bella + Canvas Unisex Jersey T-Shirt","s":"Epic Sports","p":4.99,"r":4.8,"n":32000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:1427067735131162005,productid:13910159136861650677,headlineOfferDocid:13789148586073383821,imageDocid:5999162880365012848,rds:PC_131602268450701671|PROD_PC_131602268450701671,gpcid:131602268450701671,mid:576462556570780717,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":12,"t":"Gildan Softstyle Women's T Shirt","s":"Joe's USA","p":4.4,"r":4.8,"n":9900,"d":"Free delivery on $300+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:12514507799435521436,productid:8337134775848175013,headlineOfferDocid:2702735476635497028,imageDocid:8090354380088907620,rds:PC_15999859912408418939|PROD_PC_15999859912408418939,gpcid:15999859912408418939,mid:576462917869772237,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":13,"t":"UNIQLO Men's DRY Color T-Shirt","s":"Uniqlo","p":9.9,"r":4.9,"n":95,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:2653229693257861855,productid:9841686788415276700,headlineOfferDocid:82844442732863899,imageDocid:6087551007674005087,rds:PC_3207504490231781602|PROD_PC_3207504490231781602,gpcid:3207504490231781602,mid:576462581840540006,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":14,"t":"Cotton T-Shirt Next Level Men's 3600","s":"ApparelMax","p":4.75,"r":4.8,"n":12000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:7846673521758735738,productid:2638721129403238989,headlineOfferDocid:2809900927087004950,imageDocid:9977611999647921422,rds:PC_17780117613344908001|PROD_PC_17780117613344908001,gpcid:17780117613344908001,mid:576462807188500146,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":15,"t":"Bella + Canvas 3413Y Youth Triblend Short Sleeve Tee","s":"Rendered.co","p":19.7,"r":5.0,"n":6100,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:4855474910830673179,productid:14665644570023132366,headlineOfferDocid:2166738140231310715,imageDocid:15006046762949191034,rds:PC_11694809759066892927|PROD_PC_11694809759066892927,gpcid:11694809759066892927,mid:576462893752869988,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQogfhNkWe9OHF97BH3tX5EZvD-CgpmeLGJWImog0fl4WydG-hvYZ_jDKu_sXv_SAqplZU4VMx4v_AOay8jWciSUCI6jk1kjAH8f9JCY0UP-5IMjXiXIK6C"},{"idx":16,"t":"Next Level Men's Unisex CVC T-Shirt","s":"The Adair Group","p":7.95,"r":4.8,"n":12000,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:2841365911763996923,productid:2946708137361076916,headlineOfferDocid:11175480647635817167,imageDocid:6608427475251930557,rds:PC_17033321534237492120|PROD_PC_17033321534237492120,gpcid:17033321534237492120,mid:576462781187584140,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":17,"t":"Carhartt Women's Irvine Relaxed T-Shirt","s":"Hartville Hardware","p":19.99,"r":4.7,"n":84,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:9595888732844226745,productid:4060957578190217071,headlineOfferDocid:4152447663219813489,imageDocid:4919012913264076857,rds:PC_15545532609420081814|PROD_PC_15545532609420081814,gpcid:15545532609420081814,mid:576462896880740292,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSmQX0lCWaeY8POo6A2TPo6YFVlUvZRsrP2VNcYiP5TXmUoe9mCfLuFIsVqIdOhZyJbn593v_aa1Vg_yKCFYGSWH5l0z-XqVCSUOVe4Wfh0r7MGIgncJRNM"},{"idx":18,"t":"Next Level Men's Apparel Next Level nl1810 Ideal Jersey Tee","s":"bpcbrands","p":15.96,"r":4.4,"n":10,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:5370565905865576479,productid:6882485405006983387,headlineOfferDocid:11354041767063006488,imageDocid:5620472530478936701,rds:PC_17606627414364074211|PROD_PC_17606627414364074211,gpcid:17606627414364074211,mid:576462845460557221,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":19,"t":"Gildan Mens Cotton T-Shirt","s":"Walmart - PulseUniform","p":15.58,"r":4.7,"n":4600,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=t-shirt&prds=catalogid:13219187192861804638,productid:10585911208237177394,headlineOfferDocid:6120449456610969396,imageDocid:5400397245417504284,rds:PC_2380506179178682910|PROD_PC_2380506179178682910,gpcid:2380506179178682910,mid:576462919623434547,pvt:a&hl=en&gl=us&udm=28","img":null}],"headphones":[{"idx":0,"t":"Bose QuietComfort Headphones","s":"Bose","p":199.0,"r":4.6,"n":318,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17550289082053084372,productid:15927549277728975073,headlineOfferDocid:12394050115841119112,imageDocid:11292242009161848580,rds:PC_15477607656470225654|PROD_PC_15477607656470225654,gpcid:15477607656470225654,mid:576462917613875045,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcR05ZttUWHzSoba5TZs66J1tUliopzc7Ngrazp_iEoKf_jwtRiof9kIGlJ8M6xuSRYbR2P70wWLeWkq9LqajfIFfAXSGLTjIf0omqd6H1ZHS7VXT88j-4f7"},{"idx":1,"t":"Bose QuietComfort Headphones","s":"Bose","p":219.0,"r":4.6,"n":318,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17550289082053084372,productid:15927549277728975073,headlineOfferDocid:11915170368580024738,imageDocid:11292242009161848580,rds:PC_15477607656470225654|PROD_PC_15477607656470225654,gpcid:15477607656470225654,mid:576462917613875045,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcR05ZttUWHzSoba5TZs66J1tUliopzc7Ngrazp_iEoKf_jwtRiof9kIGlJ8M6xuSRYbR2P70wWLeWkq9LqajfIFfAXSGLTjIf0omqd6H1ZHS7VXT88j-4f7"},{"idx":2,"t":"Sony WH-CH530 Wireless Headphones","s":"Target","p":39.99,"r":4.9,"n":2300,"d":"Same-day delivery $10","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:7857208184903012500,productid:8614367475424102519,headlineOfferDocid:3762820884669275085,imageDocid:4671095773231167729,rds:PC_7957974620365627444|PROD_PC_7957974620365627444,gpcid:7957974620365627444,mid:576462916317095663,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQFq-w_EstsEKQ8lmtj8spjjTNtYD62mr1S44gTjyF1L6QCsuc_SeXg3IUOXNdz-_A8z59_L9dfMZOwp6MDzSP-nuVUqo4Ccg"},{"idx":3,"t":"Beats Studio Pro Wireless Headphones","s":"HSN","p":219.95,"r":4.6,"n":19000,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:13131270424901590914,productid:14716026413805903270,headlineOfferDocid:9084319403389594726,imageDocid:8035044480791440837,rds:PC_7828364965549902649|PROD_PC_7828364965549902649,gpcid:7828364965549902649,mid:576462801467792102,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQwlYj82MO2MKCqBeNbJin0PvWI8K02QJ5zqhtHq2tIMcNxEKxfGcU_IohCeoLvAsKj_0CX3nILy6lCUKJHDvKq9XjwC46c6N-5N27XV0YQUJhEb6-DIZcl"},{"idx":4,"t":"Beats Studio Pro Wireless Headphones","s":"eBay - irdisales","p":164.95,"r":4.6,"n":19000,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:13131270424901590914,productid:14716026413805903270,headlineOfferDocid:3055465384083511100,imageDocid:8035044480791440837,rds:PC_7828364965549902649|PROD_PC_7828364965549902649,gpcid:7828364965549902649,mid:576462801467792102,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQwlYj82MO2MKCqBeNbJin0PvWI8K02QJ5zqhtHq2tIMcNxEKxfGcU_IohCeoLvAsKj_0CX3nILy6lCUKJHDvKq9XjwC46c6N-5N27XV0YQUJhEb6-DIZcl"},{"idx":5,"t":"Bose QuietComfort Headphones","s":"Bose","p":219.0,"r":4.6,"n":318,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17550289082053084372,productid:15927549277728975073,headlineOfferDocid:9478406657605995797,imageDocid:11292242009161848580,rds:PC_15477607656470225654|PROD_PC_15477607656470225654,gpcid:15477607656470225654,mid:576462917613875045,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcR05ZttUWHzSoba5TZs66J1tUliopzc7Ngrazp_iEoKf_jwtRiof9kIGlJ8M6xuSRYbR2P70wWLeWkq9LqajfIFfAXSGLTjIf0omqd6H1ZHS7VXT88j-4f7"},{"idx":6,"t":"Anker Soundcore Space One Wireless Noise Cancelling Headphones","s":"Target","p":69.99,"r":4.6,"n":12000,"d":"Same-day delivery $10","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:15110878496733270091,productid:12041915007383298822,headlineOfferDocid:18031792584745246036,imageDocid:7279900375946277920,rds:PC_11617775962512991758|PROD_PC_11617775962512991758,gpcid:11617775962512991758,mid:576462915837003266,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTERFQiQhQIV3qhR34utREBOdU3MidDsgOxR--QglrSslQZmFB8fyQAGICp54Rzou_g4zMnBQvmPia6wx4xz-xNX3NFt209"},{"idx":7,"t":"Sennheiser MOMENTUM 4 Wireless Headphones","s":"Sennheiser Consumer Audio US","p":299.95,"r":4.6,"n":9700,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:7670934276211037328,productid:13854146707056380791,headlineOfferDocid:9987388229364243979,imageDocid:1761330945124636871,rds:PC_2092460294319289591|PROD_PC_2092460294319289591,gpcid:2092460294319289591,mid:576462728522400329,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS0bIeVTVEO4xxx3NtPrTxe8rdwhfkrQ0nXZdlbRD0mp_YzRGpTkPVqPdlZlIiafHRQUMgZ-zYGK-VrpzmXMhR_YoVlbYOwuqKVlWwBzCadmAUEWlBAzIoZkg"},{"idx":8,"t":"Beats Studio Pro Wireless Headphones","s":"Mojo Cameras and Computers","p":349.95,"r":4.6,"n":19000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:13131270424901590914,productid:14716026413805903270,headlineOfferDocid:8014515174745664651,imageDocid:8035044480791440837,rds:PC_7828364965549902649|PROD_PC_7828364965549902649,gpcid:7828364965549902649,mid:576462801467792102,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQwlYj82MO2MKCqBeNbJin0PvWI8K02QJ5zqhtHq2tIMcNxEKxfGcU_IohCeoLvAsKj_0CX3nILy6lCUKJHDvKq9XjwC46c6N-5N27XV0YQUJhEb6-DIZcl"},{"idx":9,"t":"Bose QuietComfort Headphones","s":"Bose","p":219.0,"r":4.6,"n":318,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17550289082053084372,productid:15927549277728975073,headlineOfferDocid:10572165519101541320,imageDocid:11292242009161848580,rds:PC_15477607656470225654|PROD_PC_15477607656470225654,gpcid:15477607656470225654,mid:576462917613875045,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcR05ZttUWHzSoba5TZs66J1tUliopzc7Ngrazp_iEoKf_jwtRiof9kIGlJ8M6xuSRYbR2P70wWLeWkq9LqajfIFfAXSGLTjIf0omqd6H1ZHS7VXT88j-4f7"},{"idx":10,"t":"JBL Tune 530BT Wireless On-Ear Headphones","s":"Target","p":29.99,"r":4.7,"n":1900,"d":"Free delivery on $35+","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17161889447287319472,productid:1264749741510707976,headlineOfferDocid:5464902021635282190,imageDocid:6954030518430004355,rds:PC_6004760988324689139|PROD_PC_6004760988324689139,gpcid:6004760988324689139,mid:576462846671891681,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSfjaPn8fPaQB2DNXowbLWY-_WiZPX7Nz6we8zQlPUG3yfVFEXv3A1QOl3EgYNgDP7ZpZat50s6cBMLvpgXX1th1RvNaWs6Zg"},{"idx":11,"t":"JBL Tune 730BT Wireless Over-Ear Headphones","s":"Best Buy","p":79.95,"r":4.6,"n":1200,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:8758845499782406309,productid:14746229754426939020,headlineOfferDocid:4589164891943492217,imageDocid:7615806659005465692,rds:PC_5557787598860357283|PROD_PC_5557787598860357283,gpcid:5557787598860357283,mid:576462524659346410,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQrfC1mRtF9tspj1xlg_JOnLG4nChHjDIh68-hq9v4PlCh2GG-kTDo-uowuGmwtNDPzk_X3JUgEIVf428EhgxIYAKQNB2YGxrX0bg8yu2GCpx1LClxWNQGv7A"},{"idx":12,"t":"JBL Live 680NC On Ear Noise Cancelling Wireless Headphones","s":"Walts TV","p":79.95,"r":4.5,"n":305,"d":"Free delivery by Wed","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:2497133008385617790,productid:17194334940848161797,headlineOfferDocid:15357514107692499640,imageDocid:17684901018896239715,rds:PC_11652756642140637233|PROD_PC_11652756642140637233,gpcid:11652756642140637233,mid:576462883962643990,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS9mpx7XkOaMF3Vi8i0-ZctgMy9k1FRAZ7ZeZA0teKXlJc63PqzBj6ve4bxujhY06pfvkOdHaSwW4m2OHPCRcyXbB5LIijFd7wTmA69jod1kp-rbeF95YGJ"},{"idx":13,"t":"Sony Wireless Noise Cancelling Over-Ear Headphones","s":"Target","p":99.99,"r":4.8,"n":817,"d":"Same-day delivery $10","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:5034576763519927193,productid:12731631207519193066,headlineOfferDocid:507058418733801392,imageDocid:3652674582150705347,rds:PC_6785733210478049512|PROD_PC_6785733210478049512,gpcid:6785733210478049512,mid:576462568256226463,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSQCLa7jH1UjwLs2AG-P1S7V7nRJxVyq2mAzN0fASqtptjSf7yDeKWuNh6UFgx6-rEtvTfZ-xfHmO_lL-bzyQAlXNsyvmzVZA"},{"idx":14,"t":"Sennheiser MOMENTUM 4 Wireless Headphones","s":"Sennheiser Consumer Audio US","p":299.95,"r":4.6,"n":9700,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:7670934276211037328,productid:13854146707056380791,headlineOfferDocid:9354260552646210956,imageDocid:1761330945124636871,rds:PC_2092460294319289591|PROD_PC_2092460294319289591,gpcid:2092460294319289591,mid:576462728522400329,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS0bIeVTVEO4xxx3NtPrTxe8rdwhfkrQ0nXZdlbRD0mp_YzRGpTkPVqPdlZlIiafHRQUMgZ-zYGK-VrpzmXMhR_YoVlbYOwuqKVlWwBzCadmAUEWlBAzIoZkg"},{"idx":15,"t":"JBL Tune 530BT Wireless On-Ear Headphones","s":"Target","p":29.99,"r":4.7,"n":1900,"d":"Free delivery on $35+","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17161889447287319472,productid:1264749741510707976,headlineOfferDocid:3294043319339524482,imageDocid:6954030518430004355,rds:PC_6004760988324689139|PROD_PC_6004760988324689139,gpcid:6004760988324689139,mid:576462846671891681,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSfjaPn8fPaQB2DNXowbLWY-_WiZPX7Nz6we8zQlPUG3yfVFEXv3A1QOl3EgYNgDP7ZpZat50s6cBMLvpgXX1th1RvNaWs6Zg"},{"idx":16,"t":"Raycon The Everyday Wireless Bluetooth Over Ear Headphones","s":"mercari.com","p":71.77,"r":4.5,"n":4000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:18313552160928290753,productid:18112704957998287569,headlineOfferDocid:9062632758931910190,imageDocid:6002326875919470029,rds:PC_5246538096889376824|PROD_PC_5246538096889376824,gpcid:5246538096889376824,mid:576462444782186169,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQ-6_rIF_SsFDUoSlbd-2lZzdIAeBwj_kinPAq0OW6MLmQrqg8-LxI_ZiMGGIKlFGH-5nKqynQen-yCGtyA7pqr4TKdf9HiCpzJa16LWOdX"},{"idx":17,"t":"JBL Tune 530BT Wireless On-Ear Headphones","s":"Target","p":29.99,"r":4.7,"n":1900,"d":"Free delivery on $35+","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:17161889447287319472,productid:1264749741510707976,headlineOfferDocid:3641612707725066527,imageDocid:6954030518430004355,rds:PC_6004760988324689139|PROD_PC_6004760988324689139,gpcid:6004760988324689139,mid:576462846671891681,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSfjaPn8fPaQB2DNXowbLWY-_WiZPX7Nz6we8zQlPUG3yfVFEXv3A1QOl3EgYNgDP7ZpZat50s6cBMLvpgXX1th1RvNaWs6Zg"},{"idx":18,"t":"Sennheiser HD 550 Open-Back Headphones","s":"Sennheiser Consumer Audio US","p":349.95,"r":4.8,"n":275,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:981742632184747678,productid:4949013153403147778,headlineOfferDocid:11744105713476374665,imageDocid:12426127459402748724,rds:PC_5577037351578775|PROD_PC_5577037351578775,gpcid:5577037351578775,mid:576462898620047088,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQPoSGcAkRrwxvXzdTxN7p7fw8wrbaqoIA_vRRxMvlvubfQ_QimiH4bc_PqXE4UeJcaNXepLu3Kiv0XHcumEbM8fVOslA2G7ew4HJtTR_7HbSSdQKkY4XVJkg"},{"idx":19,"t":"Bose QuietComfort Ultra Wireless Headphones","s":"Bose","p":369.0,"r":4.6,"n":3100,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=headphones&prds=catalogid:15998939849584527932,productid:5409257544459484472,headlineOfferDocid:16010540658137465445,rds:PC_3222417658520627649|PROD_PC_3222417658520627649,gpcid:3222417658520627649,mid:576462841335551667,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcT2_mWVGlOSPu4E8dZz4p2APeqzAPqCIXj429EzTFMXEohy0Ajw6HH5E0lLFqAwR3D2PCGvHqJLgEQ-dpEq7vVzfqCYOZkOR1_ZFr_TGmNSzGdVbPhqA-EK2A"}],"backpack":[{"idx":0,"t":"FJALLRAVEN KANKEN BACKPACK","s":"vestiairecollective.com","p":93.0,"r":4.7,"n":12000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:1826351908180307355,productid:3527078793976823201,headlineOfferDocid:578998018842998422,imageDocid:14381153184924010586,rds:PC_9182452273747390231|PROD_PC_9182452273747390231,gpcid:9182452273747390231,mid:576462576718556450,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTEzpqxeZMI9BAuqClnC1gFu1jLhJM9mvIBdvH1YutYtW_0scNj2ZVNfkjkpsJ7cW2mcNtCxUEZ2mV6N95bA94GVNfzZmW1dNaWnJ2gIVo0VdLXOqJuklDC"},{"idx":1,"t":"FJALLRAVEN KANKEN BACKPACK","s":"Scandinavian North","p":95.0,"r":4.7,"n":12000,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:1826351908180307355,productid:3527078793976823201,headlineOfferDocid:18167347711940268714,imageDocid:14381153184924010586,rds:PC_9182452273747390231|PROD_PC_9182452273747390231,gpcid:9182452273747390231,mid:576462576718556450,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTEzpqxeZMI9BAuqClnC1gFu1jLhJM9mvIBdvH1YutYtW_0scNj2ZVNfkjkpsJ7cW2mcNtCxUEZ2mV6N95bA94GVNfzZmW1dNaWnJ2gIVo0VdLXOqJuklDC"},{"idx":2,"t":"Nomatic Travel Pack","s":"Revolution","p":319.99,"r":4.5,"n":4900,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:1649890224602449850,productid:7215642996723458674,headlineOfferDocid:17447364478021029441,imageDocid:7628846202060480493,rds:PC_14510951249692805819|PROD_PC_14510951249692805819,gpcid:14510951249692805819,mid:576462518205211403,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcR2_2OA36dzl-uaxF5VY9YtbXi1gzKrXiGor2PKBjzbS5rY2FG9iTpDJuNoIzCQf93f7h4jDSOF5GJmHtI4k7MK24SNykE9for7iycivY8VRx--VgEixrrvig"},{"idx":3,"t":"Herschel Classic Backpack XL","s":"Herschel Supply Co.","p":41.99,"r":4.6,"n":2500,"d":"Free delivery on $75+","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:2721642377584509590,productid:9936102878541031402,headlineOfferDocid:7313783555641061395,imageDocid:10659913475130868160,rds:PC_180954185049676871|PROD_PC_180954185049676871,gpcid:180954185049676871,mid:576462827068026459,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRcpGRDXbKV83VKWGww6pE662a1O16wsapBhQmCY1FvzifvMI7D0wn7U_cSDz30hQQhpQ8bJQptdWaF0TpsslNtBagrt7wPlyT9-hYlncHtwNTiUQ1rFaI0"},{"idx":4,"t":"Fjallraven Kanken Backpack","s":"Poshmark","p":30.0,"r":4.7,"n":12000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:12982868027081349342,productid:9495328018731077305,headlineOfferDocid:3217207708398738490,imageDocid:3570721306748940665,rds:PC_9182452273747390231|PROD_PC_9182452273747390231,gpcid:8901580697486720213,mid:576462918506783347,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcR1Lflj_aYSRXnaqnSX2k-Y0McvSCxEzLlBbN-UxXQv3qraASEGtPbV-wYCKVPB90j6CoavaT4SoB5fyCHlIPUAbvuvrJRHkHRmZlNlgAwOavkeCP0tswW3sw"},{"idx":5,"t":"TravisMathew Recess Backpack TMB109","s":"TheParkWholesale.com","p":83.49,"r":5.0,"n":1,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:4262681489554020038,productid:12149265925869432149,headlineOfferDocid:12437409399526901039,imageDocid:12544929037905006568,rds:PC_5555785022284853941|PROD_PC_5555785022284853941,gpcid:5555785022284853941,mid:576462511362576745,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTHwww6JL7RpccDd55Wly9iwuXE2gb0qnnoqJFZ4oVnoNXt0Po1VwmKvjoQC1GwY0l3E2lt5evMQqn05dwG-Fcrojo-0ltdUzdRSDfuzwhNdBgu1KSDmww9"},{"idx":6,"t":"Nomatic Backpack","s":"Revolution","p":319.99,"r":4.4,"n":2600,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:12443542808310626193,productid:11591685245682745681,headlineOfferDocid:12950560547223745617,imageDocid:7628846202060480493,rds:PC_14602970801758014916|PROD_PC_14602970801758014916,gpcid:14602970801758014916,mid:576462778787445623,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcR2_2OA36dzl-uaxF5VY9YtbXi1gzKrXiGor2PKBjzbS5rY2FG9iTpDJuNoIzCQf93f7h4jDSOF5GJmHtI4k7MK24SNykE9for7iycivY8VRx--VgEixrrvig"},{"idx":7,"t":"Baggallini Lexington Backpack","s":"ModeSens","p":175.0,"r":5.0,"n":1,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:5932932594862640061,productid:12605020077605506896,headlineOfferDocid:5960998940496522469,imageDocid:1258639409329740114,rds:PC_16541283543453704500|PROD_PC_16541283543453704500,gpcid:16541283543453704500,mid:576462898606670927,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRiIG_dm4U-tjbfGbSV3CIKJ1HARaoJHtZRLLZP-wL5Mf-GBawecSnMKB2wa7B7uE4g6c0reixMesurB5JbSKi4mFu4MLGarVcpblBahI2I5OFiyRxrSaGQ"},{"idx":8,"t":"Carhartt 28L Dual Compartment Backpack","s":"vestiairecollective.com","p":87.0,"r":4.6,"n":52,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:13917622182817957660,productid:4158084713426246655,headlineOfferDocid:4011747659192650606,imageDocid:6331033944112925184,rds:PC_14414593964250648065|PROD_PC_14414593964250648065,gpcid:14414593964250648065,mid:576462823332831735,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSRahFZBYFJZ7ac04oDuT52SNB-4dZWO6B6oaZD84HP3BNzDJBi1XSVBGZbmclcfZ3Nl_cz7YV93Ol0vRZk5DnxDVlDoFW0Y4aU0mNRo8ca5xgE6c3srT8S"},{"idx":9,"t":"Samsonite Mother Lode Travel Backpack","s":"Macy's","p":219.99,"r":4.7,"n":8300,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:7361766613469844812,productid:9152858193638931288,headlineOfferDocid:15241699076015483552,imageDocid:16667926629220172306,rds:PC_7939266126781399511|PROD_PC_7939266126781399511,gpcid:7939266126781399511,mid:576462858137397107,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRQk1SN7D5RdBifuIG60zE6edM29G6TH3Mg15EnAWXJgkqq3zA7BSZnKCm8kRivXrWP1-sJtcgkOy9wdFGq6HjKPR1XtQsTKvZTEKiXdIg65XNNWi4iqxxFEw"},{"idx":10,"t":"Arena One Go Backpack 45L","s":"Metro Swim Shop","p":78.0,"r":4.8,"n":210,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:9518525309357565250,productid:3850638281392829627,headlineOfferDocid:8936009297835712744,imageDocid:16340394233553961379,rds:PC_761039206870196680|PROD_PC_761039206870196680,gpcid:761039206870196680,mid:576462915866322851,pvt:hg&hl=en&gl=us&udm=28","img":null},{"idx":11,"t":"Herschel Classic Backpack XL","s":"Herschel Supply Co.","p":41.99,"r":4.6,"n":2500,"d":"Free delivery on $75+","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:2721642377584509590,productid:9936102878541031402,headlineOfferDocid:11785307621988704872,imageDocid:10659913475130868160,rds:PC_180954185049676871|PROD_PC_180954185049676871,gpcid:180954185049676871,mid:576462827068026459,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRcpGRDXbKV83VKWGww6pE662a1O16wsapBhQmCY1FvzifvMI7D0wn7U_cSDz30hQQhpQ8bJQptdWaF0TpsslNtBagrt7wPlyT9-hYlncHtwNTiUQ1rFaI0"},{"idx":12,"t":"Backpack Herschel Classic","s":"Herschel Supply Co.","p":29.99,"r":4.5,"n":919,"d":"Free delivery on $75+","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:12402034829665370429,productid:14671008535192013722,headlineOfferDocid:18079072290444484761,imageDocid:7524206264711129025,rds:PC_18120018360412067665|PROD_PC_18120018360412067665,gpcid:18120018360412067665,mid:576462225111880387,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQixfAVCVyqfWec0amZ7BoHKx9FYx3ZbnbUem9jQpsezcTJBCeCVWuwKuKwcNEaZeM-Vm575gaH3OFHKuWBDD9wefxTv7rxqBLfZ2vxWSS-6t1gnPzFom-CQA"},{"idx":13,"t":"Jon Hart Backpack","s":"The Attic Boutique and Gifts","p":185.0,"r":4.8,"n":204,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:13079177806826072298,productid:6120248259235170853,headlineOfferDocid:11741730414468529385,imageDocid:14504620688645028537,rds:PC_3163419714911712572|PROD_PC_3163419714911712572,gpcid:3163419714911712572,mid:576462863403875440,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRrVHEWdAQmLSHEnqruVhr9BzQ-nEhzEnaVT2aQkzcdZ1_uDTJZZVodW-vFRoCnV438xZk_oTYw2V5VLW6RK9ASCp-9b7SQrUzHLePcIbRS-900xPs5XPk1wWA"},{"idx":14,"t":"OGIO 91011 Surplus Pack","s":"Stadium - Swagmagic","p":130.2,"r":null,"n":null,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:458143972960464939,productid:9152962580553189634,headlineOfferDocid:6338410523416195420,imageDocid:6721532170718868123,gpcid:13335894126636038948,mid:576462611294824097,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRe5ml559FoHQZn-uwv1LD2f-xb514pIuGaeFO22e7Bqn44Ja-ShMLHy7qAZC9OfNm-myQyPfAEkpPcJF9MTYwllvr0ct113eefoT4_kVt5O10c2amjobNH"},{"idx":15,"t":"Fjallraven Bags | Fjallraven Kanken 15” Backpack - Sage Green | Color: Green | Size: Os | Stasylax's Closet","s":"Poshmark","p":28.0,"r":4.7,"n":6,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=productid:14168879874855939787,headlineOfferDocid:14168879874855939787,imageDocid:4637504847546206251,rds:PC_603442350476630998|PROD_PC_603442350476630998,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSarNApKez3cOd_F1EroM52ZwV3LruUNW0UvD-5IzXsTxRLon810hUywSBlWAA4ktODIpdU5yAfWDcb-x7Ib99HPtBMdTqu4KBFOYrnt9s"},{"idx":16,"t":"20L Enduro 3.0 Backpack Oakley","s":"vestiairecollective.com","p":51.0,"r":4.5,"n":77,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:11586306619430487042,productid:11866257495188857830,headlineOfferDocid:4778643299544828154,imageDocid:7857466926085132840,rds:PC_10652522230770241374|PROD_PC_10652522230770241374,gpcid:10652522230770241374,mid:576462778206388686,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRnz3oRlL83kc41LGxpwMqbYH_2yrtl9BXpvkBcnftx-zm6_eM774-bbOMvx77enomhciFonwKY3zAtQx0xZOrHv9y2PVVjarqQZkU82UissGb894wPaMtP"},{"idx":17,"t":"Herschel Supply Co. Backpack Herschel Little America","s":"Herschel Supply Co.","p":97.99,"r":4.6,"n":2800,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:13486962432679449815,productid:807707286879174784,headlineOfferDocid:5166597982959791448,imageDocid:11566243151204494266,rds:PC_176039003545438493|PROD_PC_176039003545438493,gpcid:176039003545438493,mid:576462918752760195,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQNfBPdI61kZTjDzZKcDlcifapgI6vDI3MgTjtELI6mVlMmh4jlq5cKbuKmG1BV7uC8VLTxUzXmUGUqIWveM6L0mpZSsSvXYqEz0uYuLN8EXSNZb2Oe1_Rd"},{"idx":18,"t":"Marc Jacobs Quilted Nylon Backpack","s":"vestiairecollective.com","p":80.0,"r":4.2,"n":162,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:10507778999277553421,productid:3866577946986062506,headlineOfferDocid:10431271126599591979,imageDocid:17393208362796471043,rds:PC_166409521408138574|PROD_PC_166409521408138574,gpcid:166409521408138574,mid:576462917143937982,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcR1xZxuOSEshHmSf9cjk0EjTgwYsEtu6xIeYuB5BXcXrFULxwAaccLtm5W5IeX3wp8SfAt_bdLwWxfjMQD_Gamv2EgVkF23ZB9_qkDVQ1Pz0AZpgPPbtRVsXQ"},{"idx":19,"t":"lululemon Everywhere Backpack 22L","s":"lululemon","p":59.0,"r":4.0,"n":6,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=backpack&prds=catalogid:15660066019128328088,productid:3850179064152136435,headlineOfferDocid:17955664763777257121,imageDocid:18355628716897262317,rds:PC_15056818308146757397|PROD_PC_15056818308146757397,gpcid:15056818308146757397,mid:576462915541868910,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTOgM7DlbzIGuBOxSqCfYl3Mmmp06hsGE0SU_37-FZjl4VF83vw0nc_PI3FTX_Bu92tE83muozinFHRKmHhMVUL0Dnw1qee5YaM4xYb8iWMQSqz2EtgCyNfMdI"}],"sneakers":[{"idx":0,"t":"Women's On Cloudrunner 3","s":"xuanxieba","p":112.0,"r":4.6,"n":417,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:2394461185834087369,productid:6399612654605189404,headlineOfferDocid:12963707622036792077,imageDocid:6418516438415016353,rds:PC_4920578953280365389|PROD_PC_4920578953280365389,gpcid:4920578953280365389,mid:576462889340589277,pvt:a&hl=en&gl=us&udm=28","img":"https://serpapi.com/searches/6b32d395f89c976817e5e1a4/images/QZ5Shde-CIzjE7JoU2A03oMVykoJj10b9R1T23Oq-UE.webp"},{"idx":1,"t":"PUMA Women's Caven 2.0 Lux Suede Novelty Unisex Sneakers","s":"PUMA","p":95.0,"r":3.0,"n":2,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:5576257695196493637,productid:17788032671304449305,headlineOfferDocid:13602401949507589503,imageDocid:9563751868624617939,rds:PC_16587780426285707265|PROD_PC_16587780426285707265,gpcid:16587780426285707265,mid:576462581989114246,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSvUEZNLjj5Hh4HUUMxFQLqkNlYcqtkoYxa3X58M_vyOhFD7xMZTpXN9ZlBCE3GYgKzCrvAo_oiHP9ncxdxRTPPUASy0ThOnnRhR-KKWBdWlUqdDEqbxvlcKg"},{"idx":2,"t":"Vans Authentic Reissue 44 LX","s":"yoox.com","p":65.0,"r":4.5,"n":114,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:6066749457220722310,productid:9987942208826643990,headlineOfferDocid:17632324435247613075,imageDocid:7445262615577365119,rds:PC_5971155202827629704|PROD_PC_5971155202827629704,gpcid:5971155202827629704,mid:576462918443011588,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQCHMvyq0nlyK43JWeUdR6pWTjUa51X_Y0slZLvrw5go_fGT7bjP49-IHGXBO3iBadrzRscOcPqti2gImkwYlOEAXEzVpKx"},{"idx":3,"t":"Prada Men's America's Cup Sneakers","s":"farfetch.com","p":950.0,"r":3.9,"n":92,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:13181323766570173937,productid:3816009391910924843,headlineOfferDocid:16675915671229797074,imageDocid:15121538063177095075,rds:PC_3015439476235150743|PROD_PC_3015439476235150743,gpcid:3015439476235150743,mid:576462897204216619,pvt:a&hl=en&gl=us&udm=28","img":"https://serpapi.com/searches/6b32d395f89c976817e5e1a4/images/QZ5Shde-CIzjE7JoU2A03uQI3DONDNwKeY5T3H05yWk.webp"},{"idx":4,"t":"Women's Propet Tour Knit","s":"Comfy Shoes","p":114.99,"r":4.5,"n":358,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:18181684866698746384,productid:5722715104683845330,headlineOfferDocid:16527748137654453714,imageDocid:769075958530805895,rds:PC_7069540693493915931|PROD_PC_7069540693493915931,gpcid:7069540693493915931,mid:576462402715989195,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRFLu6LUPCH_AMCGuM_rE2I31V5KSLvKCNRCXRp5eIeE-Ob4Ylxmqqr5BQjAFeXWEdRPBjwv8oESiRrVzdhBA-Apt8TTuM-dFgowgUm3XxMLkwKIdBHv9OS"},{"idx":5,"t":"Dunk Low Retro SE Nike Men's","s":"eBay - the-spot-chicago","p":119.65,"r":4.6,"n":1900,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:2421887339685855321,productid:2385309512038964127,headlineOfferDocid:76519274380929154,imageDocid:14752763534142657950,rds:PC_12464799193322308516|PROD_PC_12464799193322308516,gpcid:12464799193322308516,mid:576462916469966083,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQAF18KHiH9dDMZLjNAxJ-wDxwDfl73k4uAGSDuD3mMTPouw0GP0DyYDTYLtOciJkSfKRcS3VBtZJCPczDRY_BKiq_P9tRIekmPOQHvACVg2RAIjvz4yKU0AA"},{"idx":6,"t":"Woman Patrizia Pepe Fly '93 sneakers with laminated details","s":"giglio.com","p":231.96,"r":null,"n":null,"d":"Free delivery on $400+","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:17953012211946539476,productid:14320180541774188835,headlineOfferDocid:9819813324445612330,imageDocid:10847619827579076029,gpcid:2674606386564453566,mid:576462567084564819,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRi7FUmS1NeHqhU1FjXu_1nQb9UMLJSuAr8AxsuUiy2WRWjSsJCyvxlAbWY2ZZikOkZDARUpb9lMvmPmGgrHAg-RSD119e0Zu6ZWrc53CelO3u1Z3xpimc14UE"},{"idx":7,"t":"adidas Women's Vl Court Bold Shoes","s":"Lyst","p":69.96,"r":4.7,"n":17000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:14746669233316416580,productid:6246291558777542842,headlineOfferDocid:18021894403731439077,imageDocid:11266641812783809685,rds:PC_4384306958142956034|PROD_PC_4384306958142956034,gpcid:4384306958142956034,mid:576462575675420848,pvt:a&hl=en&gl=us&udm=28","img":"https://serpapi.com/searches/6b32d395f89c976817e5e1a4/images/QZ5Shde-CIzjE7JoU2A03tTd2jHWo7Scl7fzg15iAnk.webp"},{"idx":8,"t":"Dolce&Gabbana Dg Athletic Sneakers","s":"merrycornerz","p":273.0,"r":5.0,"n":4,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:10883921160051914264,productid:13984325169077169573,headlineOfferDocid:5683261444073220065,imageDocid:1848534533719045264,rds:PC_15820008409839027706|PROD_PC_15820008409839027706,gpcid:18280989510384859266,mid:576462575319604730,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSMIDmaq7rOq2MC18a8-3GWsOqELBod-apvZFdhL02tko3vkhZZ_ot02US_MODidc7ItrVRw3qn2RxLKtGsYTx0u8EZuOivce6GwlA80ixKImYXmE9sL6I6zuQ"},{"idx":9,"t":"Skechers Women's Slip-ins Contour Foam Cozy Fit","s":"eBay - anayaco_shoesvz","p":119.99,"r":4.7,"n":6200,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:1009017227169224335,productid:4703818860660701769,headlineOfferDocid:17325718648860428026,imageDocid:6561749168268805610,rds:PC_486315392734115064|PROD_PC_486315392734115064,gpcid:486315392734115064,mid:576462916914467620,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQQTQJami1US_0SLjgfBwlQPe2NbKO5Sieoz1GPZJwJ5sTvQroG99GAAzPP-Q1RDNWuQPQP7JIH-rVMgYjnC74JxOv5hPKJ0vfYJjqUx6NdZZoFHUJH9KL8"},{"idx":10,"t":"On Men's Cloudmonster 1","s":"THEBS","p":145.56,"r":4.5,"n":667,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:6081399518872730662,productid:4758909155659075857,headlineOfferDocid:8047049922060965024,imageDocid:13131763324989618999,rds:PC_7916229133600536170|PROD_PC_7916229133600536170,gpcid:7916229133600536170,mid:576462918273360720,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSN5wrvWGPprCnm-kqySCzH3T5Dx6d1a3qhPwADY4cpKvMHQMO-W8ecaE41MUu2ba3dBRVoe-KSWOyY0NP5wmSisR3oIHjAZZ4Gmu-4ZJW_WQzOYAlrF6n4Lw"},{"idx":11,"t":"Givenchy Men's New City Sneakers","s":"Bloomingdale's","p":650.0,"r":null,"n":null,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:17371435749082206303,productid:15674073846619186770,headlineOfferDocid:6924827734818736332,imageDocid:77663649535358102,gpcid:4020701812334716819,mid:576462897986713369,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRzpsYbLFc6LPMY85YHSgqcYKajjwH7dn5-Wdb6ztMfSgi8fd7NUnyyTTpedWd_SnUVYr7RijpXGPwmQnnJj7IjPBT4DYVh2NYN6MdT_hm2-vgfxnbONCITdQ"},{"idx":12,"t":"New Balance Men's 574","s":"New Balance","p":74.99,"r":4.5,"n":17000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:14813868954927349831,productid:1334287833511606860,headlineOfferDocid:4578433920450641364,imageDocid:4666949845017483358,rds:PC_6217499976714039036|PROD_PC_6217499976714039036,gpcid:8297381430081916589,mid:576462840985877729,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcT8xpuXii3bAuqmnz9LEKOQ7v3XLypshXF6cZskCyROat1ygRwIOTdLU6ihC7ffaofr0aBzn7Ki4Jj3-MbQNntYwhyCqB-xwQD-V5FlQHje"},{"idx":13,"t":"New Balance Unisex 204L","s":"Lyst","p":119.99,"r":5.0,"n":3,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:11258959735446200535,productid:6641629030755020093,headlineOfferDocid:4249039456516837714,imageDocid:7364114808963273106,rds:PC_17040295228122949473|PROD_PC_17040295228122949473,gpcid:2224518647826077856,mid:576462919842769211,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQ5FaOLcCM7ka2XrLy-Jgjxh7CyIucoDg7ZH5LHFj7PQbO3uKq8fKpFvOf7glGQrR8-uR6Q5CJLA9wwoF2MqJ-jBYYO6-IudEOMOSlGFoUGmQ_14JnsfrTS"},{"idx":14,"t":"Abzorb 2000 New Balance Mens","s":"THEBS","p":163.0,"r":4.6,"n":863,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:7351089746283798127,productid:13842066002335873804,headlineOfferDocid:6356343621880777291,imageDocid:9086847567688050068,rds:PC_2028653582842848685|PROD_PC_2028653582842848685,gpcid:14927776800050567403,mid:576462833690805379,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSkQYj_RHTY1vhw3BgY4Ed0TI-__xrPydP62lU--kQ5KbP2VxRXI8Iz-FtZCx4f5esDkNIBHONViyDjPM6DRR2wnewFJ32w1UO9T33ORToukXdA-ryJegDRhMs"},{"idx":15,"t":"Jordan Men's 1 Flight Mid Sneakers","s":"GOAT","p":189.0,"r":4.6,"n":235,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:1867887437693524994,productid:10706647013023329229,headlineOfferDocid:4645911905046703994,imageDocid:18367955716126142493,rds:PC_8308926949894563531|PROD_PC_8308926949894563531,gpcid:8308926949894563531,mid:576462913292520105,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRyjCtD-RXs7Z-hwCCjsfw-FDIxhaypk8S58HHVA-go0YkiEREyJmYLNiqxv2GpJMXhsoUsyBWg7-D5TiaDBEWe4cLEoLWuqn8Yx7Anp45KgIK1wdL2XQ2WkA"},{"idx":16,"t":"On Men's Cloudnova 2","s":"ksasms","p":136.0,"r":4.7,"n":741,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:9674909604829362625,productid:7958098582314335772,headlineOfferDocid:9725767584553772864,imageDocid:10310543093303367660,rds:PC_113310179123361437|PROD_PC_113310179123361437,gpcid:113310179123361437,mid:576462575979124353,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRUxej7Q0ImiyOIpvgM1MsCL3JdFBw8WHOH2LhKxGGPZCaRyocixB-_SIPiduCzWwbpA47BLcUKQM5cU5CaX6SlPGR90og45rKBK_0zExobVlEuaSZeXcdJ"},{"idx":17,"t":"adidas Women's x Song for the Mute Tokyo Sneaker","s":"THEBS","p":111.31,"r":4.6,"n":134,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:304214159974744931,productid:14610083627792998719,headlineOfferDocid:17211687185723519853,imageDocid:12939990996397507304,rds:PC_14916153107411651224|PROD_PC_14916153107411651224,gpcid:14916153107411651224,mid:576462891057742121,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSxc3LlKIfnZ5IRnOMznrxN4DtocBcV6aN--8yMRkveEkoclFQufxkHH0lw0nDBisiy-aOL_5quio1LyDoWjF0Oilaw5wcaoxv-0_vp2Z0c_jzzPPVmTDeLGDA"},{"idx":18,"t":"On Men's Cloudsoma","s":"Hnrelon","p":104.48,"r":4.2,"n":24,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:17494010544527146010,productid:6019573695326346323,headlineOfferDocid:5491378714106729777,imageDocid:5410713129137014432,rds:PC_1746031773698386589|PROD_PC_1746031773698386589,gpcid:1746031773698386589,mid:576462915980183577,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRhebs3huXB2ZyDsLT0wA5gtnI_YO7Uga0NAV0pFV08YaI01vRTCUAAndu8QoIYRcJe9GbesSMggPeQoTXSu0jPFqfumowlTLNq3N6KNC1RlmrzgFSXBwa2"},{"idx":19,"t":"PLEIN SPORT RUNNER THE EDGE","s":"Nordstrom","p":315.0,"r":5.0,"n":2,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sneakers&prds=catalogid:17247815184020785168,productid:2542908958207551568,headlineOfferDocid:14876008330009004423,imageDocid:9523774105660660033,rds:PC_9873197630549773699|PROD_PC_9873197630549773699,gpcid:9873197630549773699,mid:576462916496117271,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQRpoUgC0ZRBxVxEPsrb4tezu1DyDB34EybELYjKxkxI0M8I7bVufBR6DIAnnZy6Dy67ST3grZSEr7qck-w7LxvmPfkhMn6P5lAG3PiLbhY27rY2NKsj0RQkw"}],"jeans":[{"idx":0,"t":"Buckle Black Men's Eleven Boot Stretch Jean","s":"Buckle","p":89.95,"r":3.0,"n":1,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:6009796121197090210,productid:11669436794663768492,headlineOfferDocid:14493998952516761392,imageDocid:13399167354063778970,rds:PC_5123793929766843654|PROD_PC_5123793929766843654,gpcid:5123793929766843654,mid:576462536719300569,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":1,"t":"Woman Zara Z1975 Low Rise Regular Jeans","s":"Zara USA","p":29.94,"r":null,"n":null,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:300642339388759897,productid:3873622573050480592,headlineOfferDocid:10186366953576632136,imageDocid:2934378767969694496,gpcid:5195669276779495429,mid:576462567015556942,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSOtRmL9KMhGnwQEU5z8CyHMqGiDen8OWUbS9KBIb9xsV-FbynN0e9UqQVg5jHbBBajJ4SnxSrvyBTRKGT8-tqOAV49UC435zdrwcye5esEKFyKCqN4viHoRw"},{"idx":2,"t":"Low Rise Cheeky Jeans - Garage - Blue - Women Clothing","s":"Garage","p":79.95,"r":4.8,"n":7,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=productid:5779164658079732187,headlineOfferDocid:5779164658079732187,imageDocid:11380704048978155549,rds:PC_4275288001194693534|PROD_PC_4275288001194693534,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":3,"t":"Women's Madewell Emmy Wide-Leg Jean","s":"Madewell","p":148.0,"r":4.3,"n":64,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:17206111230398028780,productid:4114209504401647428,headlineOfferDocid:3477391624492080758,imageDocid:7735388740768986054,rds:PC_4915315386451142681|PROD_PC_4915315386451142681,gpcid:4915315386451142681,mid:576462878925853195,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":4,"t":"Maurices Women's Jeans High Rise Color Jegging","s":"Maurices","p":16.0,"r":null,"n":null,"d":"Free delivery on $50+","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:10975258501308167923,productid:17753325165744212415,headlineOfferDocid:2779782325515013118,imageDocid:12800564560459044159,gpcid:12312812474179139713,mid:576462917832424767,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":5,"t":"Ariat Men's M5 Straight Stretch Jean","s":"Buckle","p":89.95,"r":null,"n":null,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:13667946649195880642,productid:8047497770003413675,headlineOfferDocid:2958064537603301264,imageDocid:2968867180890862038,gpcid:13918619152989462682,mid:576462556536761107,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":6,"t":"Nordstrom High Rise Wide Leg Jeans","s":"Nordstrom","p":51.6,"r":4.3,"n":11,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:8990565665217953498,productid:10390964937772071234,headlineOfferDocid:9072923961553291952,imageDocid:14248665297122145531,rds:PC_10432227887804879496|PROD_PC_10432227887804879496,gpcid:10432227887804879496,mid:576462846051752856,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":7,"t":"Women's White House Black Market Mid-Rise Bootcut Jeans in Central Authentic","s":"White House Black Market","p":90.0,"r":4.1,"n":8,"d":"Free delivery on $125+","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:4659368467678602623,productid:7561397298878708600,headlineOfferDocid:7435887365380647963,imageDocid:4232773031026753140,rds:PC_3593935365233553051|PROD_PC_3593935365233553051,gpcid:3593935365233553051,mid:576462575978194429,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":8,"t":"Veronica Beard Women's Beverly High Rise Skinny Flare Jeans","s":"Veronica Beard","p":248.0,"r":4.5,"n":655,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:6569037411612698610,productid:7031660453100826053,headlineOfferDocid:11006861778414889822,imageDocid:7196543372574108534,rds:PC_3069582933747890307|PROD_PC_3069582933747890307,gpcid:3069582933747890307,mid:576462855056123868,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":9,"t":"Levi's Women's Classic Straight-Leg Jeans","s":"Macy's","p":39.99,"r":4.1,"n":3400,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:14419417755101743241,productid:15780893995877209060,headlineOfferDocid:624968633278465843,imageDocid:10059663164873906667,rds:PC_16590353195097547545|PROD_PC_16590353195097547545,gpcid:16590353195097547545,mid:576462919637181319,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":10,"t":"Chaps Men's & Big Men's Stretch Regular-Fit Denim Jeans","s":"Walmart","p":25.0,"r":4.4,"n":87,"d":"Free delivery on $35+","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:13027905181208297167,productid:8309541756080065642,headlineOfferDocid:9600240158654830066,imageDocid:17076057444408424766,rds:PC_286698295661805508|PROD_PC_286698295661805508,gpcid:286698295661805508,mid:576462868750658327,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":11,"t":"Ashley Risen Jeans","s":"Wild Oak Boutique","p":62.0,"r":3.5,"n":16,"d":"Free delivery on $99+","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:554740455478547412,productid:6132171356370044746,headlineOfferDocid:12365264951766736021,imageDocid:5687372941316916731,rds:PC_11983224606453542172|PROD_PC_11983224606453542172,gpcid:11983224606453542172,mid:576462896328491029,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":12,"t":"Ladies H&M Flared Low Waist Jeans","s":"H&M","p":39.99,"r":4.3,"n":71,"d":"Free delivery on $75+","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:2684526439380296611,productid:514045333134750380,headlineOfferDocid:17109889349960500162,imageDocid:4258627986552238329,rds:PC_6670069954541333302|PROD_PC_6670069954541333302,gpcid:6670069954541333302,mid:576462915812854282,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":13,"t":"Ariat Men's M4 Low Rise Coltrane Boot Cut Jean","s":"Horse Creek Outfitters","p":79.95,"r":4.6,"n":384,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:8788737272544957479,productid:6199760464314220542,headlineOfferDocid:8606410374862563157,imageDocid:16504028277169497777,rds:PC_825181360867532531|PROD_PC_825181360867532531,gpcid:825181360867532531,mid:576462781691955000,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":14,"t":"Woman Zara Trf Low-Rise Wide-Leg Jeans","s":"Zara USA","p":59.9,"r":null,"n":null,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:12258080083508075454,productid:3740301212164911016,headlineOfferDocid:5055661396521135713,imageDocid:11595959594900986380,gpcid:5377647923430805801,mid:576462919323414448,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRXOpBDKdKoHvF8bZ_7Mk1hngt0ZxrK0ECdAosz_8ZO94DCN1YZZXWSxMwWu5tHiUF42HLBweZapEB7LFkZOJcTir62PzyAHlJP-s3BsWDiTDIfhTCr-GhLvA"},{"idx":15,"t":"Mother Women's The Half Pipe Ankle Jeans","s":"Mother Denim","p":268.0,"r":4.3,"n":424,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:5625716884769943856,productid:5054817458618512745,headlineOfferDocid:12502629792998109524,imageDocid:6783167148225021264,rds:PC_9563415609813544286|PROD_PC_9563415609813544286,gpcid:9563415609813544286,mid:576462788268831120,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":16,"t":"Gloria Vanderbilt Women's Jeans Gloria Vanderbilt Amanda Jeans","s":"Macy's","p":24.99,"r":4.3,"n":12000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:18193577770052004706,productid:18411368653051342724,headlineOfferDocid:14069058201537156416,imageDocid:4990979948738499573,rds:PC_16165060751019509735|PROD_PC_16165060751019509735,gpcid:9622300047531891101,mid:576462919574105913,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":17,"t":"Women's Fashion Nova Next Chapter Ripped Wide Leg Jeans","s":"Fashion Nova","p":20.0,"r":null,"n":null,"d":"Free delivery on $75+","l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:13465472489422804180,productid:3460175595714101146,headlineOfferDocid:5401653448534382753,imageDocid:16693165131637696067,gpcid:2866510034720717867,mid:576462566264831702,pvt:a&hl=en&gl=us&udm=28","img":null},{"idx":18,"t":"RedHead Relaxed Flex Denim Jeans for Men - Medium Wash - 44x32\"","s":"Bass Pro Shops","p":29.99,"r":4.1,"n":196,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=productid:12740160146413148172,headlineOfferDocid:12740160146413148172,imageDocid:1749047112805261874,rds:LO_12740160146413148172|PROD_LO_12740160146413148172,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcS7YiRseOCNaJB6QX5OgDAKBMyFFZqgdGxxgySQGtElaBueUmjj04iYRNVZdiI1G34YcUCUvAWoTCePRP71rN_WMF1rH2i4ffUgtZN4ZdE-"},{"idx":19,"t":"Gap Factory Women's Mid Rise Wide-Leg Jeans Blue","s":"Gap Factory","p":39.99,"r":null,"n":null,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=jeans&prds=catalogid:18062491203236610060,productid:5679727020712541980,headlineOfferDocid:455984790815543888,imageDocid:299939246860722056,gpcid:11587946082590403523,mid:576462581579326179,pvt:a&hl=en&gl=us&udm=28","img":null}],"wrist watch":[{"idx":0,"t":"Casio Men's Sport Square Watch","s":"Walmart","p":21.92,"r":4.2,"n":70,"d":"Delivery within 1h $20","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:3383484111748919433,productid:3493516656681519671,headlineOfferDocid:14396354578836936351,imageDocid:1889278483999071891,rds:PC_539705814393559645|PROD_PC_539705814393559645,gpcid:539705814393559645,mid:576462839965535955,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTqk6UxJjLnyzlj8EMztmMK15ffUSsBlzM5QwjdOhRqmmhUNq8xn7bvUbEan2ezPIoFQ0U-XdEaOJJiIGzTFstaI-hacL6wjGJ47vLo_1t1HXFo-qUwTITtLQ"},{"idx":1,"t":"Tissot Men's PR516 Chronograph Watch","s":"Dillard's","p":575.0,"r":4.8,"n":82,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:18108129873834430963,productid:8107104716592328099,headlineOfferDocid:16750393455447091330,imageDocid:15413784015075414898,rds:PC_17536102120829357400|PROD_PC_17536102120829357400,gpcid:17536102120829357400,mid:576462886936803291,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQH4-08KYxE77yvZuEVAnJ1uEzwRAfDLV94YRq_e-AgoPUyCjV-LhJuZP-12y5DYss5OGFG4AoZ_Tv3RE6tvug68ZKzPWTdQ9QvaHL1okCu9Vx5oZG-7UVT"},{"idx":2,"t":"George Men's Watch Gunmetal Tone Case fmdoge046","s":"Walmart","p":13.98,"r":3.8,"n":383,"d":"Delivery within 1h $20","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:18313981278648484412,productid:1963930888228001078,headlineOfferDocid:17185285721511299912,imageDocid:11804774534534966567,rds:PC_11882982123981955156|PROD_PC_11882982123981955156,gpcid:11882982123981955156,mid:576462810917703268,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTowL309j1mBDXc9vQNthyYIHj5Ri_v1467g2KMNGsVeq0KjXLONUnNBErTjSLgtpX2KNRgiucsryWe1HgT8h9LTMZtoH7ObJeT5_0x6djukdYgxs9YNDS2Qw"},{"idx":3,"t":"Timex Mens Expedition Camper Watch","s":"Walmart","p":44.97,"r":4.4,"n":349,"d":"Free delivery by Wed","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:6426563803085819929,productid:1548175482400420637,headlineOfferDocid:10868600947563163540,imageDocid:15823344762469722910,rds:PC_244393769372758936|PROD_PC_244393769372758936,gpcid:244393769372758936,mid:576462892671527829,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSIL9Q3qrr2y3tbXXWry2TW8J4lmWZmHCwRcn0vW-uD_or4yOmtPsvXh_R5H-jqO0vyvMjKqjp7XaxB1f3EWm4xcjhiugn5zjBFvuYXm6Q"},{"idx":4,"t":"Invicta Men's Specialty 40.5mm Quartz Watch","s":"Invicta Stores","p":19.99,"r":5.0,"n":1,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:7962563227800469612,productid:12037802772498098761,headlineOfferDocid:11046441150457962514,imageDocid:13937059862039946316,rds:PC_14054606865680908464|PROD_PC_14054606865680908464,gpcid:6353693132003049795,mid:576462581933492826,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRAx_03s0qB9u2UmKKORINr3b5Xwkhf457uFvWSc7EprREv09nzqxd9YndxzFC0lLZCieL3LzoPPXJUEVmlz8o0SeD8hFsK9ccC71a8Vucfb4V2-fPwX0NB"},{"idx":5,"t":"Casio Men's Watch","s":"Casio America","p":29.95,"r":4.8,"n":31000,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:5485230405290899604,productid:3931698242187893784,headlineOfferDocid:12063118867676325490,imageDocid:6695042188375504134,rds:PC_1074414424677318545|PROD_PC_1074414424677318545,gpcid:1074414424677318545,mid:576462501882171040,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcSiExLUgceX0Wet8K84pos0nfJ4o1BzMI_RIAuHFqSsRcl1K7Gb9wDLo7bNCstMYiHhSXIOit8nm10dgGca4dMQDTVsNvsHykDZXFYrcsoN-u8nVZwBeX0yDw"},{"idx":6,"t":"George Men's Watch 2-Tone Silver/Gold Case fmdoge043","s":"Walmart","p":14.98,"r":3.9,"n":207,"d":"Delivery within 1h $20","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:5898733947648017146,productid:16769933487892462603,headlineOfferDocid:13204484366851334675,imageDocid:9261187711003515861,rds:PC_13194412837569440085|PROD_PC_13194412837569440085,gpcid:13194412837569440085,mid:576462815365606969,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTsbXGnUeAEEVxP2g19nQUSNax8qbJBg3-MZYLR1CwgqsnvQZdUo4fVOtvBPTEZa44yTHFZVNFIkKk8P6Gt2pgHUwLDlpi08r_ygJopt-IGyzEZFy7xKQDsLQ"},{"idx":7,"t":"Oris Men's Aquis Date Calibre 400","s":"Solomon Brothers Jewelers","p":2600.0,"r":4.8,"n":63,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:8372596934039922093,productid:5833099278167149168,headlineOfferDocid:14512471402221995039,imageDocid:6679382393503564264,rds:PC_16548958037685682165|PROD_PC_16548958037685682165,gpcid:16548958037685682165,mid:576462576841371267,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcT-NlX2FRC6TSz8WQg_AlM0eYngMaQEF_zjFlsLSxuzQlGqLdPu_PLSR2S73oSIf3dbrApwRDC99yrmDV-r2prKo8cMDDogO4J3wY6AINYqXOrg1i6sxD3h5Q"},{"idx":8,"t":"Time and Tru Women's Analog Quartz Watch Crystal Accent","s":"Walmart","p":13.98,"r":3.9,"n":108,"d":"Delivery within 1h $20","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:10036268241712600457,productid:14171589166468835561,headlineOfferDocid:10578832899805071135,imageDocid:4058748070544865990,rds:PC_1760353833847787597|PROD_PC_1760353833847787597,gpcid:1760353833847787597,mid:576462576111057854,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQSm57ffHjNPZ08n3KZ12PiTwGPSYWqrUmBzwnqCbizP6ebwl-IZnQWscJVeMTuxs7rhAlEAO-37E14CKXZ4WZIDBSYxU47TtbRFDhawZf-XJ9Ml5FUm0EBhA"},{"idx":9,"t":"Timex Men's Ironman Triathlon 30 Lap","s":"Target","p":53.9,"r":4.4,"n":578,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:13941570498906203497,productid:17684470818801464175,headlineOfferDocid:4272969087197370333,imageDocid:16275058322117346005,rds:PC_17813806566095477631|PROD_PC_17813806566095477631,gpcid:17813806566095477631,mid:576462915979180411,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRCUpFTrKbohvFcmm2A-dY3GRo7ziHRfypSOnCbytIqFe13Oa8fa6xkiRfB2Z14gbYDLXKuTV9C8EOfBptYUMbLFHZ3lZcaQg"},{"idx":10,"t":"Fossil Men's Minimalist Watch","s":"Fossil","p":120.0,"r":4.4,"n":2200,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:17330502367684679657,productid:4706927695638409307,headlineOfferDocid:4436342800647610092,imageDocid:329122418384573800,rds:PC_1177865317913810349|PROD_PC_1177865317913810349,gpcid:1177865317913810349,mid:576462916195647724,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQvhmT040nlZDWP2cBdXEOv7K4iP9Jh2Do64tY6MPHLJNhUq4OKKl6OTBWqO95ATEtevSBkkrEM0q8-RTdTGVsVGr-lQhzMtoGs_4iFkARoDB5ILkdcG2e-Rg"},{"idx":11,"t":"Timex Women's Easy Reader Watch","s":"Walmart","p":47.92,"r":4.1,"n":867,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:9562086907527425511,productid:117122353002150568,headlineOfferDocid:7648747351336269964,imageDocid:17861698250350425234,rds:PC_456049248158472193|PROD_PC_456049248158472193,gpcid:10303244211651386842,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcStp5N00a9D6tAyhMYmQNnXtN-f9BubzbRUaqI3nqn4tQSPX7JZSruf3by7O3Q1Oa7N-CkjUuo6ycy-gfX45DFBVp8l1tgVGH-c5VsAPSQ"},{"idx":12,"t":"Movado Men's BOLD Evolution 2.0 Watch","s":"Dillard's","p":650.0,"r":4.6,"n":368,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:12285969240158014127,productid:502970620626829748,headlineOfferDocid:724984049978423722,imageDocid:7426772459860055160,rds:PC_11186070822631381195|PROD_PC_11186070822631381195,gpcid:11186070822631381195,mid:576462562615091983,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSaQyCTwwPJO6Dgy2YPPTZraNGBQjwhms2hcynv15tRPyLgdG8dpnicDJJA7i9dP2LSENpY4q0ffH3CnaxjFn4-b5o4Y-CYhbveCJn_bPo"},{"idx":13,"t":"NIXON TIME TELLER WATCH","s":"Tillys","p":150.0,"r":4.7,"n":2100,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:10252779058302252042,productid:14250673236889586631,headlineOfferDocid:5141402436805734780,imageDocid:7061518015246830825,rds:PC_6613377270093839036|PROD_PC_6613377270093839036,gpcid:6613377270093839036,mid:576462340223156273,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcQXI7OZAHpE2gcn7yt6cc-miGbdmZy3rwTzPmsP9e6w0eqMA2i8dVP0f073UrcHmLbRaNpwMa0LyfVDC2_W_Twvov_Ng8Nx-2_EpGvdO68IwVvz4Czsfv-oaA"},{"idx":14,"t":"Casio Watch","s":"Casio America","p":54.95,"r":4.7,"n":1100,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:11857533493528038957,productid:4301388152271434152,headlineOfferDocid:568205666668890606,imageDocid:8364985800012388292,rds:PC_8654473400926967657|PROD_PC_8654473400926967657,gpcid:8654473400926967657,mid:576462896629237616,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTfUCb7ejwzLQVfuTtsQt2HDnRDL4fsh-1L0j66viMudjttdQQIhgmvfUQzr9UEYEAqxHKJO8SflflhKXrEDTpPFSpNLcpJr059xYsDW_jVoIfzhQ1KjwZG"},{"idx":15,"t":"Men's Military Watch Outdoor Sports Electronic Watch Tactical Army Wristwatch LED Stopwatch Waterproof Digital Analog Watches","s":"Walmart - Findtime","p":20.95,"r":3.8,"n":268,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:16287312970547947392,productid:6910324123261260461,headlineOfferDocid:1302271338353930528,imageDocid:11928696853058277712,rds:PC_1154881549834368586|PROD_PC_1154881549834368586,gpcid:1154881549834368586,mid:576462916374307553,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTWsE43bKSlq-CeSkmN3_g1EQujrFywv1LyMPku6lacL7SdrATIvLJ0D-YA6qTkx2gV0kDgMh206h2swsqVM4h9HXzHKWPFanPbB4WO6lON_MtFfOIPeLBCNw"},{"idx":16,"t":"Invicta Men's Specialty Dial Watch","s":"Invicta Stores","p":28.99,"r":4.6,"n":10,"d":"Free delivery by Wed","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:2527248187844280961,productid:15155363347126415989,headlineOfferDocid:17616207347015056522,imageDocid:7400702357004655389,rds:PC_9095539011660547938|PROD_PC_9095539011660547938,gpcid:9095539011660547938,mid:576462581784645366,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRxHgfA4oESPcpzY6XuQXVvvetwojM8vX1gIDAByuuz6Oo6Ra5d80icHBqzzDhZdPN5yjt_wW17thHtZ8T_JFti45dWMuhY8DyoHEo_sTnWp6rhmTNeWaZXLg"},{"idx":17,"t":"Men's Original Grain Whiskey Automatic 44mm Rugged","s":"Original Grain","p":349.0,"r":4.6,"n":540,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:4387327337186906161,productid:14599848263335428781,headlineOfferDocid:15438246379601525831,imageDocid:6961951994105474935,rds:PC_150869909741544043|PROD_PC_150869909741544043,gpcid:150869909741544043,mid:576462576840423001,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTJTy3EKplCHVrOhoVqnAXEEvD4ZGas4yFjwU5TBR_3pMRtIsgkgjxueFOhf8m9EMBjTktM3Gci5jALfT4AIRCiZDOSriZxXqcPTPVZwUkY5dbBcqHxh6yA_w"},{"idx":18,"t":"Citizen Men's Eco-Drive Watch","s":"The Source Fine Jewelers","p":227.0,"r":4.8,"n":128,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:8188638357910248539,productid:4253000823804429602,headlineOfferDocid:4428263068551652827,imageDocid:18278791335086259561,rds:PC_829741307568971567|PROD_PC_829741307568971567,gpcid:829741307568971567,mid:576462576364137298,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcSmxr8PFrRTcmOJ-mmKdX6iufh4vUxom8VDpgLo0IGdTcVOoMrJt6P4QMMCsE7maXq3TqDYO4o2HGP3x_PE49s0BgqRO7NUHsRiGQIRbT9045uPVUlZHKA77Q"},{"idx":19,"t":"Swarovski Watch Octagon Cut Bracelet","s":"Swarovski USA","p":468.0,"r":4.8,"n":14,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=wrist watch&prds=catalogid:1504217568429483369,productid:4796484066713257953,headlineOfferDocid:4726303246717502839,imageDocid:11987710811132101005,rds:PC_15203248875018275894|PROD_PC_15203248875018275894,gpcid:5290742195702172028,mid:576462581376252765,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcR3LxpwnoGWvN_6Kmg_CSkUMm3Saig82LZzQLjHM87c0v2y0Ed6iLVIe86RNVFBiBg7OkwvKVLfARXbIdZLV6Wb7klaEH9ZLWUflv5aJFag7PeeOPMEmjaBIg"}],"sunglasses":[{"idx":0,"t":"Prada Eyewear Collection Sunglasses Woman","s":"vestiairecollective.com","p":399.0,"r":null,"n":null,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:17526126431139286625,productid:1717487508638153886,headlineOfferDocid:11309010286635111789,imageDocid:17037839635176852300,gpcid:3907462769084670163,mid:576462581261788013,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcQQTKxKh6fvKC1zj5rAMot85UVyQNsVYR8H9s4rFyY94skyVK6SIxaXnWfaKBV4mEFdW4s1OvjT4Wk4qRy8AIvR8aEE9MWX7bzMyaAB3bdPbJLOg6fzGL1rYw"},{"idx":1,"t":"Ray Ban RB3754 Sunglasses","s":"Occhialando.com","p":92.42,"r":5.0,"n":13,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:9198244995358016926,productid:3745264792544745376,headlineOfferDocid:14873425870661252755,imageDocid:9305723606172789419,rds:PC_18319016130108383380|PROD_PC_18319016130108383380,gpcid:18319016130108383380,mid:576462916277833638,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS4AELMy19cY5beuzxElsdP2I3TKgb6PhHip7T4bcyVqcTHh2gtYpoiG3s0zaf9XwLkw-6CVCx9VL4rUwyXWaKy4cSSnx50-L_ix6E_BLsyl7lTT939qjQw"},{"idx":2,"t":"Sunglasses Versace Women's VE4511","s":"Sourcez","p":256.87,"r":4.7,"n":7,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:4402833735431276065,productid:1916794562097957125,headlineOfferDocid:15328019624439826973,imageDocid:4603010719071296105,rds:PC_2039066109737078521|PROD_PC_2039066109737078521,gpcid:2039066109737078521,mid:576462879450707149,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRE6sNU-muvKKCQ2ZqR66YI-175D2LnE4qBm8h9GKu5K9uMb0vK5evC8hfW_dvTGhcc-czrm1wfn6QAMKQJCi4TSJTLnhXRlBMEld8M-WCibmiR5yc6obvkoQ"},{"idx":3,"t":"Ray Ban RB4457D Sunglasses","s":"Scopelist","p":176.0,"r":4.8,"n":176,"d":"Free delivery on $250+","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:18385009306763390515,productid:6764661914844179159,headlineOfferDocid:5471157194626239034,imageDocid:6879404382704438129,rds:PC_5396305839249012339|PROD_PC_5396305839249012339,gpcid:5396305839249012339,mid:576462917253545862,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTA4gIGKdU4bras7-uXS5ucI6nbxjXKeqIeeS7rNfhANsCIWgyEtXw6ZLp26e1JxRNCicT8TfAeMFDoIU-JEOW-4I_nDM-un2o9037YFGK7xHFPSaEFCueT"},{"idx":4,"t":"Vogue Eyewear Sunglasses Vogue VO5625S Women's","s":"QuiVedo","p":74.49,"r":5.0,"n":28,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:10280286059891376536,productid:14744057577599110677,headlineOfferDocid:3571339223347397768,imageDocid:7253800588395143077,rds:PC_8884732057405822403|PROD_PC_8884732057405822403,gpcid:8884732057405822403,mid:576462858996893285,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRKdYNC_uHaIb6txKab-USC89-kvLINGPGjCU_T7EsW8GHFkYkWLSoQ-oWrZl6BkpzIsWz0mx-NzIxB7FDhFLKUT43UOtGX6MXDcYVQ2bSgnPViY3mHVhkpPg"},{"idx":5,"t":"Burberry Women's BE4405 Sunglasses","s":"vestiairecollective.com","p":261.0,"r":3.7,"n":11,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:7184492797848118731,productid:6790042072217569690,headlineOfferDocid:15236601267920186727,imageDocid:10270712665796129181,rds:PC_4003201762638865722|PROD_PC_4003201762638865722,gpcid:4003201762638865722,mid:576462764249170215,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRIoXhHSgBh0WK0OV-gmQWIhJoqw4lfXh4Z2EJfi402zFEGpo1gkaajLfUnIeNB4sp_N9_3konhHW4hmUAVvZYLzk7ukzsJcBPWRT-kwMeQOPFeARlq794_"},{"idx":6,"t":"Dolce&Gabbana DG4491 Sunglasses Women's","s":"vestiairecollective.com","p":262.0,"r":3.7,"n":3,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:17439204292967529511,productid:4342030807857994817,headlineOfferDocid:17278179330746085368,imageDocid:7926931812811974748,rds:PC_15317510708171940504|PROD_PC_15317510708171940504,gpcid:15317510708171940504,mid:576462809294236744,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRK6u_nb-zJIsJRmTJPoeuYUZ0QqRv1ertjpgN_XlN02RLDk1qYEGC9798sz03OXPTWNL9RnRsWLUt1sK6bM2fk1DJk4iQ55LF3J4hEQXF6SwaT5em77erP"},{"idx":7,"t":"Marc Jacobs Marc 693/S Sunglasses Women","s":"otticamauro.it","p":144.71,"r":3.0,"n":2,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:2449866799089398802,productid:15423346856769625262,headlineOfferDocid:3137975019699072131,imageDocid:13747329845782725480,rds:PC_5872649730020925962|PROD_PC_5872649730020925962,gpcid:5872649730020925962,mid:576462914500171198,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTSWkukOUgbESGHB_tbH0yral6VhZk2IPSXYdEf33O9S8gSVSSYILBLw9gV_nGgDrYT4WHRex44OL3beoVPaLV_HDiT3rispb7AOBYWqiD5tJ65qadliD-S"},{"idx":8,"t":"Ray Ban RB3945 Sunglasses","s":"Ray-Ban","p":244.0,"r":4.5,"n":4,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:11928187444559516966,productid:6079809149711510439,headlineOfferDocid:9117544041378337555,imageDocid:10994464970829943120,rds:PC_9661000026456581508|PROD_PC_9661000026456581508,gpcid:9661000026456581508,mid:576462863432831825,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcRFbiaXyTfmDpek0-LDQNlcAiD-sutVU1xfYb03_1zu4ERUEQwnaHY0IpYVKWA2oFkHvDYblugyUUoFjYLDiFsPwysZZaNxsjgHhG9fIOVAtRI7LPVus7m0zg"},{"idx":9,"t":"Ray Ban RB2240F Wayfarer Sunglasses","s":"Nordstrom","p":268.0,"r":5.0,"n":1,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:340626386553063653,productid:9572315733754911007,headlineOfferDocid:18202417731378773293,imageDocid:2870229525012241104,rds:PC_2200272935906542379|PROD_PC_2200272935906542379,gpcid:2200272935906542379,mid:576462896403518782,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTIoILLbmZJ2u6r0wGAUHj9T8wSMPglYB_JZu9DtihXg9jgeX7tizgfq54Q-31acAY4L9XuchLRaosps9gLlxUymCpcBh1JBZinroA_MRjt"},{"idx":10,"t":"Ray Ban Men's RB3519 Sunglasses","s":"Poshmark","p":150.0,"r":4.4,"n":124,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:9498695933228936966,productid:3158760543636784067,headlineOfferDocid:10410576415136756854,imageDocid:15037336604108986705,rds:PC_4024806119482037978|PROD_PC_4024806119482037978,gpcid:4024806119482037978,mid:576462619361642713,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRMzAu2uxZaI9-Fh-xIRCI4OJq51u_TL0tPakLQl1DS9_jFt7KcTVSZsd4BHXhnTKBlNvqoE8fv8QSjpbzgvBSY3_4rGp-YC_C3N8zRoW97fYGh7sE1mlsnQso"},{"idx":11,"t":"Vogue Eyewear Women's VO5629S Sunglasses","s":"Designer Frames Outlet","p":54.9,"r":1.0,"n":1,"d":"Free delivery on $100+","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:6980831238133128965,productid:11080341011541383042,headlineOfferDocid:12148258761383717394,imageDocid:12084537198644451420,rds:PC_16415961878065139779|PROD_PC_16415961878065139779,gpcid:16415961878065139779,mid:576462802351514214,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcT6kxkLs0DOElVnllq5wu-t5h4j8YXjMajgNQSgGxX6MZHQMc_gKD2s_PeV76vihBtyuYXKYoV19MGqho3NKXDIi613dqAIP8WAxTleQP1vs0QniSbEFfb4"},{"idx":12,"t":"Carrera Men's 1056/S Sunglasses","s":"vestiairecollective.com","p":89.0,"r":4.4,"n":9,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:13898181698736144710,productid:5896893333669009797,headlineOfferDocid:13127636390222355298,imageDocid:16782404615839910618,rds:PC_2293481966262372374|PROD_PC_2293481966262372374,gpcid:2293481966262372374,mid:576462896517784263,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQm1GkRdRf8C_5bPvuolzoTUKDRBmQc_0bv7PukxcJSDzH8F65rUTfS0CkNa2usurVVbQp4KqDOeXnYqSbskuCc7CySKkv2sCXTZtofiNPCMqCTjJtBp32p3w"},{"idx":13,"t":"Burberry Men's BE3074 Sunglasses","s":"vestiairecollective.com","p":65.0,"r":4.8,"n":89,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:88095049901585219,productid:758362392168826868,headlineOfferDocid:5705683948709146902,imageDocid:81636983249182031,rds:PC_10772790531295110167|PROD_PC_10772790531295110167,gpcid:10772790531295110167,mid:576462916870768757,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcR45NclscOwqIVVDk4QlBzab4VqhZvNOZKptX4d5o0Gmcj48lbJyWfaV0Fs0TVQXkfYI3UmgOnrq0wHj6l1G3Ieffrw6RCsOYNO2Y-gO1NhJqyuyy4ec96gCw"},{"idx":14,"t":"Balenciaga BB0359S Sunglasses Woman","s":"vestiairecollective.com","p":375.0,"r":5.0,"n":1,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:16326769651536905116,productid:15256568311528314660,headlineOfferDocid:5609594496375009310,imageDocid:5191195504969677855,rds:PC_3668297243158955892|PROD_PC_3668297243158955892,gpcid:3668297243158955892,mid:576462918028009285,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQ6T2w3R-m_D754Lnl5rXskRBwM___zDwUt1WL6t9QBr-bDRFNP7XYAD_X76ALPCPPhsmRzN4wZy_DV7ZLSxqKBcnOjZC7eYSwvIfxbcjk4kWu9w6cH0nFa"},{"idx":15,"t":"Burberry Men's Sunglasses BE4181","s":"vestiairecollective.com","p":251.0,"r":4.8,"n":201,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:16202262329169715840,productid:11703695139419828641,headlineOfferDocid:10313823183117284794,imageDocid:14431718578194617285,rds:PC_2002749573951041642|PROD_PC_2002749573951041642,gpcid:2002749573951041642,mid:576462783247895225,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTwvguTgmvyVj9h8MafoevCEc1DnQ4dAlpS2MeGvniq2SBKXwffTmZ1LXTiQc7ofeNnUB89j3b5uKSfbu5OIPXK7YuDifhbEG-MVpOAVOMENdb-EMIUrF_Y"},{"idx":16,"t":"Gucci Women's GG2170S Sunglasses","s":"FashDirect","p":439.0,"r":null,"n":null,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:16329536670550233696,productid:3083395845685085002,headlineOfferDocid:10506460629824107322,imageDocid:8113655471585320465,gpcid:4327003397803030643,mid:576462550040079447,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRJ9vBFO5a2OGenOKXc6lgxlF-v3eNMoDSUCIKSC_1Sb_cNGCeXlkOuzxOS7mN6hu_jG2V1F02BGwj_bnJeZqRQWD-gusKQpKhaapU9oz2of_zWo02Byee1"},{"idx":17,"t":"Versace VE4523 Women's Sunglasses","s":"opticabassol.com","p":126.0,"r":5.0,"n":2,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:6451062000498763916,productid:5716620088930634848,headlineOfferDocid:1148520619093897353,imageDocid:16681205665978775668,rds:PC_9855136014184024533|PROD_PC_9855136014184024533,gpcid:9855136014184024533,mid:576462916277899701,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcR3OjUzyRjIfFNaHaZFizNvJiCN7w9xykbrxSufOHD_zk_8NyaZJdcSDCK5hOfkLihi43B7iSKBX784yIaOeT3rFeJORU_rlD6kNIGlXLRkNjvQT3IQ0U_YYw"},{"idx":18,"t":"Swarovski SK6046 Black Sunglasses Women","s":"OtticaSm.com","p":239.0,"r":null,"n":null,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:2243706072973006172,productid:7002314926853624984,headlineOfferDocid:12373279093549073226,imageDocid:10498115524408994867,gpcid:5004826200829669638,mid:576462892683313037,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcRUHJFUT7b8zsmfhF-bodlNclW59wzJ_Z-DR-KFC4kIPYPJT23bne9xPrOTzqzvVFQosfwqyxlcqkGofsc4AjPuRsgJXtjxxuL0-DZTjSuCERwHLKIA9dIJ"},{"idx":19,"t":"Suncloud Topsail Polarized Sunglasses","s":"X-Wear.com","p":54.95,"r":4.7,"n":3,"d":"Free delivery on $75+","l":"https://www.google.com/search?ibp=oshop&q=sunglasses&prds=catalogid:7951046469481930225,productid:14724978804468706374,headlineOfferDocid:181680683227569327,imageDocid:9327198380242194061,rds:PC_18306210925331257833|PROD_PC_18306210925331257833,gpcid:18306210925331257833,mid:576462473780035271,pvt:a&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTJTnd0IUwDClq12kzh4_Pob8ny-nJyYD933usWazGUy4Xf0nzWedWaN95Ru52ygVUGa8v704lDrrIhjvyQDJN5I0WMfo3AstzotEGrqtywj2VANOpz-9smI4o"}],"coffee maker":[{"idx":0,"t":"Ninja Prestige Dual Brew System","s":"SharkNinja","p":254.99,"r":4.3,"n":240,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:10876465717284363646,productid:11921950752152131708,headlineOfferDocid:10252296792464184019,imageDocid:7030146518726368571,rds:PC_14845868282519374761|PROD_PC_14845868282519374761,gpcid:14845868282519374761,mid:576462581964910013,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQDw0QLrb6OF2tQN9-Gizb0Rz6rTm94Y1O2cdNKgZSKJ7GoAZDVJ9xObnsNncNzXtJNzna4Mlpu__ldGRRja4WRx22SkjOa0iV-WPrtMwaYj6vi3jcl16ojJw"},{"idx":1,"t":"Breville Luxe Brewer Thermal","s":"Chef's Corner Store","p":349.95,"r":3.6,"n":420,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:484720030917922008,productid:5621864402608678367,headlineOfferDocid:1215798239938653445,imageDocid:10096898780318094779,rds:PC_7617241529167265940|PROD_PC_7617241529167265940,gpcid:7617241529167265940,mid:576462884943821457,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQyhoDog9Q0AWxd-v-xrnqc2k8E4I3WAn6VWVwVNDvAuh-1SYxb4sEoQf1AmQk2x6cC3aLT9Rl_0wWvMsTU5B50Zh6bVdwP8xSkcYHe2at0LrtvqJuCjFcOWA"},{"idx":2,"t":"Beautiful Multi-Brew 12-Cup Programmable Single-Serve Coffee Maker","s":"Walmart","p":119.0,"r":3.0,"n":885,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:2262634297643679682,productid:3089026436180469552,headlineOfferDocid:11300705262716401422,imageDocid:7393929051329809475,rds:PC_14655271433525081394|PROD_PC_14655271433525081394,gpcid:14655271433525081394,mid:576462827082726374,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTJtjqKjI2K5TyVe7Kk_TwmGCKD4uVfOXkk0jlevtQ4YlldcCY6ztaJrr4jXOzgv65gbkWXFW6mGPbgJhW-J7KyUILyWxPiddlEYRWhADK-CE-4nHLlVrrxrg"},{"idx":3,"t":"Ninja Hot & Iced XL Coffee Maker with Rapid Cold Brew cm371","s":"eBay - bestselldeals","p":50.0,"r":4.6,"n":563,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:1894982171145253806,productid:7976330375797593424,headlineOfferDocid:12586562284546838751,imageDocid:2912059259101838804,rds:PC_1936494115951385948|PROD_PC_1936494115951385948,gpcid:1936494115951385948,mid:576462576187254617,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSFon4wLOmK1yPbRlsmHlR_TKs-aUHsSLrRW2EK3LJH4N_kiKjq2ClrjOg8Stzwn0tXiXy_iuuvzJ7LQAAvwfSEn4KnyCQPSvA-PFenuEmpD2Dr6DupJXCMaA"},{"idx":4,"t":"Caraway 10-Cup Coffee Maker","s":"From Where","p":495.0,"r":4.4,"n":197,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:7660504355041972477,productid:10683517011368141597,headlineOfferDocid:4323855862288712322,imageDocid:13636895966341541488,rds:PC_9848665706519038699|PROD_PC_9848665706519038699,gpcid:9848665706519038699,mid:576462914861372111,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcTIVww8ADzAExL26Vj-6ovCwNpPpnVeyK52D5nmqow23PQ4tWcwmA2iSVUbU-D4rIZNy3ZkOYa2I97mKfFoQcmaz5SUrHG3bMkQh_rBd4BgeRV-TmxNErorfYg"},{"idx":5,"t":"Cuisinart PerfecTemp 14-Cup Programmable Coffee Maker","s":"Kitchen Outfitters","p":119.95,"r":3.6,"n":352,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:8101066782508509926,productid:6636983079923065537,headlineOfferDocid:14550845772298478706,imageDocid:3750024383144181384,rds:PC_913829884348805154|PROD_PC_913829884348805154,gpcid:913829884348805154,mid:576462898008050843,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn0.gstatic.com/shopping?q=tbn:ANd9GcSYqeZZi_pxenrSJ8akAMaKfyhatS_7SR7ObwMQujQDnu9D8A7_p0UUsI1Cgqbsa7s9qWTL-JzemUQuntn-f9WsU4En5GYtfPg5nhThHa0olNBft61huo7n_g"},{"idx":6,"t":"Breville Luxe Brewer Glass","s":"crateandbarrel.com","p":319.95,"r":3.5,"n":212,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:1016286256918479050,productid:6349596804948734327,headlineOfferDocid:12541227815300119121,imageDocid:7136554873643562147,rds:PC_2681008672621081467|PROD_PC_2681008672621081467,gpcid:2681008672621081467,mid:576462889876260035,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRtv7noENptlh9rKLqyhzUKtLA3yc9tmnImA3HrjMglG_7QfCixUhoYuIaDTxeyMqfJKNG0tLL20pxM4qVKgcG5tBMjv_d8Zli5QTg_kMV3MWy2enSMb9sz"},{"idx":7,"t":"Cafe Specialty Drip Coffee Maker with Glass Carafe","s":"Williams-Sonoma","p":199.95,"r":4.4,"n":36,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:2575696983632669342,productid:10554059563604294496,headlineOfferDocid:15763579827257163907,imageDocid:3985582995376510978,rds:PC_11101086223097087627|PROD_PC_11101086223097087627,gpcid:11101086223097087627,mid:576462581784414811,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcTATemqBbNKNyV5BGH7DIGdRDVkB0-EkIiOFlGAUe5IxPBtSUzFr28XtjOnFrZtT4SaBZwO5yZnU6wzh_yinwZCzJpEni7NPB4b3tlackwRJiTbam5ri4cjuw"},{"idx":8,"t":"Bella Brew Deluxe Multi-Brew Coffee Maker","s":"eBay","p":199.99,"r":4.3,"n":20,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:13968164693806280637,productid:5368175292951046884,headlineOfferDocid:1151382284432512667,imageDocid:66749771848267394,rds:PC_4547709053269108769|PROD_PC_4547709053269108769,gpcid:4547709053269108769,mid:576462891244851809,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcRmkxI30U7FgL-p-tIUBt-ziQvfkSf9I5M6gSeQ7u39EY5HjU3hwku7gnfC5s89uxzmait2v40ciRhjzt2Mw-VETduiqVHR5gYaoJM60FS74mM1UTEzK8BWqw"},{"idx":9,"t":"Beautiful Multi-Brew 12-Cup Programmable Single-Serve Coffee Maker","s":"Walmart","p":119.0,"r":3.0,"n":885,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:2262634297643679682,productid:3089026436180469552,headlineOfferDocid:9804363067597925593,imageDocid:7393929051329809475,rds:PC_14655271433525081394|PROD_PC_14655271433525081394,gpcid:14655271433525081394,mid:576462827082726374,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTJtjqKjI2K5TyVe7Kk_TwmGCKD4uVfOXkk0jlevtQ4YlldcCY6ztaJrr4jXOzgv65gbkWXFW6mGPbgJhW-J7KyUILyWxPiddlEYRWhADK-CE-4nHLlVrrxrg"},{"idx":10,"t":"xBloom Studio Coffee Machine","s":"Walmart - xBloom Support","p":599.0,"r":4.9,"n":585,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:17579866059333321937,productid:13134758771711844360,headlineOfferDocid:3091688830553372795,imageDocid:16649777213588999547,rds:PC_5378103004901259899|PROD_PC_5378103004901259899,gpcid:5378103004901259899,mid:576462575901947663,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcT3y19FUVE1FZvbn4zy5S4lJZ4-iCKxabG1i6hasDUQIVboppgy6T2C_wOJ1nox67uIia8s0kEWqIt_nn-d0YhnSnxmnI_DYuCdGn-0YpUf4SFdZ1BJK5t3Xw"},{"idx":11,"t":"BUNN 10 cups Black/Silver Coffee Maker 52700.0002","s":"Target","p":165.0,"r":4.3,"n":259,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:4994490314669929935,productid:16479367685444283273,headlineOfferDocid:7412568991980993870,imageDocid:1470805943462454925,rds:PC_17331642107816742114|PROD_PC_17331642107816742114,gpcid:17331642107816742114,mid:576462737487408949,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcTV_0XwtLBKUQHG0YYjB-1VRQ3C51VNKpSCkrNjKbWZYgruGDbrM9Tvtw1garqX3KelyEw94BYJRed7nDi2Tf9UI11A1SDXgA"},{"idx":12,"t":"Cafe Specialty Drip Coffee Maker","s":"Bed Bath & Beyond","p":279.0,"r":3.6,"n":2500,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:85331491641115183,productid:13210337708500674959,headlineOfferDocid:1414093014777319028,imageDocid:18331299787918509011,rds:PC_5978000816063751341|PROD_PC_5978000816063751341,gpcid:5978000816063751341,mid:576462823130926889,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS2qgvis81_KD7mfwd6D-OUKSyp9ThvYDIRUnMV5i-qCeoZgybwBjIXZfIrnEYoR2SsoqBRBqRAT2wFc7yE3VoEMmexep1tCfcqdC4lqfghsrRYPYSMSHWJ"},{"idx":13,"t":"Beautiful Multi-Brew 12-Cup Programmable Drip & Single-Serve Coffee Maker","s":"Walmart","p":119.0,"r":4.3,"n":124,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:7799545333831616220,productid:4357803138687203237,headlineOfferDocid:17812730076052115809,imageDocid:4745667488619406895,rds:PC_11635966150403844614|PROD_PC_11635966150403844614,gpcid:11635966150403844614,mid:576462917899869944,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcQKDaiE_dMg4iXZVAnMZRdLfkCHmbooX_mJg_mWBC4sqQVMupA7tzXpGPplpFIODpYFx827Izq_y5IkqzsPl-7zBNDX16Ssdwmqm4g4KWMFKyvNgK8oFONw"},{"idx":14,"t":"Cafe Specialty Grind and Brew Coffee Maker with Thermal Carafe","s":"NFM","p":329.0,"r":3.5,"n":538,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:7518919744795776107,productid:12823565779991115244,headlineOfferDocid:2575926765601810183,imageDocid:10486740131590450503,rds:PC_4136959955157262306|PROD_PC_4136959955157262306,gpcid:4136959955157262306,mid:576462815880109670,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcSD_zVsRXMGj_wUoF3y18Dtw8Bd_wwhTSrpHS84T1_PTrg2ikcACfloVyLLbGaCtbVAPFUGJFtOpy0xZGdlK1qSbk2hlYex-IF4aM6gUZpC6cF_xcBBtdzX"},{"idx":15,"t":"Cuisinart Automatic Grind Brew 12 Cup","s":"eBay - americaautodirect","p":150.38,"r":4.0,"n":2000,"d":"Free delivery","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:2482899812502719977,productid:7540228228438827341,headlineOfferDocid:9987633930816089681,imageDocid:126460115980352078,rds:PC_957218211305282303|PROD_PC_957218211305282303,gpcid:957218211305282303,mid:576462912443615047,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcQUm1v4lY8WWelWLfHAXtCsepDpdT5WBzI08ky2ylZ2Bv0fXw4nUYnWfEzKmabB5lYK7nhnKSuwxfTUfZUwR7DceRTwiKCrDD7xvFi9zZdwLsjSYKU0ewx8Dg"},{"idx":16,"t":"Cafe Specialty Drip Coffee Maker with Glass Carafe","s":"Best Buy","p":190.99,"r":3.6,"n":754,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:671553837952303775,productid:17811446852577980796,headlineOfferDocid:16973895486530786734,imageDocid:3054266730623406914,rds:PC_14852355967143706179|PROD_PC_14852355967143706179,gpcid:14852355967143706179,mid:576462581651562292,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn2.gstatic.com/shopping?q=tbn:ANd9GcT8-2vvVt11Xlpn6QXjfmzWSUaSRXrpl5NPmhbBdxEeFBmKTqN3w1_Nz04oMdjKr_Kh3NANqbLi0q4jyu13E9UhXeW0weZDk1ESB-B7bD3umBculNaVuC4L"},{"idx":17,"t":"Cafe Specialty Drip Coffee Maker","s":"Spotts Appliance","p":229.0,"r":3.6,"n":2500,"d":null,"l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:85331491641115183,productid:13210337708500674959,headlineOfferDocid:10365122385881798147,imageDocid:18331299787918509011,rds:PC_5978000816063751341|PROD_PC_5978000816063751341,gpcid:5978000816063751341,mid:576462823130926889,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcS2qgvis81_KD7mfwd6D-OUKSyp9ThvYDIRUnMV5i-qCeoZgybwBjIXZfIrnEYoR2SsoqBRBqRAT2wFc7yE3VoEMmexep1tCfcqdC4lqfghsrRYPYSMSHWJ"},{"idx":18,"t":"Beautiful Multi-Brew 12-Cup Programmable Single-Serve Coffee Maker","s":"Walmart","p":119.0,"r":3.0,"n":885,"d":"Free delivery by Thu","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:2262634297643679682,productid:3089026436180469552,headlineOfferDocid:15439124398559791468,imageDocid:7393929051329809475,rds:PC_14655271433525081394|PROD_PC_14655271433525081394,gpcid:14655271433525081394,mid:576462827082726374,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn3.gstatic.com/shopping?q=tbn:ANd9GcTJtjqKjI2K5TyVe7Kk_TwmGCKD4uVfOXkk0jlevtQ4YlldcCY6ztaJrr4jXOzgv65gbkWXFW6mGPbgJhW-J7KyUILyWxPiddlEYRWhADK-CE-4nHLlVrrxrg"},{"idx":19,"t":"Cafe Specialty Drip Coffee Maker with Glass Carafe","s":"Crane Appliance","p":279.0,"r":3.6,"n":2500,"d":"Free delivery on $1,000+","l":"https://www.google.com/search?ibp=oshop&q=coffee maker&prds=catalogid:9683532621426393465,productid:8396918035833108853,headlineOfferDocid:13636711333341581991,imageDocid:2312989057457813417,rds:PC_5978000816063751341|PROD_PC_5978000816063751341,gpcid:11133863019740360104,mid:576462823130926889,pvt:hg&hl=en&gl=us&udm=28","img":"https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcRyE7ReYJAwXYi_PpZxq_2mKILPCy9QPQrafbThb-DIDDIKkN7mLW1JLY5KzwoHO8V32uyKdFswIrWigoV7PjM4VDkaS79ZeaEH-h7L_xSac5yC1Qqxysb6fA"}]};
+  var CHECKED_TERMS = ["t-shirt","headphones","backpack","sneakers","jeans","watch","sunglasses","coffee maker"];
+
+  function resolveQuery(q){
+    var lq = q.toLowerCase();
+    if(/coffee/.test(lq)) return "coffee maker";
+    if(/t-?shirt|tshirt|tee\b|shirt/.test(lq)) return "t-shirt";
+    if(/headphone|earbud|headset/.test(lq)) return "headphones";
+    if(/backpack|rucksack|school bag/.test(lq)) return "backpack";
+    if(/sneaker|shoe|trainer|running/.test(lq)) return "sneakers";
+    if(/jean|denim/.test(lq)) return "jeans";
+    if(/sunglass|shades/.test(lq)) return "sunglasses";
+    if(/watch/.test(lq)) return "wrist watch";
+    return null;
+  }
+  var QUERY_COLORS = ["Red","Blue","Green","Orange","Gray","Black","White","Pink","Brown","Gold","Silver","Purple","Yellow","Beige","Navy"];
+  function detectColor(q){
+    var lq = " " + q.toLowerCase() + " ";
+    for(var i=0;i<QUERY_COLORS.length;i++){
+      var c = QUERY_COLORS[i].toLowerCase();
+      if(lq.indexOf(" " + c + " ") !== -1 || lq.indexOf(" " + c + "-") !== -1) return QUERY_COLORS[i];
+    }
+    if(/\bgrey\b/.test(lq)) return "Gray";
+    return "";
+  }
+
+  /* ---------- data helpers (everything below is computed from the checked data only) ---------- */
+  function shipCost(it){
+    if(!it.d) return null;
+    if(/free/i.test(it.d)) return 0;
+    var m = it.d.match(/\$(\d+(?:\.\d+)?)/);
+    return m ? parseFloat(m[1]) : null;
+  }
+  function totalOf(it){
+    var sc = shipCost(it);
+    return it.p + (sc === null ? 0 : sc);
+  }
+  function speedDays(it){
+    if(!it.d) return 999;
+    var d = it.d, m;
+    m = d.match(/within\s+(\d+(?:\.\d+)?)\s*h/i); if(m) return parseFloat(m[1]) / 24;
+    if(/same-day/i.test(d)) return 0.5;
+    if(/tomorrow/i.test(d)) return 1;
+    m = d.match(/by\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)/i);
+    if(m){
+      var target = {mon:1,tue:2,wed:3,thu:4,fri:5,sat:6,sun:7}[m[1].toLowerCase().slice(0,3)];
+      return (target - 1 + 7) % 7; /* checked on Monday Dec 28, 2026 */
+    }
+    m = d.match(/(\d+)\s*(?:business\s*)?days?/i); if(m) return parseInt(m[1], 10);
+    return 50; /* delivery offered, speed not stated */
+  }
+  var MARKET_RE = /ebay|etsy|mercari|poshmark|vestiaire|facebook|grailed|depop|lyst/i;
+  var CHAIN_RE = /walmart|target|amazon|best buy|macy|kohl|nordstrom|dillard|uniqlo|zara|h&m|gap|nike|adidas|puma|bose|sony|hsn|qvc|costco|sam's/i;
+  function originLabel(it){
+    if(MARKET_RE.test(it.s)) return "Marketplace seller";
+    if(CHAIN_RE.test(it.s)) return "National retailer";
+    if(/store|shop|outfitter|boutique|supply|goods|mart/i.test(it.s)) return "Online store";
+    return "Brand / online store";
+  }
+  function fmtMoney(n){ return "$" + n.toFixed(2); }
+  function fmtNum(n){ return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace(/\.0$/, "") + "k" : String(n); }
+  function ratingText(it){
+    if(!it.r) return "";
+    var s = "★ " + it.r.toFixed(1);
+    if(it.n) s += " · " + fmtNum(it.n) + " reviews";
+    return s;
+  }
+
+  /* ---------- size chips (spec attribute chips: color + size) ---------- */
+  var activeSize = "";
+  document.querySelectorAll("#sizeRow .chip[data-size]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      document.querySelectorAll("#sizeRow .chip[data-size]").forEach(function(c){ c.classList.remove("active"); });
+      $("skipSizeBtn").classList.remove("active");
+      chip.classList.add("active");
+      activeSize = chip.getAttribute("data-size");
+      if(lastQuery && getAddress()) runSearch(lastQuery);
+    });
+  });
+  $("skipSizeBtn").addEventListener("click", function(){
+    document.querySelectorAll("#sizeRow .chip[data-size]").forEach(function(x){ x.classList.remove("active"); });
+    $("skipSizeBtn").classList.add("active");
+    activeSize = "";
+    if(lastQuery && getAddress()) runSearch(lastQuery);
+  });
+
+  function applyFilters(pool, effColor){
+    var chips = activeFilters();
+    var out = pool.slice();
+    if(effColor){
+      var c = effColor.toLowerCase();
+      out = out.filter(function(it){
+        var t = it.t.toLowerCase();
+        return t.indexOf(c) !== -1 || (c === "gray" && t.indexOf("grey") !== -1);
+      });
+    }
+    if(activeSize){
+      var sz = activeSize.toLowerCase();
+      out = out.filter(function(it){
+        var t = " " + it.t.toLowerCase() + " ";
+        if(sz === "xl") return t.indexOf(" xl ") !== -1 || t.indexOf("x-large") !== -1 || t.indexOf("extra large") !== -1;
+        return t.indexOf(" " + sz + " ") !== -1 || t.indexOf(" " + sz + ",") !== -1;
+      });
+    }
+    if(chips.indexOf("under50") !== -1) out = out.filter(function(it){ return it.p < 50; });
+    if(chips.indexOf("instock") !== -1 || filters.inStock) out = out.filter(function(it){ return !!it.d; });
+    if(chips.indexOf("sameday") !== -1) out = out.filter(function(it){ return speedDays(it) <= 0.5; });
+    if(chips.indexOf("kosher") !== -1 || filters.kosher) out = out.filter(function(it){ return /kosher/i.test(it.t + " " + it.s); });
+    if(chips.indexOf("pickup") !== -1 || filters.pickup) out = out.filter(function(it){ return /pickup/i.test(it.d || ""); });
+    if(filters.priceCap > 0) out = out.filter(function(it){ return it.p < filters.priceCap; });
+    if(filters.brand){
+      var bq = filters.brand.toLowerCase();
+      var bMatch = [], bRest = [];
+      out.forEach(function(it){ ((it.t + " " + it.s).toLowerCase().indexOf(bq) !== -1 ? bMatch : bRest).push(it); });
+      if(bMatch.length) out = bMatch.concat(bRest);
+    }
+    return out;
+  }
+
+  function pickBoxes(pool){
+    var used = {};
+    function take(cands){
+      for(var i=0;i<cands.length;i++){ if(!used[cands[i].idx]){ used[cands[i].idx] = true; return cands[i]; } }
+      return cands[0] || null;
+    }
+    function sortedBy(fn){ return pool.slice().sort(fn); }
+    /* Box 1 — fastest stated delivery */
+    var b1c = sortedBy(function(a,b){
+      var d = speedDays(a) - speedDays(b); if(d) return d;
+      var f = (shipCost(a) === 0 ? 0 : 1) - (shipCost(b) === 0 ? 0 : 1); if(f) return f;
+      return a.p - b.p;
+    });
+    var b1 = take(b1c);
+    /* Box 2 — lowest total (price + stated delivery) */
+    var b2c = sortedBy(function(a,b){ return totalOf(a) - totalOf(b); });
+    var b2 = take(b2c);
+    /* Box 4 — best value: rating weighted by review count */
+    var rated = pool.filter(function(it){ return it.r; });
+    var b4c = rated.slice().sort(function(a,b){
+      var sa = a.r * Math.log10((a.n || 0) + 1) - 0.5 * Math.log10(Math.max(a.p, 1) / 10), sb = b.r * Math.log10((b.n || 0) + 1) - 0.5 * Math.log10(Math.max(b.p, 1) / 10);
+      if(sb !== sa) return sb - sa;
+      return a.p - b.p;
+    });
+    var b4 = take(b4c.length ? b4c : b2c);
+    /* Box 3 — marketplace / local-origin style seller, else strongest mid-price */
+    var market = pool.filter(function(it){ return MARKET_RE.test(it.s); });
+    var b3;
+    if(market.length){
+      b3 = take(market.slice().sort(function(a,b){ return a.p - b.p; }));
+    } else {
+      var prices = pool.map(function(it){ return it.p; }).sort(function(a,b){ return a - b; });
+      var median = prices[Math.floor(prices.length / 2)] || 0;
+      b3 = take(sortedBy(function(a,b){
+        var da = Math.abs(a.p - median) - (a.r ? 2 : 0), db = Math.abs(b.p - median) - (b.r ? 2 : 0);
+        return da - db;
+      }));
+    }
+    function badgeFor(box, it){
+      if(!it) return "";
+      if(box === 1) return it.d ? it.d : "Delivery details at the store";
+      if(box === 2){
+        var sc = shipCost(it), tot = totalOf(it), parts = [];
+        if(sc !== null && sc > 0) parts.push("Total " + fmtMoney(tot) + " incl. " + fmtMoney(sc) + " delivery");
+        else if(it.d) parts.push(it.d);
+        var maxTot = Math.max.apply(null, pool.map(totalOf));
+        if(maxTot - tot >= 1) parts.push("Save " + fmtMoney(maxTot - tot) + " vs priciest here");
+        return parts.length ? parts.join(" · ") : "Lowest total price here";
+      }
+      if(box === 3) return MARKET_RE.test(it.s) ? ("Marketplace · " + it.s) : ("Well-rated pick · " + it.s);
+      return ratingText(it) || "Lowest price pick";
+    }
+    return [
+      { item: b1, badge: badgeFor(1, b1), green: shipCost(b1) === 0 },
+      { item: b2, badge: badgeFor(2, b2), green: true },
+      { item: b3, badge: badgeFor(3, b3), green: false },
+      { item: b4, badge: badgeFor(4, b4), green: false }
+    ];
+  }
+
+  var BOX_META = [
+    { label:"BOX 1: Fast Shipping", loading:"Searching fast delivery routes…", sub:"(Heavy processing)" },
+    { label:"BOX 2: Best Price / Home Shipping", loading:"Comparing best prices…", sub:"(Heavy processing)" },
+    { label:"BOX 3: AI Recommended · Local Origin", loading:"Analyzing local partners…", sub:"(Heavy processing)" },
+    { label:"BOX 4: AI Recommended · Best Value", loading:"Curating optimal value balance…", sub:"(Heavy processing)" }
+  ];
+
+  /* ---------- search & results ---------- */
+  var lastQuery = "";
+  var lastCat = null;
+  var searchTimers = [];
+  function submitSearch(q){
+    q = (q || input.value).trim();
+    if(!q){ toast("Type what you want to buy first."); return; }
+    suggestBox.classList.remove("open");
+    addHistory(q);
+    if(triggerGate(q)){
+      toast("Please confirm your mailing address first.");
+      return;
+    }
+    runSearch(q);
+  }
+  $("searchForm").addEventListener("submit", function(ev){ ev.preventDefault(); submitSearch(); });
+
+  function showMessageCard(html){
+    var grid = $("resultsGrid");
+    grid.classList.add("show");
+    grid.innerHTML = "";
+    var card = document.createElement("article");
+    card.className = "card";
+    card.style.gridColumn = "1 / -1";
+    card.innerHTML = '<div class="p-title" style="font-size:16px;line-height:1.5;"></div>';
+    card.querySelector(".p-title").innerHTML = html;
+    grid.appendChild(card);
+  }
+
+  function runSearch(q){
+    lastQuery = q;
+    searchTimers.forEach(clearTimeout); searchTimers = [];
+    $("emptyHint").classList.add("hidden");
+    $("resultsHead").classList.add("show");
+    var catKey = resolveQuery(q);
+    lastCat = catKey;
+    var grid = $("resultsGrid");
+    if(!catKey){
+      $("resultsTitle").textContent = "Results for “" + q + "”";
+      grid.classList.remove("show");
+      showMessageCard("Live search connects Jan 1 — try: t-shirt, headphones, backpack, sneakers, jeans, watch, sunglasses, coffee maker.");
+      return;
+    }
+    var effColor = detectColor(q) || activeColor;
+    var pool = applyFilters(REAL_DATA[catKey], effColor);
+    var label = catKey === "wrist watch" ? "watch" : catKey;
+    $("resultsTitle").textContent = "Results for “" + q + "”" + (q.toLowerCase().indexOf(label) === -1 ? " (" + label + ")" : "");
+    if(!pool.length){
+      grid.classList.remove("show");
+      showMessageCard("No checked results match those filters for “" + q + "”. Clear a filter or tap Skip to see everything checked on Dec 28, 2026.");
+      return;
+    }
+    grid.classList.add("show");
+    grid.innerHTML = "";
+    var picks = pickBoxes(pool);
+    var cards = [];
+    BOX_META.forEach(function(meta, i){
+      var card = document.createElement("article"); card.className = "card";
+      card.innerHTML =
+        '<div class="card-top"><div><div class="box-badge"></div><div class="store-name"></div><div class="store-origin"></div></div>' +
+        '<span class="status-pill">Searching…</span></div>' +
+        '<div class="loading-box"><div class="count-ring"><span class="count-num">2</span></div>' +
+        '<div class="l-title"></div><div class="l-sub"></div><div class="skeleton"></div></div>' +
+        '<div class="result-body hidden"></div>';
+      card.querySelector(".box-badge").textContent = meta.label;
+      card.querySelector(".store-name").textContent = "Checking stores…";
+      card.querySelector(".l-title").textContent = meta.loading;
+      card.querySelector(".l-sub").textContent = meta.sub;
+      grid.appendChild(card);
+      cards.push(card);
+    });
+    /* countdown 2 -> 1 -> results */
+    searchTimers.push(setTimeout(function(){
+      cards.forEach(function(c){ var n = c.querySelector(".count-num"); if(n) n.textContent = "1"; });
+    }, 1000));
+    searchTimers.push(setTimeout(function(){
+      cards.forEach(function(card, i){ fillCard(card, picks[i], catKey, effColor); });
+    }, 2000));
+  }
+  function fillCard(card, pick, catKey, effColor){
+    var it = pick.item;
+    if(!it) return;
+    card.querySelector(".store-name").textContent = it.s;
+    card.querySelector(".store-origin").textContent = originLabel(it);
+    var pill = card.querySelector(".status-pill");
+    pill.textContent = "Checked Dec 28"; pill.classList.add("ok");
+    var body = card.querySelector(".result-body");
+    var loading = card.querySelector(".loading-box");
+    if(loading) loading.remove();
+    body.classList.remove("hidden");
+    body.innerHTML =
+      '<div class="img-frame"></div>' +
+      '<span class="verified-pill">Standalone Item • Verified</span>' +
+      '<div><div class="p-title"></div><div class="p-specs"></div></div>' +
+      '<div class="price-row"><div><div class="price"></div><span class="eta"></span></div>' +
+      '<div class="card-actions"><button class="save-btn" type="button">Save</button>' +
+      '<button class="checkout" type="button">Checkout</button></div></div>' +
+      '<a class="store-link" target="_blank" rel="noopener">View at store ↗</a>';
+    var frame = body.querySelector(".img-frame");
+    if(it.img){
+      var img = document.createElement("img");
+      img.src = it.img; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.style.cssText = "width:100%;height:100%;object-fit:contain;";
+      img.addEventListener("error", function(){ frame.innerHTML = artFor(catKey, effColor); });
+      frame.appendChild(img);
+    } else {
+      frame.innerHTML = artFor(catKey, effColor);
+    }
+    body.querySelector(".p-title").textContent = it.t;
+    var specs = ratingText(it);
+    var sc = shipCost(it);
+    if(sc !== null && sc > 0) specs = (specs ? specs + " · " : "") + "Item " + fmtMoney(it.p) + " + " + fmtMoney(sc) + " delivery";
+    body.querySelector(".p-specs").textContent = specs;
+    body.querySelector(".price").textContent = fmtMoney(totalOf(it));
+    var eta = body.querySelector(".eta");
+    eta.textContent = pick.badge; if(pick.green) eta.classList.add("green");
+    var link = body.querySelector(".store-link");
+    if(it.l){ link.href = it.l; } else { link.style.display = "none"; }
+    body.querySelector(".checkout").addEventListener("click", function(){
+      toast("Checkout opens Stripe’s secure hosted page once the back end is live. No card is charged from this preview.");
+    });
+    var saveBtn = body.querySelector(".save-btn");
+    function syncSave(){
+      var s = isSaved(it);
+      saveBtn.textContent = s ? "Saved ✓" : "Save";
+      saveBtn.classList.toggle("saved", s);
+    }
+    syncSave();
+    saveBtn.setAttribute("data-savekey", it.t + "||" + it.s);
+    saveBtn.addEventListener("click", function(){ toggleSaved(it, catKey); syncSave(); });
+    frame.style.cursor = "pointer";
+    frame.addEventListener("click", function(){ openDetail(it, catKey, effColor, pick); });
+    var titleEl = body.querySelector(".p-title");
+    titleEl.style.cursor = "pointer";
+    titleEl.addEventListener("click", function(){ openDetail(it, catKey, effColor, pick); });
+  }
+
+  /* ---------- saved items (device-local) & product detail view ---------- */
+  var SAVED_KEY = "fs2_saved_v1";
+  function getSaved(){ return load(SAVED_KEY, []); }
+  function isSaved(it){
+    return getSaved().some(function(x){ return x.t === it.t && x.s === it.s; });
+  }
+  function toggleSaved(it, catKey){
+    var list = getSaved();
+    if(isSaved(it)){
+      list = list.filter(function(x){ return !(x.t === it.t && x.s === it.s); });
+      toast("Removed from Saved on this device.");
+    } else {
+      list.unshift({ t: it.t, s: it.s, p: it.p, r: it.r, n: it.n, d: it.d, l: it.l, img: it.img, cat: catKey || "" });
+      toast("Saved on this device.");
+    }
+    save(SAVED_KEY, list);
+    syncAllSaveBtns();
+  }
+  function syncAllSaveBtns(){
+    document.querySelectorAll(".save-btn[data-savekey]").forEach(function(b){
+      var parts = b.getAttribute("data-savekey").split("||");
+      var s = getSaved().some(function(x){ return x.t === parts[0] && x.s === parts[1]; });
+      b.textContent = s ? "Saved ✓" : "Save";
+      b.classList.toggle("saved", s);
+    });
+  }
+  function renderSaved(){
+    var box = $("savedList");
+    var list = getSaved();
+    box.innerHTML = "";
+    if(!list.length){
+      box.innerHTML = '<p class="sub">Nothing saved yet — tap “Save” on any result to keep it here.</p>';
+      return;
+    }
+    list.forEach(function(x){
+      var row = document.createElement("div"); row.className = "hist-item";
+      var q = document.createElement("span"); q.className = "q"; q.textContent = x.t;
+      q.addEventListener("click", function(){ closeSheets(); openDetail(x, x.cat, "", null); });
+      var price = document.createElement("span"); price.className = "when"; price.textContent = fmtMoney(totalOf(x));
+      var del = document.createElement("button"); del.className = "del"; del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", "Remove saved item");
+      del.addEventListener("click", function(){
+        save(SAVED_KEY, getSaved().filter(function(y){ return !(y.t === x.t && y.s === x.s); }));
+        renderSaved();
+      });
+      row.appendChild(q); row.appendChild(price); row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+  var detailItem = null, detailCat = "";
+  function detailRow(k, v){
+    var row = document.createElement("div"); row.className = "kv";
+    var kk = document.createElement("span"); kk.className = "k"; kk.textContent = k;
+    var vv = document.createElement("span"); vv.className = "v"; vv.textContent = v;
+    row.appendChild(kk); row.appendChild(vv);
+    return row;
+  }
+  function syncDetailSaveBtn(){
+    if(!detailItem) return;
+    $("dSaveBtn").textContent = isSaved(detailItem) ? "Saved ✓ — tap to remove" : "Save item";
+  }
+  function openDetail(it, catKey, effColor, pick){
+    detailItem = it; detailCat = catKey || "";
+    $("dTitle").textContent = it.t;
+    $("dStore").textContent = it.s + " · " + originLabel(it);
+    var frame = $("dFrame");
+    frame.innerHTML = "";
+    if(it.img){
+      var img = document.createElement("img");
+      img.src = it.img; img.alt = ""; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.style.cssText = "width:100%;height:100%;object-fit:contain;";
+      img.addEventListener("error", function(){ frame.innerHTML = artFor(catKey, effColor); });
+      frame.appendChild(img);
+    } else {
+      frame.innerHTML = artFor(catKey, effColor);
+    }
+    var rows = $("dRows");
+    rows.innerHTML = "";
+    var rt = ratingText(it);
+    if(rt) rows.appendChild(detailRow("Rating", rt));
+    rows.appendChild(detailRow("Item price", fmtMoney(it.p)));
+    var sc = shipCost(it);
+    rows.appendChild(detailRow("Delivery", it.d ? (sc === 0 ? it.d + " (free)" : sc !== null ? it.d + " (" + fmtMoney(sc) + ")" : it.d) : "See store for delivery"));
+    rows.appendChild(detailRow("Total", fmtMoney(totalOf(it))));
+    if(pick && pick.badge) rows.appendChild(detailRow("Why this box", pick.badge));
+    rows.appendChild(detailRow("Prices checked", "Dec 28, 2026 — live search connects Jan 1"));
+    var link = $("dStoreLink");
+    if(it.l){ link.href = it.l; link.style.display = ""; } else { link.style.display = "none"; }
+    syncDetailSaveBtn();
+    $("detailModal").classList.add("show");
+    $("detailModal").setAttribute("aria-hidden", "false");
+  }
+  function closeDetail(){
+    $("detailModal").classList.remove("show");
+    $("detailModal").setAttribute("aria-hidden", "true");
+  }
+  $("dCloseBtn").addEventListener("click", closeDetail);
+  $("detailModal").addEventListener("click", function(ev){ if(ev.target === this) closeDetail(); });
+  $("dSaveBtn").addEventListener("click", function(){
+    if(!detailItem) return;
+    toggleSaved(detailItem, detailCat);
+    syncDetailSaveBtn();
+  });
+  $("dCheckoutBtn").addEventListener("click", function(){
+    toast("Checkout opens Stripe’s secure hosted page once the back end is live. No card is charged from this preview.");
+  });
+
+
+  refreshAddressUI();
+})();
+</script>
+</body>
+</html>
