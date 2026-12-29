@@ -698,6 +698,350 @@
       #kwl-sheet, #kwl-backdrop { transition-duration: 0.01ms !important; }
     }
   </style>
+  <style id="kwbStyle">
+    /* =====================================================================
+       KOSHERWEB BROWSER — Chrome-tablet layout, light KosherWeb palette.
+       Full-screen view inside the page. Animate transform/opacity only.
+       ===================================================================== */
+    #view-browser { position: fixed; inset: 0; z-index: 60; }
+    #kwb-root {
+      height: 100%; display: flex; flex-direction: column;
+      background: #F8F9FA; color: #1F2937;
+      font-family: Roboto, -apple-system, "Segoe UI", Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kwb-hidden { display: none !important; }
+
+    /* ---------- Tab strip ---------- */
+    .kwb-tabstrip {
+      flex: 0 0 auto; height: 42px; width: 100%;
+      display: flex; align-items: flex-end;
+      background: #FFFFFF; border-bottom: 1px solid #E5E7EB;
+      padding-left: 8px;
+    }
+    .kwb-tabs {
+      flex: 1 1 auto; display: flex; align-items: flex-end; gap: 4px;
+      overflow-x: auto; overflow-y: hidden; height: 100%;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .kwb-tabs::-webkit-scrollbar { display: none; }
+    .kwb-tab {
+      flex: 0 1 auto; min-width: 112px; max-width: 210px; height: 34px;
+      padding: 0 10px; border-radius: 12px 12px 0 0;
+      background: #F1F3F4; color: #3C4043;
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer; user-select: none; border: none; text-align: left;
+      transition: background 160ms ease;
+    }
+    .kwb-tab.active { background: #F8F9FA; color: #1F2937; }
+    .kwb-tab .kwb-tab-title {
+      flex: 1 1 auto; font-size: 13px; font-weight: 500; line-height: 1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kwb-tab .kwb-tab-x {
+      flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #5F6368; background: transparent; border: none; padding: 0; cursor: pointer;
+    }
+    .kwb-tab .kwb-tab-x:hover { background: rgba(0,0,0,0.08); }
+    .kwb-fav { position: relative; flex: 0 0 auto; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; }
+    .kwb-fav img { position: absolute; inset: 0; width: 16px; height: 16px; border-radius: 3px; }
+    .kwb-fav svg { width: 16px; height: 16px; display: block; }
+    .kwb-newtab {
+      flex: 0 0 auto; width: 36px; height: 36px; margin: 0 6px 3px 2px;
+      border-radius: 50%; border: none; background: transparent; color: #5F6368;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .kwb-newtab:hover { background: #F1F3F4; }
+
+    /* ---------- Toolbar ---------- */
+    .kwb-toolbar {
+      flex: 0 0 auto; height: 48px; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #FFFFFF; border-bottom: 1px solid #E5E7EB;
+    }
+    .kwb-tb-left { display: flex; align-items: center; gap: 16px; }
+    .kwb-tb-right { display: flex; align-items: center; gap: 14px; }
+    .kwb-tbtn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: transparent; color: #5F6368; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+      transition: background 160ms ease, opacity 160ms ease;
+    }
+    .kwb-tbtn:hover { background: #F1F3F4; }
+    .kwb-tbtn:disabled { opacity: 0.35; cursor: default; background: transparent; }
+    .kwb-tbtn svg { width: 20px; height: 20px; display: block; }
+    .kwb-counter {
+      width: 22px; height: 22px; border: 1.5px solid #5F6368; border-radius: 5px;
+      background: transparent; color: #5F6368; cursor: pointer; padding: 0;
+      font-size: 11px; font-weight: 700; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kwb-menuwrap { position: relative; }
+    .kwb-menu {
+      position: absolute; top: 44px; right: 0; width: 232px; z-index: 30;
+      background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.14); padding: 6px;
+      opacity: 0; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .kwb-menu.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .kwb-menu button {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 10px 12px; border: none; background: transparent; border-radius: 9px;
+      font-size: 14px; color: #1F2937; cursor: pointer; text-align: left;
+    }
+    .kwb-menu button:hover { background: #F1F3F4; }
+    .kwb-menu button svg { width: 18px; height: 18px; flex: 0 0 auto; color: #5F6368; }
+    .kwb-menu .kwb-menu-sep { height: 1px; background: #E8EAED; margin: 5px 8px; }
+
+    /* ---------- Content ---------- */
+    .kwb-content { flex: 1 1 auto; position: relative; overflow: hidden; background: #F8F9FA; }
+    .kwb-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #FFFFFF; }
+    .kwb-loading {
+      position: absolute; top: 0; left: 0; right: 0; height: 2.5px; z-index: 6;
+      background: transparent; overflow: hidden; pointer-events: none;
+    }
+    .kwb-loading::before {
+      content: ""; position: absolute; top: 0; left: 0; height: 100%; width: 40%;
+      background: #1A73E8; border-radius: 999px;
+      animation: kwbLoadSlide 1.1s ease-in-out infinite;
+    }
+    @keyframes kwbLoadSlide { 0% { transform: translateX(-110%);} 100% { transform: translateX(280%);} }
+
+    /* ---------- Start page ---------- */
+    .kwb-start {
+      position: absolute; inset: 0; overflow-y: auto; padding: 18px 16px 40px;
+      scrollbar-width: none;
+    }
+    .kwb-start::-webkit-scrollbar { display: none; }
+    .kwb-corner {
+      position: absolute; top: 16px; width: 34px; height: 34px; border-radius: 50%;
+      background: #F1F3F4; border: none; color: #5F6368; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; z-index: 3;
+    }
+    .kwb-corner svg { width: 18px; height: 18px; display: block; }
+    .kwb-corner-left { left: 16px; }
+    .kwb-corner-right { right: 16px; }
+    .kwb-corner.is-on { background: #D3E3FD; color: #1A73E8; }
+    .kwb-profile-pop {
+      position: absolute; top: 58px; right: 16px; z-index: 8; width: 250px;
+      background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.13); padding: 14px 16px;
+      opacity: 0; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .kwb-profile-pop.open { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .kwb-profile-pop h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: #1F2937; }
+    .kwb-profile-pop p { margin: 3px 0; font-size: 13px; color: #5F6368; }
+    .kwb-profile-pop p b { color: #188038; font-weight: 600; }
+    .kwb-wordmark {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      margin: 34px auto 24px;
+    }
+    .kwb-wordmark .kwb-appicon { width: 44px; height: 44px; border-radius: 11px; box-shadow: 0 2px 8px rgba(0,0,0,0.10); display: block; }
+    .kwb-wordmark .kwb-klogo { height: 48px; width: 48px; display: block; }
+    .kwb-wordmark .kwb-wordtext { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; color: #202124; line-height: 1; }
+    .kwb-privatenote {
+      display: none; margin: 0 auto 14px; width: fit-content;
+      background: #FEF7E0; border: 1px solid #F3D27A; color: #7A5C00;
+      font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+    }
+    .kwb-privatenote.show { display: block; }
+    .kwb-searchpill {
+      width: min(560px, 90%); height: 50px; margin: 0 auto; border-radius: 999px;
+      background: #F1F3F4; display: flex; align-items: center; gap: 12px; padding: 0 18px;
+      border: 1px solid transparent;
+    }
+    .kwb-searchpill:focus-within { background: #FFFFFF; border-color: #DADCE0; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .kwb-searchpill > svg { width: 20px; height: 20px; flex: 0 0 auto; color: #5F6368; }
+    .kwb-searchpill input {
+      flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent;
+      font-size: 16px; color: #1F2937; height: 100%;
+    }
+    .kwb-searchpill input::placeholder { color: #5F6368; }
+    .kwb-mic {
+      flex: 0 0 auto; width: 36px; height: 36px; margin-right: -8px; border-radius: 50%;
+      border: none; background: transparent; color: #5F6368; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kwb-mic:hover { background: rgba(0,0,0,0.05); }
+    .kwb-mic svg { width: 20px; height: 20px; display: block; }
+    .kwb-mic.listening { color: #B3261E; background: #FCE8E6; }
+    .kwb-pills { display: flex; justify-content: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+    .kwb-pill {
+      min-width: 164px; height: 42px; border-radius: 999px; padding: 0 20px;
+      background: #F1F3F4; border: none; color: #1F2937; font-size: 14px; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+      transition: background 160ms ease;
+    }
+    .kwb-pill:hover { background: #E8EAED; }
+    .kwb-pill svg { width: 18px; height: 18px; color: #5F6368; }
+
+    .kwb-card {
+      width: min(560px, 90%); margin: 16px auto 0; border-radius: 20px; padding: 16px 20px;
+      background: #FFFFFF; border: 1px solid #E8EAED; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .kwb-card h3 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: #1F2937; }
+    .kwb-freq {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    }
+    .kwb-freq::-webkit-scrollbar { display: none; }
+    .kwb-freq-item { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+    .kwb-freq-btn {
+      width: 52px; height: 52px; border-radius: 50%; background: #F1F3F4; border: none;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      transition: background 160ms ease;
+    }
+    .kwb-freq-btn:hover { background: #E8EAED; }
+    .kwb-freq-btn svg { width: 28px; height: 28px; display: block; }
+    .kwb-freq-label {
+      margin-top: 8px; font-size: 12px; color: #3C4043; text-align: center; line-height: 1.3;
+      max-height: 2.6em; overflow: hidden; max-width: 100%;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    }
+    .kwb-freq-x {
+      position: absolute; top: -4px; right: 2px; width: 20px; height: 20px; border-radius: 50%;
+      background: #B3261E; color: #fff; border: 2px solid #fff; cursor: pointer;
+      display: none; align-items: center; justify-content: center; padding: 0; z-index: 2;
+    }
+    .kwb-freq-x svg { width: 10px; height: 10px; }
+    .kwb-editing .kwb-freq-x { display: flex; }
+    .kwb-shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .kwb-sc-item { display: flex; flex-direction: column; align-items: center; }
+    .kwb-sc-btn {
+      width: 48px; height: 48px; border-radius: 14px; background: #F1F3F4; border: none;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      transition: background 160ms ease;
+    }
+    .kwb-sc-btn:hover { background: #E8EAED; }
+    .kwb-sc-btn svg { width: 22px; height: 22px; display: block; }
+    .kwb-sc-label { margin-top: 8px; font-size: 12px; color: #3C4043; text-align: center; }
+    .kwb-discover-row {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 9px 6px; border: none; background: transparent; border-radius: 12px;
+      cursor: pointer; text-align: left;
+    }
+    .kwb-discover-row:hover { background: #F8F9FA; }
+    .kwb-discover-row + .kwb-discover-row { border-top: 1px solid #F1F3F4; }
+    .kwb-discover-row img, .kwb-discover-row .kwb-dlogo {
+      width: 44px; height: 44px; border-radius: 10px; object-fit: cover; flex: 0 0 auto; background: #F1F3F4;
+    }
+    .kwb-dlogo { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .kwb-dlogo img { width: 100%; height: 100%; object-fit: contain; }
+    .kwb-discover-row .kwb-dname { font-size: 14px; font-weight: 500; color: #1F2937; line-height: 1.3; }
+    .kwb-discover-row .kwb-dsub { font-size: 12.5px; color: #5F6368; margin-top: 1px; }
+    .kwb-discover-row .kwb-dtag {
+      margin-left: auto; flex: 0 0 auto; font-size: 11px; font-weight: 600; color: #1A73E8;
+      background: #E8F0FE; padding: 4px 9px; border-radius: 999px;
+    }
+    .kwb-status { font-size: 13.5px; color: #5F6368; padding: 6px 2px 2px; }
+    .kwb-retry {
+      height: 36px; padding: 0 18px; border-radius: 999px; margin-top: 10px;
+      border: 1px solid #DADCE0; background: #FFFFFF; color: #1A73E8;
+      font-size: 13.5px; font-weight: 500; cursor: pointer;
+    }
+
+    /* ---------- Blocked / embed-blocked cards ---------- */
+    .kwb-blocked-wrap {
+      position: absolute; inset: 0; overflow-y: auto; display: flex;
+      align-items: flex-start; justify-content: center; padding: 48px 16px 32px; background: #F8F9FA;
+    }
+    .kwb-blocked-card {
+      width: min(480px, 94%); background: #FEF2F2; border: 1px solid #F87171; border-radius: 20px;
+      padding: 26px 24px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .kwb-blocked-card.neutral { background: #FFFFFF; border-color: #E8EAED; }
+    .kwb-blocked-card .kwb-bicon {
+      width: 52px; height: 52px; margin: 0 auto 12px; border-radius: 50%;
+      background: #FCE8E6; display: flex; align-items: center; justify-content: center; color: #B91C1C;
+    }
+    .kwb-blocked-card.neutral .kwb-bicon { background: #E8F0FE; color: #1A73E8; }
+    .kwb-blocked-card .kwb-bicon svg { width: 26px; height: 26px; }
+    .kwb-blocked-card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; color: #1F2937; }
+    .kwb-blocked-card p { margin: 0 0 4px; font-size: 13.5px; color: #5F6368; line-height: 1.5; }
+    .kwb-blocked-card .kwb-bhost { font-weight: 600; color: #B91C1C; word-break: break-all; }
+    .kwb-blocked-card.neutral .kwb-bhost { color: #1A73E8; }
+    .kwb-bbtns { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+    .kwb-bbtn {
+      height: 38px; padding: 0 18px; border-radius: 999px; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; border: 1px solid #DADCE0; background: #FFFFFF; color: #1F2937;
+    }
+    .kwb-bbtn.primary { background: #1A73E8; border-color: #1A73E8; color: #FFFFFF; }
+
+    /* ---------- Panels (Bookmarks / History / …) ---------- */
+    .kwb-panel {
+      position: absolute; inset: 0; z-index: 10; background: #F8F9FA; overflow-y: auto;
+      padding: 0 16px 40px; scrollbar-width: none;
+    }
+    .kwb-panel::-webkit-scrollbar { display: none; }
+    .kwb-panel-head {
+      position: sticky; top: 0; z-index: 2; background: #F8F9FA;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 2px 10px;
+    }
+    .kwb-panel-head h3 { margin: 0; font-size: 17px; font-weight: 600; color: #1F2937; }
+    .kwb-panel-inner { width: min(560px, 100%); margin: 0 auto; }
+    .kwb-panel-card {
+      background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04); padding: 10px 12px;
+    }
+    .kwb-prow {
+      display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 8px;
+      border: none; background: transparent; border-radius: 12px; cursor: pointer; text-align: left;
+    }
+    .kwb-prow:hover { background: #F8F9FA; }
+    .kwb-prow + .kwb-prow { border-top: 1px solid #F1F3F4; }
+    .kwb-prow .kwb-ptitle { font-size: 14px; font-weight: 500; color: #1F2937; line-height: 1.3; word-break: break-word; }
+    .kwb-prow .kwb-purl { font-size: 12px; color: #5F6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; }
+    .kwb-prow .kwb-px {
+      margin-left: auto; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+      border: none; background: transparent; color: #5F6368; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kwb-prow .kwb-px:hover { background: #F1F3F4; }
+    .kwb-panel-note { font-size: 12.5px; color: #5F6368; margin: 12px 4px 0; line-height: 1.5; }
+    .kwb-panel-actions { display: flex; gap: 10px; margin: 14px 2px 0; flex-wrap: wrap; }
+    .kwb-form input {
+      width: 100%; height: 44px; border: 1px solid #DADCE0; border-radius: 12px;
+      padding: 0 14px; font-size: 15px; color: #1F2937; outline: none; margin-bottom: 10px; background: #fff;
+    }
+    .kwb-form input:focus { border-color: #1A73E8; }
+
+    /* ---------- Tab switcher grid ---------- */
+    .kwb-tabgrid {
+      position: absolute; inset: 0; z-index: 12; background: rgba(248,249,250,0.97);
+      overflow-y: auto; padding: 18px 16px 40px; scrollbar-width: none;
+    }
+    .kwb-tabgrid::-webkit-scrollbar { display: none; }
+    .kwb-tabgrid-inner { width: min(680px, 100%); margin: 0 auto; }
+    .kwb-tg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 12px; }
+    .kwb-tg-card {
+      position: relative; background: #FFFFFF; border: 1.5px solid #E8EAED; border-radius: 16px;
+      padding: 14px 12px; cursor: pointer; text-align: left; min-height: 86px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .kwb-tg-card.active { border-color: #1A73E8; }
+    .kwb-tg-card .kwb-tg-title { font-size: 13px; font-weight: 500; color: #1F2937; line-height: 1.3; word-break: break-word; }
+    .kwb-tg-card .kwb-tg-url { font-size: 11.5px; color: #5F6368; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kwb-tg-card .kwb-tg-x {
+      position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 50%;
+      border: none; background: #F1F3F4; color: #5F6368; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kwb-menu, .kwb-profile-pop { transition-duration: 0.01ms !important; }
+      .kwb-loading::before { animation: none; }
+    }
+
+    /* ---------- Chrome mark in the tab strip (glass -> flat on open) ---------- */
+    .kwb-chromeicon { position: relative; flex: 0 0 auto; width: 24px; height: 24px; margin: 0 6px 0 2px; align-self: center; }
+    .kwb-chromeicon svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .kwb-chromeicon .kwb-chrome-glass { filter: drop-shadow(0 1px 2px rgba(60,64,67,.35)); }
+    .kwb-chromeicon .kwb-chrome-flat { opacity: 0; }
+  </style>
+
   <style id="kwgStyle">
 .kwg-frame{position:relative;width:100%;max-width:560px;margin:0 auto;height:min(820px,calc(100dvh - 170px));min-height:560px;border-radius:24px;overflow:hidden;border:1px solid #E3E7EC;box-shadow:0 12px 40px rgba(15,23,42,.12);background:#fff;display:flex;flex-direction:column}
 .kwfs-frame{position:relative;width:100%;height:min(860px,calc(100dvh - 205px));min-height:560px;border-radius:24px;overflow:hidden;border:1px solid #E3E7EC;box-shadow:0 12px 40px rgba(15,23,42,.12);background:#fff}
@@ -1095,6 +1439,7 @@
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 <div class="kw-intro" id="kwIntro" aria-hidden="true"><div class="kw-intro-stage" style="width:180px"><img class="kw-intro-glass" src="assets/kosher-shop/bag-glass.png" alt=""><img class="kw-intro-flat" src="assets/kosher-shop/bag-flat.png" alt=""><div class="kw-intro-shine" style="-webkit-mask-image:url('assets/kosher-shop/bag-glass.png');mask-image:url('assets/kosher-shop/bag-glass.png')"></div></div></div>
+<div class="kw-intro" id="kwIntroB" aria-hidden="true"><div class="kw-intro-stage" style="width:190px"><img class="kw-intro-glass" src="assets/kosher-browser/browser-glass.png" alt=""><img class="kw-intro-flat" src="assets/kosher-browser/browser-flat.png" alt=""><div class="kw-intro-shine" style="-webkit-mask-image:url('assets/kosher-browser/browser-glass.png');mask-image:url('assets/kosher-browser/browser-glass.png')"></div></div></div>
 
   <!-- =========================================================================
        1. SNAPPY 0.5-SECOND PURE WHITE SPLASH SCREEN
@@ -1861,8 +2206,156 @@
         <a class="kwl-tile" href="https://www.chase.com" target="_blank" rel="noopener" aria-label="Chase"><svg aria-hidden="true" fill="#117ACA" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 15.415c0 .468.38.85.848.85h5.937V.575L0 7.72v7.695m15.416 8.582c.467 0 .846-.38.846-.849v-5.937H.573l7.146 6.785h7.697M24 8.587a.844.844 0 0 0-.847-.846h-5.938V23.43l6.782-7.148L24 8.586M8.585.003a.847.847 0 0 0-.847.847v5.94h15.688L16.282.003H8.585Z"/></svg></a>
         <span class="kwl-label">Chase</span>
       </div>
+      <div class="kwl-item">
+        <button type="button" class="kwl-tile" onclick="kwlBrowser()" aria-label="Browser"><svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/><path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/><path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/><path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/><path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/></svg></button>
+        <span class="kwl-label">Browser</span>
+      </div>
     </div>
   </div>
+
+  <!-- ======================= VIEW: KOSHERWEB BROWSER (live) ======================= -->
+  <section id="view-browser" class="hidden">
+    <div id="kwb-root">
+      <!-- Tab strip -->
+      <div class="kwb-tabstrip">
+        <span class="kwb-chromeicon" id="kwbChromeIcon" aria-hidden="true"><svg class="kwb-chrome-glass" id="kwbChromeGlass" viewBox="0 0 48 48"><defs><linearGradient id="kwbCgR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9D97"/><stop offset="1" stop-color="#EA4335"/></linearGradient><linearGradient id="kwbCgY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDD663"/><stop offset="1" stop-color="#FBBC04"/></linearGradient><linearGradient id="kwbCgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81C995"/><stop offset="1" stop-color="#34A853"/></linearGradient><radialGradient id="kwbCgB" cx="0.38" cy="0.3" r="0.95"><stop offset="0" stop-color="#AECBFA"/><stop offset="0.55" stop-color="#4285F4"/><stop offset="1" stop-color="#1A73E8"/></radialGradient><clipPath id="kwbCgClip"><circle cx="24" cy="24" r="22"/></clipPath></defs><g clip-path="url(#kwbCgClip)"><path d="M24 24 L24 2 A22 22 0 0 1 43.05 35 Z" fill="url(#kwbCgR)" fill-opacity="0.92"/><path d="M24 24 L43.05 35 A22 22 0 0 1 4.95 35 Z" fill="url(#kwbCgY)" fill-opacity="0.92"/><path d="M24 24 L4.95 35 A22 22 0 0 1 24 2 Z" fill="url(#kwbCgG)" fill-opacity="0.92"/><ellipse cx="16.5" cy="11" rx="11" ry="5" fill="#FFFFFF" opacity="0.4" transform="rotate(-16 16.5 11)"/></g><circle cx="24" cy="24" r="9" fill="url(#kwbCgB)" stroke="rgba(255,255,255,0.9)" stroke-width="3"/><circle cx="24" cy="24" r="21.3" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/></svg><svg class="kwb-chrome-flat" id="kwbChromeFlat" viewBox="0 0 48 48"><path d="M24 24 L24 2 A22 22 0 0 1 43.05 35 Z" fill="#EA4335"/><path d="M24 24 L43.05 35 A22 22 0 0 1 4.95 35 Z" fill="#FBBC04"/><path d="M24 24 L4.95 35 A22 22 0 0 1 24 2 Z" fill="#34A853"/><circle cx="24" cy="24" r="9" fill="#4285F4" stroke="#FFFFFF" stroke-width="3"/></svg></span>
+        <div class="kwb-tabs" id="kwbTabs" role="tablist" aria-label="Browser tabs"></div>
+        <button type="button" class="kwb-newtab" id="kwbNewTabBtn" aria-label="New tab">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+      <!-- Navigation toolbar -->
+      <div class="kwb-toolbar">
+        <div class="kwb-tb-left">
+          <button type="button" class="kwb-tbtn" id="kwbBackBtn" aria-label="Back" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" class="kwb-tbtn" id="kwbFwdBtn" aria-label="Forward" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" class="kwb-tbtn" id="kwbReloadBtn" aria-label="Reload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          </button>
+        </div>
+        <div class="kwb-tb-right">
+          <button type="button" class="kwb-tbtn" id="kwbAiBtn" aria-label="Kosher Chat — AI assistant">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 4.9 2.5 7 8.2 8.2C14.5 11.4 12.6 13.5 12 18.4c-.6-4.9-2.5-7-8.2-8.2C9.5 9 11.4 6.9 12 2z"/><path d="M18.6 14.6c.25 2.05 1.05 2.95 3.45 3.45-2.4.5-3.2 1.4-3.45 3.45-.25-2.05-1.05-2.95-3.45-3.45 2.4-.5 3.2-1.4 3.45-3.45z" opacity="0.65"/></svg>
+          </button>
+          <button type="button" class="kwb-tbtn" id="kwbShareBtn" aria-label="Share this page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          </button>
+          <button type="button" class="kwb-counter" id="kwbCounterBtn" aria-label="Open tabs">1</button>
+          <div class="kwb-menuwrap">
+            <button type="button" class="kwb-tbtn" id="kwbMenuBtn" aria-label="Browser menu" aria-haspopup="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>
+            </button>
+            <div class="kwb-menu" id="kwbMenu" role="menu">
+              <button type="button" data-kwb-menu="newtab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New Tab</button>
+              <button type="button" data-kwb-menu="bookmarks"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45l-5.8 3.05 1.1-6.47L2.6 9.45l6.5-.95z"/></svg>Bookmarks</button>
+              <button type="button" data-kwb-menu="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/></svg>History</button>
+              <button type="button" data-kwb-menu="downloads"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M6 11l6 6 6-6"/><path d="M4 21h16"/></svg>Downloads</button>
+              <button type="button" data-kwb-menu="whitelist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Whitelist Status</button>
+              <div class="kwb-menu-sep"></div>
+              <button type="button" data-kwb-menu="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Close Browser</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Content -->
+      <div class="kwb-content" id="kwbContent">
+        <div class="kwb-loading kwb-hidden" id="kwbLoading"></div>
+        <!-- Start page -->
+        <div class="kwb-start" id="kwbStart">
+          <button type="button" class="kwb-corner kwb-corner-left" id="kwbCustomizeBtn" aria-label="Customize — edit Frequent Sites and Shortcuts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>
+          </button>
+          <button type="button" class="kwb-corner kwb-corner-right" id="kwbProfileBtn" aria-label="Account and filter status">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm0 13.4c-2.5 0-4.7-1.3-6-3.3.9-1.9 3.4-3 6-3s5.1 1.1 6 3c-1.3 2-3.5 3.3-6 3.3z"/></svg>
+          </button>
+          <div class="kwb-profile-pop" id="kwbProfilePop">
+            <h4>KosherWeb Browser</h4>
+            <p>Account: <span>Not signed in</span></p>
+            <p>Site filter: <b>Whitelist ON</b> — only approved sites open</p>
+            <p>Build: live</p>
+          </div>
+          <div class="kwb-wordmark">
+            <img class="kwb-appicon" id="kwbAppIcon" src="assets/kosher-browser/browser-flat.png" alt="" title="Replay intro" onclick="playBrowserIntro()" style="cursor:pointer" />
+            <svg class="kwb-klogo" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/>
+              <path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/>
+              <path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/>
+              <path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/>
+              <path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/>
+            </svg>
+            <span class="kwb-wordtext">KosherWeb</span>
+          </div>
+          <div class="kwb-privatenote" id="kwbPrivateNote">Private tab — its history is cleared when you close it</div>
+          <form class="kwb-searchpill" id="kwbSearchForm" autocomplete="off">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="kwbSearchInput" type="text" placeholder="Search approved sites or type URL" aria-label="Search approved sites or type URL" />
+            <button type="button" class="kwb-mic" id="kwbMicBtn" aria-label="Voice search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>
+            </button>
+          </form>
+          <div class="kwb-pills">
+            <button type="button" class="kwb-pill" id="kwbAiModeBtn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 4.9 2.5 7 8.2 8.2C14.5 11.4 12.6 13.5 12 18.4c-.6-4.9-2.5-7-8.2-8.2C9.5 9 11.4 6.9 12 2z"/></svg>
+              AI Mode
+            </button>
+            <button type="button" class="kwb-pill" id="kwbIncognitoBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="14.5" r="3.2"/><circle cx="16.5" cy="14.5" r="3.2"/><path d="M4.3 14.5h3.4M16.3 14.5h3.4M10.7 14.5h2.6"/><path d="M3.5 11.5c2.5-2.8 5.4-4 8.5-4s6 1.2 8.5 4"/></svg>
+              Private / Incognito
+            </button>
+          </div>
+          <div class="kwb-card">
+            <h3>Frequent Sites</h3>
+            <div class="kwb-freq" id="kwbFreq"></div>
+          </div>
+          <div class="kwb-card">
+            <h3>Shortcuts</h3>
+            <div class="kwb-shortcuts">
+              <div class="kwb-sc-item">
+                <button type="button" class="kwb-sc-btn" data-kwb-sc="bookmarks" aria-label="Bookmarks">
+                  <svg viewBox="0 0 24 24" fill="#FBBC04" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45l-5.8 3.05 1.1-6.47L2.6 9.45l6.5-.95z"/></svg>
+                </button>
+                <span class="kwb-sc-label">Bookmarks</span>
+              </div>
+              <div class="kwb-sc-item">
+                <button type="button" class="kwb-sc-btn" data-kwb-sc="reading" aria-label="Reading list">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h13V21H6.5A2.5 2.5 0 0 1 4 18.5v-14A2 2 0 0 1 6 2.5z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/><path d="M9 7h6"/></svg>
+                </button>
+                <span class="kwb-sc-label">Reading list</span>
+              </div>
+              <div class="kwb-sc-item">
+                <button type="button" class="kwb-sc-btn" data-kwb-sc="recent" aria-label="Recent tabs">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="10" rx="2"/><path d="M17.5 9.5h2A1.5 1.5 0 0 1 21 11v6.5a2 2 0 0 1-2 2h-7.5"/><path d="M8.5 19.5h.01"/></svg>
+                </button>
+                <span class="kwb-sc-label">Recent tabs</span>
+              </div>
+              <div class="kwb-sc-item">
+                <button type="button" class="kwb-sc-btn" data-kwb-sc="history" aria-label="History">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/></svg>
+                </button>
+                <span class="kwb-sc-label">History</span>
+              </div>
+            </div>
+          </div>
+          <div class="kwb-card">
+            <h3>Discover</h3>
+            <div id="kwbDiscoverBody"></div>
+          </div>
+        </div>
+        <!-- Page frame -->
+        <iframe id="kwbFrame" class="kwb-frame kwb-hidden" title="Browser page" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <!-- Blocked / cannot-embed card -->
+        <div id="kwbBlocked" class="kwb-blocked-wrap kwb-hidden"></div>
+        <!-- Info panels -->
+        <div id="kwbPanel" class="kwb-panel kwb-hidden"></div>
+        <!-- Tab switcher -->
+        <div id="kwbTabGrid" class="kwb-tabgrid kwb-hidden"></div>
+      </div>
+    </div>
+  </section>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
@@ -2613,7 +3106,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser"];
     let currentView = "home";
     function navigateTo(view) {
       const kwFromDetail = currentView === "baby-item" || currentView === "furniture-item";
@@ -4032,6 +4525,790 @@
       window.addEventListener("mousemove", onMove);
       window.addEventListener("mouseup", onUp);
     })();
+  </script>
+  <script>
+    // =====================================================================
+    // KOSHERWEB BROWSER (live) — Chrome-tablet layout, light palette,
+    // strict whitelist gatekeeper. All state is local (in-memory +
+    // localStorage). Animate transform/opacity only; no libraries.
+    // =====================================================================
+    (function () {
+      "use strict";
+
+      // ===== APPROVED DOMAINS =====
+      // Built-in approved whitelist for the live site, in one
+      // clearly-marked array. A host is approved when it equals an
+      // entry or is a subdomain of an entry.
+      const APPROVED_DOMAINS = [
+        "kosherweb.app",
+        "webflowal.github.io",
+        "elevatejewels-hq.github.io",
+        "google.com",
+        "mail.google.com",
+        "drive.google.com",
+        "keep.google.com",
+        "docs.google.com",
+        "voice.google.com",
+        "meet.google.com",
+        "home.google.com",
+        "chase.com"
+      ];
+      // Hosts that refuse to be framed by ANY site (X-Frame-Options /
+      // CSP frame-ancestors). They get the in-tab "opens in its own app"
+      // card instead of a silent white frame.
+      function frameBlockedHost(host) {
+        return host === "chase.com" || host === "google.com" || host.endsWith(".google.com");
+      }
+      const KNOWN_TITLES = {
+        "kosherweb.app": "KosherWeb",
+        "webflowal.github.io": "KosherWeb Preview",
+        "elevatejewels-hq.github.io": "Fast Search",
+        "mail.google.com": "Gmail",
+        "drive.google.com": "Google Drive",
+        "keep.google.com": "Google Keep",
+        "docs.google.com": "Google Docs",
+        "voice.google.com": "Google Voice",
+        "meet.google.com": "Google Meet",
+        "home.google.com": "Google Home",
+        "www.google.com": "Google",
+        "www.chase.com": "Chase",
+        "chase.com": "Chase"
+      };
+      const APP_ICON = "assets/kosher-browser/browser-flat.png";
+      const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/></svg>';
+      const X_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+      // Glyphs for Frequent Sites — same artwork as the launcher tiles.
+      const GLYPH_KLOGO = '<svg viewBox="0 0 260 260" fill="none" aria-hidden="true"><path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/><path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/><path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/><path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/><path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/></svg>';
+      const GLYPH_SEARCH = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21 9.5A11.5 11.5 0 0 1 32.5 21" stroke="#4285F4" stroke-width="5"/><path d="M32.5 21A11.5 11.5 0 0 1 21 32.5" stroke="#FBBC04" stroke-width="5"/><path d="M21 32.5A11.5 11.5 0 0 1 9.5 21" stroke="#34A853" stroke-width="5"/><path d="M9.5 21A11.5 11.5 0 0 1 21 9.5" stroke="#EA4335" stroke-width="5"/><path d="M29.6 29.6L39.4 39.4" stroke="#4285F4" stroke-width="6.5" stroke-linecap="round"/></svg>';
+      const GLYPH_GMAIL = '<svg viewBox="52 42 88 66" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg>';
+      const GLYPH_DRIVE = '<svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>';
+      const GLYPH_MAPS = '<svg viewBox="0 0 92.3 132.3" aria-hidden="true"><path fill="#1a73e8" d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"/><path fill="#ea4335" d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"/><path fill="#4285f4" d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"/><path fill="#fbbc04" d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"/><path fill="#34a853" d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"/></svg>';
+      const FREQ_DEFAULT = [
+        { label: "KosherWeb", url: "https://kosherweb.app", glyph: GLYPH_KLOGO },
+        { label: "Fast Search", url: "https://elevatejewels-hq.github.io/fast-search/", glyph: GLYPH_SEARCH },
+        { label: "Gmail", url: "https://mail.google.com", glyph: GLYPH_GMAIL },
+        { label: "Drive", url: "https://drive.google.com", glyph: GLYPH_DRIVE },
+        { label: "Maps", url: "https://www.google.com/maps", glyph: GLYPH_MAPS }
+      ];
+
+      // ---------- tiny storage helpers (localStorage w/ memory fallback) ----------
+      const memStore = {};
+      function lsGet(key, fallback) {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+        catch (e) { return key in memStore ? memStore[key] : fallback; }
+      }
+      function lsSet(key, val) {
+        memStore[key] = val;
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      // ---------- state ----------
+      let tabs = [];
+      let activeTabId = null;
+      let tabSeq = 0;
+      let editMode = false;
+      let bookmarks = lsGet("kwb-bookmarks", []);
+      let readingList = lsGet("kwb-reading", []);
+      let historyLog = lsGet("kwb-history", []);
+      let accessRequests = lsGet("kwb-requests", []);
+      let freqSites = lsGet("kwb-freq", null) || FREQ_DEFAULT.slice();
+      let closedTabs = [];
+      let savedBodyOverflow = null;
+      let loadTimer = null;
+
+      const $ = id => document.getElementById(id);
+      const els = {};
+      ["kwbTabs", "kwbNewTabBtn", "kwbBackBtn", "kwbFwdBtn", "kwbReloadBtn", "kwbAiBtn", "kwbShareBtn",
+       "kwbCounterBtn", "kwbMenuBtn", "kwbMenu", "kwbContent", "kwbStart", "kwbFrame", "kwbBlocked", "kwbPanel",
+       "kwbTabGrid", "kwbLoading", "kwbSearchForm", "kwbSearchInput", "kwbMicBtn", "kwbAiModeBtn",
+       "kwbIncognitoBtn", "kwbCustomizeBtn", "kwbProfileBtn", "kwbProfilePop", "kwbFreq",
+       "kwbDiscoverBody", "kwbPrivateNote"].forEach(id => { els[id] = $(id); });
+
+      function activeTab() { return tabs.find(t => t.id === activeTabId) || null; }
+      function esc(s) { return window.escHtml ? escHtml(String(s == null ? "" : s)) : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+      // ---------- whitelist gatekeeper ----------
+      function normalizeUrl(raw) {
+        if (raw == null) return null;
+        let s = String(raw).trim();
+        if (!s) return null;
+        const schemeMatch = s.match(/^([a-z][a-z0-9+.-]*):/i);
+        if (schemeMatch) {
+          if (schemeMatch[1].toLowerCase() !== "https") return null; // reject non-https schemes
+          if (!/^https:\/\//i.test(s)) return null;
+        } else {
+          s = "https://" + s.replace(/^\/+/, "");
+        }
+        let u;
+        try { u = new URL(s); } catch (e) { return null; }
+        if (u.protocol !== "https:") return null;
+        if (!u.hostname || u.hostname.indexOf(".") === -1) return null;
+        return u;
+      }
+      function isApprovedHost(host) {
+        host = String(host || "").toLowerCase();
+        return APPROVED_DOMAINS.some(d => host === d || host.endsWith("." + d));
+      }
+      // THE gatekeeper: every typed URL, frequent site, shortcut and panel
+      // link passes through here. Unapproved = hard block, no load, no tab,
+      // no history entry — just the blocked card.
+      function navigateApproved(rawUrl) {
+        const u = normalizeUrl(rawUrl);
+        if (!u) { showBlockedCard(rawUrl, null, "invalid"); return false; }
+        if (!isApprovedHost(u.hostname)) { showBlockedCard(rawUrl, u, "notapproved"); return false; }
+        loadUrl(u.href, true);
+        return true;
+      }
+
+      // ---------- tabs engine ----------
+      function newTab(priv) {
+        const t = {
+          id: ++tabSeq, priv: !!priv, state: "start",
+          title: priv ? "Private Tab" : "New Tab",
+          hist: [], hi: -1, blocked: null
+        };
+        tabs.push(t);
+        activeTabId = t.id;
+        renderAll();
+        return t;
+      }
+      function closeTab(id) {
+        const idx = tabs.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        const t = tabs[idx];
+        const cur = t.hi >= 0 ? t.hist[t.hi] : null;
+        if (cur && !t.priv) closedTabs.unshift({ url: cur, title: t.title, ts: Date.now() });
+        closedTabs = closedTabs.slice(0, 12);
+        tabs.splice(idx, 1);
+        if (!tabs.length) { newTab(false); return; }
+        if (activeTabId === id) activeTabId = tabs[Math.min(idx, tabs.length - 1)].id;
+        renderAll();
+        syncFrameToActive();
+      }
+      function switchTab(id) {
+        if (activeTabId === id) { renderAll(); return; }
+        activeTabId = id;
+        renderAll();
+        syncFrameToActive();
+      }
+      // The single shared frame must show the newly active tab's page.
+      function syncFrameToActive() {
+        const t = activeTab();
+        if (t && t.state === "page") startFrameLoad(currentUrl(t));
+      }
+      function currentUrl(t) { return t && t.hi >= 0 ? t.hist[t.hi] : null; }
+
+      function loadUrl(url, push) {
+        const t = activeTab();
+        if (!t) return;
+        if (push) {
+          t.hist = t.hist.slice(0, t.hi + 1);
+          t.hist.push(url);
+          t.hi = t.hist.length - 1;
+        }
+        const host = new URL(url).hostname;
+        t.title = KNOWN_TITLES[host] || host.replace(/^www\./, "");
+        t.blocked = null;
+        hidePanel(); hideTabGrid();
+        if (!t.priv) {
+          historyLog.unshift({ url: url, title: t.title, ts: Date.now() });
+          historyLog = historyLog.slice(0, 60);
+          lsSet("kwb-history", historyLog);
+        }
+        if (frameBlockedHost(host)) {
+          t.state = "embedblocked";
+          renderContent();
+          renderTabs(); renderToolbar();
+          return;
+        }
+        t.state = "page";
+        renderContent();
+        startFrameLoad(url);
+        renderTabs(); renderToolbar();
+      }
+      function startFrameLoad(url) {
+        const f = els.kwbFrame;
+        els.kwbLoading.classList.remove("kwb-hidden");
+        if (loadTimer) clearTimeout(loadTimer);
+        loadTimer = setTimeout(() => {
+          // No load event in 9s — treat as a frame that refused to show.
+          const t = activeTab();
+          if (t && t.state === "page" && currentUrl(t) === url) {
+            t.state = "embedblocked";
+            els.kwbLoading.classList.add("kwb-hidden");
+            renderContent();
+          }
+        }, 9000);
+        f.src = url;
+      }
+      function goBack() {
+        const t = activeTab(); if (!t) return;
+        hidePanel(); hideTabGrid();
+        if (t.state === "blocked" || t.state === "embedblocked") {
+          // Blocked cards never entered history — step back to the page
+          // under them, or to the start page when there is none.
+          if (t.hi >= 0) { t.state = frameBlockedHost(new URL(t.hist[t.hi]).hostname) ? "embedblocked" : "page"; if (t.state === "page") startFrameLoad(t.hist[t.hi]); }
+          else t.state = "start";
+          t.blocked = null;
+          renderAll();
+          return;
+        }
+        if (t.hi > 0) { t.hi--; afterHistoryMove(); }
+        else if (t.hi === 0) { t.hi = -1; t.state = "start"; t.title = t.priv ? "Private Tab" : "New Tab"; renderAll(); }
+      }
+      function goForward() {
+        const t = activeTab(); if (!t) return;
+        if (t.state === "blocked") return;
+        if (t.hi < t.hist.length - 1) { t.hi++; afterHistoryMove(); }
+      }
+      function afterHistoryMove() {
+        const t = activeTab();
+        const url = currentUrl(t);
+        hidePanel(); hideTabGrid();
+        if (!url) { t.state = "start"; renderAll(); return; }
+        const host = new URL(url).hostname;
+        t.title = KNOWN_TITLES[host] || host.replace(/^www\./, "");
+        t.blocked = null;
+        if (frameBlockedHost(host)) { t.state = "embedblocked"; renderAll(); return; }
+        t.state = "page";
+        renderContent();
+        startFrameLoad(url);
+        renderTabs(); renderToolbar();
+      }
+      function reloadTab() {
+        const t = activeTab(); if (!t) return;
+        if (t.state === "page") startFrameLoad(currentUrl(t));
+        else if (t.state === "start") { renderDiscover(); renderFreq(); }
+      }
+
+      // ---------- blocked card ----------
+      function showBlockedCard(rawUrl, urlObj, reason) {
+        const t = activeTab(); if (!t) return;
+        hidePanel(); hideTabGrid();
+        t.state = "blocked";
+        t.blocked = { raw: String(rawUrl || ""), host: urlObj ? urlObj.hostname : "", reason: reason };
+        t.title = "Not approved";
+        renderContent(); renderTabs(); renderToolbar();
+      }
+      function renderBlocked() {
+        const t = activeTab();
+        const b = t.blocked || { raw: "", host: "", reason: "notapproved" };
+        const already = b.host && accessRequests.some(r => r.host === b.host);
+        let inner = "";
+        if (b.reason === "invalid") {
+          inner = '<div class="kwb-bicon">' + shieldSvg() + '</div>' +
+            "<h3>That address can't be opened</h3>" +
+            "<p>Only secure (https) addresses of approved sites can open in the KosherWeb Browser.</p>" +
+            (b.raw ? '<p class="kwb-bhost">' + esc(b.raw) + "</p>" : "");
+        } else {
+          inner = '<div class="kwb-bicon">' + shieldSvg() + '</div>' +
+            "<h3>This site is not approved yet.</h3>" +
+            "<p>Only sites on the KosherWeb whitelist can open here.</p>" +
+            (b.host ? '<p class="kwb-bhost">' + esc(b.host) + "</p>" : "") +
+            '<div class="kwb-bbtns">' +
+            (already
+              ? '<button type="button" class="kwb-bbtn" disabled>Request noted</button>'
+              : '<button type="button" class="kwb-bbtn primary" id="kwbReqBtn">Request access</button>') +
+            '<button type="button" class="kwb-bbtn" id="kwbBlockedBack">Back</button></div>';
+        }
+        els.kwbBlocked.innerHTML = '<div class="kwb-blocked-card">' + inner + "</div>";
+        const req = $("kwbReqBtn");
+        if (req) req.addEventListener("click", () => {
+          if (b.host && !accessRequests.some(r => r.host === b.host)) {
+            accessRequests.unshift({ host: b.host, ts: Date.now() });
+            lsSet("kwb-requests", accessRequests);
+          }
+          showToast("Request noted");
+          renderBlocked();
+        });
+        const back = $("kwbBlockedBack");
+        if (back) back.addEventListener("click", goBack);
+      }
+      function renderEmbedBlocked() {
+        const t = activeTab();
+        const url = currentUrl(t);
+        const host = url ? new URL(url).hostname : "";
+        els.kwbBlocked.innerHTML =
+          '<div class="kwb-blocked-card neutral"><div class="kwb-bicon">' + externalSvg() + "</div>" +
+          "<h3>This site can't open inside the portal</h3>" +
+          "<p>It only opens in its own app.</p>" +
+          (host ? '<p class="kwb-bhost">' + esc(host) + "</p>" : "") +
+          '<div class="kwb-bbtns">' +
+          '<button type="button" class="kwb-bbtn primary" id="kwbOpenExt">Open in its own app</button>' +
+          '<button type="button" class="kwb-bbtn" id="kwbBlockedBack2">Back</button></div></div>';
+        const ext = $("kwbOpenExt");
+        if (ext) ext.addEventListener("click", () => { if (url) window.open(url, "_blank", "noopener"); });
+        const back = $("kwbBlockedBack2");
+        if (back) back.addEventListener("click", goBack);
+      }
+      function shieldSvg() {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>';
+      }
+      function externalSvg() {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L11 13"/><path d="M20 14v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6a1.5 1.5 0 0 1 1.5-1.5H10"/></svg>';
+      }
+
+      // ---------- rendering ----------
+      function faviconHTML(t) {
+        if (t.state === "start" || !currentUrl(t)) {
+          return '<span class="kwb-fav"><img src="' + APP_ICON + '" alt="" /></span>';
+        }
+        const host = new URL(currentUrl(t)).hostname;
+        return '<span class="kwb-fav">' + GLOBE_SVG +
+          '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64" alt="" onerror="this.remove()" /></span>';
+      }
+      function renderTabs() {
+        els.kwbTabs.innerHTML = tabs.map(t =>
+          '<button type="button" role="tab" class="kwb-tab' + (t.id === activeTabId ? " active" : "") + '" data-kwb-tab="' + t.id + '">' +
+          faviconHTML(t) +
+          '<span class="kwb-tab-title">' + esc(t.priv && t.state === "start" ? "Private Tab" : t.title) + "</span>" +
+          '<span class="kwb-tab-x" data-kwb-closetab="' + t.id + '" role="button" aria-label="Close tab">' + X_SVG + "</span></button>"
+        ).join("");
+        els.kwbCounterBtn.textContent = String(tabs.length);
+        const act = els.kwbTabs.querySelector(".kwb-tab.active");
+        if (act) act.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+      function renderToolbar() {
+        const t = activeTab();
+        const canBack = !!t && (t.hi > 0 || (t.hi === 0 && t.state !== "start") || t.state === "blocked" || t.state === "embedblocked");
+        const canFwd = !!t && t.state !== "blocked" && t.hi < t.hist.length - 1;
+        els.kwbBackBtn.disabled = !canBack;
+        els.kwbFwdBtn.disabled = !canFwd;
+      }
+      function renderContent() {
+        const t = activeTab();
+        const showStart = !!t && t.state === "start";
+        els.kwbStart.classList.toggle("kwb-hidden", !showStart);
+        els.kwbFrame.classList.toggle("kwb-hidden", !(t && t.state === "page"));
+        const showBlocked = !!t && (t.state === "blocked" || t.state === "embedblocked");
+        els.kwbBlocked.classList.toggle("kwb-hidden", !showBlocked);
+        if (t && t.state === "blocked") renderBlocked();
+        if (t && t.state === "embedblocked") renderEmbedBlocked();
+        els.kwbPrivateNote.classList.toggle("show", showStart && !!t.priv);
+        if (!t || t.state !== "page") els.kwbLoading.classList.add("kwb-hidden");
+      }
+      function renderAll() { renderTabs(); renderToolbar(); renderContent(); }
+
+      // ---------- Frequent Sites ----------
+      function renderFreq() {
+        const items = freqSites.map((s, i) =>
+          '<div class="kwb-freq-item">' +
+          '<button type="button" class="kwb-freq-x" data-kwb-freqx="' + i + '" aria-label="Remove ' + esc(s.label) + '">' + X_SVG + "</button>" +
+          '<button type="button" class="kwb-freq-btn" data-kwb-freq="' + i + '" aria-label="' + esc(s.label) + '">' + (s.glyph || GLOBE_SVG) + "</button>" +
+          '<span class="kwb-freq-label">' + esc(s.label) + "</span></div>"
+        ).join("");
+        const add = '<div class="kwb-freq-item">' +
+          '<button type="button" class="kwb-freq-btn" id="kwbFreqAdd" aria-label="Add a frequent site">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>' +
+          '<span class="kwb-freq-label">Add</span></div>';
+        els.kwbFreq.innerHTML = items + add;
+      }
+      // ---------- Discover (real items from this page's own data) ----------
+      function renderDiscover() {
+        const body = els.kwbDiscoverBody;
+        let html = "";
+        try {
+          if (typeof BABY_ITEMS !== "undefined" && BABY_ITEMS.length) {
+            const newest = BABY_ITEMS.slice(-3).reverse();
+            newest.forEach(it => {
+              const gi = BABY_ITEMS.indexOf(it);
+              html += '<button type="button" class="kwb-discover-row" data-kwb-baby="' + gi + '">' +
+                '<img src="' + esc(it.img) + '" alt="" loading="lazy" />' +
+                '<span><span class="kwb-dname">' + esc(it.name) + '</span><br /><span class="kwb-dsub">KosherBag &middot; ' + esc(it.price || "$10.00") + "</span></span>" +
+                '<span class="kwb-dtag">New</span></button>';
+            });
+          }
+          if (typeof DIRECTORY !== "undefined" && DIRECTORY.length) {
+            const d = DIRECTORY.find(b => b.n === "Taam Eden Heimishe Bakery") || DIRECTORY[0];
+            const logo = d.logo
+              ? '<span class="kwb-dlogo"><img src="' + esc(d.logo) + '" alt="" loading="lazy" /></span>'
+              : '<span class="kwb-dlogo" style="background:' + dirColor(d.n) + ';color:#fff;font-weight:700;font-size:15px;">' + esc(dirInitials(d.n)) + "</span>";
+            html += '<button type="button" class="kwb-discover-row" data-kwb-dir="1">' + logo +
+              '<span><span class="kwb-dname">' + esc(d.n) + '</span><br /><span class="kwb-dsub">Business Directory &middot; ' + esc(d.c) + (d.t ? " &middot; " + esc(d.t) : "") + "</span></span>" +
+              '<span class="kwb-dtag">Local</span></button>';
+          }
+        } catch (e) { html = ""; }
+        if (!html) {
+          html = '<p class="kwb-status">Nothing to show right now.</p>' +
+            '<button type="button" class="kwb-retry" id="kwbDiscoverRetry">Retry</button>';
+        }
+        body.innerHTML = html;
+        const retry = $("kwbDiscoverRetry");
+        if (retry) retry.addEventListener("click", renderDiscover);
+      }
+
+      // ---------- panels ----------
+      function hidePanel() { els.kwbPanel.classList.add("kwb-hidden"); els.kwbPanel.innerHTML = ""; }
+      function panelHead(title) {
+        return '<div class="kwb-panel-head"><h3>' + esc(title) + '</h3>' +
+          '<button type="button" class="kwb-tbtn" id="kwbPanelClose" aria-label="Close panel">' + X_SVG + "</button></div>";
+      }
+      function openPanel(kind) {
+        hideTabGrid();
+        const t = activeTab();
+        const cur = currentUrl(t);
+        let html = '<div class="kwb-panel-inner">';
+        const rowFor = (item, kindAttr) =>
+          '<div class="kwb-prow" data-kwb-open="' + esc(item.url) + '">' + faviconFor(item.url) +
+          '<span><span class="kwb-ptitle">' + esc(item.title || item.url) + '</span><br /><span class="kwb-purl">' + esc(item.url) + "</span></span>" +
+          (kindAttr ? '<button type="button" class="kwb-px" data-kwb-del="' + kindAttr + '" data-kwb-deli="' + item._i + '" aria-label="Remove">' + X_SVG + "</button>" : "") +
+          "</div>";
+        if (kind === "bookmarks") {
+          html += panelHead("Bookmarks");
+          html += '<div class="kwb-panel-card">' + (bookmarks.length
+            ? bookmarks.map((b, i) => { b._i = i; return rowFor(b, "bookmarks"); }).join("")
+            : '<p class="kwb-status">No bookmarks yet.</p>') + "</div>";
+          if (cur) html += '<div class="kwb-panel-actions"><button type="button" class="kwb-bbtn primary" id="kwbAddBookmark">Add current page</button></div>';
+        } else if (kind === "reading") {
+          html += panelHead("Reading list");
+          html += '<div class="kwb-panel-card">' + (readingList.length
+            ? readingList.map((b, i) => { b._i = i; return rowFor(b, "reading"); }).join("")
+            : '<p class="kwb-status">Your reading list is empty.</p>') + "</div>";
+          if (cur) html += '<div class="kwb-panel-actions"><button type="button" class="kwb-bbtn primary" id="kwbAddReading">Save current page</button></div>';
+        } else if (kind === "history") {
+          html += panelHead("History");
+          html += '<div class="kwb-panel-card">' + (historyLog.length
+            ? historyLog.map(h => rowFor(h, null)).join("")
+            : '<p class="kwb-status">No history yet. Pages you open in regular tabs appear here; private tabs never do.</p>') + "</div>";
+          if (historyLog.length) html += '<div class="kwb-panel-actions"><button type="button" class="kwb-bbtn" id="kwbClearHistory">Clear history</button></div>';
+        } else if (kind === "recent") {
+          html += panelHead("Recent tabs");
+          let rows = tabs.map(tb => {
+            const u = currentUrl(tb);
+            return '<div class="kwb-prow" data-kwb-switchtab="' + tb.id + '">' +
+              (u ? faviconFor(u) : '<span class="kwb-fav"><img src="' + APP_ICON + '" alt="" /></span>') +
+              '<span><span class="kwb-ptitle">' + esc(tb.title) + (tb.id === activeTabId ? " (current)" : "") + '</span><br /><span class="kwb-purl">' + esc(u || "Start page") + "</span></span></div>";
+          }).join("");
+          if (closedTabs.length) {
+            rows += closedTabs.map(c =>
+              '<div class="kwb-prow" data-kwb-open="' + esc(c.url) + '">' + faviconFor(c.url) +
+              '<span><span class="kwb-ptitle">' + esc(c.title) + ' (closed)</span><br /><span class="kwb-purl">' + esc(c.url) + "</span></span></div>").join("");
+          }
+          html += '<div class="kwb-panel-card">' + rows + "</div>";
+        } else if (kind === "downloads") {
+          html += panelHead("Downloads");
+          html += '<div class="kwb-panel-card"><p class="kwb-status">No downloads yet.</p></div>';
+        } else if (kind === "whitelist") {
+          html += panelHead("Whitelist Status");
+          html += '<div class="kwb-panel-card">' + APPROVED_DOMAINS.map(d =>
+            '<div class="kwb-prow"><span class="kwb-fav">' + GLOBE_SVG + '</span><span><span class="kwb-ptitle">' + esc(d) + '</span><br /><span class="kwb-purl">Approved — opens inside the portal when the site allows framing</span></span></div>').join("") + "</div>";
+          html += '<p class="kwb-panel-note">Filter is ON. This list is built into the site. Unapproved sites are blocked before anything loads.</p>';
+          if (accessRequests.length) {
+            html += '<p class="kwb-panel-note">Access requests noted on this device: ' + accessRequests.map(r => esc(r.host)).join(", ") + ".</p>";
+          }
+        } else if (kind === "addfreq") {
+          html += panelHead("Add a frequent site");
+          html += '<div class="kwb-panel-card kwb-form" style="padding:16px;">' +
+            '<input id="kwbAddLabel" type="text" placeholder="Name (e.g. My Bank)" />' +
+            '<input id="kwbAddUrl" type="text" placeholder="Address (e.g. mail.google.com)" />' +
+            '<div class="kwb-bbtns" style="justify-content:flex-start;margin-top:2px;">' +
+            '<button type="button" class="kwb-bbtn primary" id="kwbAddSave">Add</button>' +
+            '<button type="button" class="kwb-bbtn" id="kwbAddCancel">Cancel</button></div>' +
+            '<p class="kwb-panel-note">Only approved sites can be pinned here.</p></div>';
+        }
+        html += "</div>";
+        els.kwbPanel.innerHTML = html;
+        els.kwbPanel.classList.remove("kwb-hidden");
+        els.kwbPanel.scrollTop = 0;
+        const close = $("kwbPanelClose");
+        if (close) close.addEventListener("click", hidePanel);
+        const addBm = $("kwbAddBookmark");
+        if (addBm) addBm.addEventListener("click", () => {
+          if (!cur) return;
+          if (!bookmarks.some(b => b.url === cur)) { bookmarks.unshift({ url: cur, title: t.title }); lsSet("kwb-bookmarks", bookmarks); }
+          showToast("Bookmarked"); openPanel("bookmarks");
+        });
+        const addRd = $("kwbAddReading");
+        if (addRd) addRd.addEventListener("click", () => {
+          if (!cur) return;
+          if (!readingList.some(b => b.url === cur)) { readingList.unshift({ url: cur, title: t.title }); lsSet("kwb-reading", readingList); }
+          showToast("Saved to reading list"); openPanel("reading");
+        });
+        const clr = $("kwbClearHistory");
+        if (clr) clr.addEventListener("click", () => { historyLog = []; lsSet("kwb-history", historyLog); openPanel("history"); });
+        const save = $("kwbAddSave");
+        if (save) save.addEventListener("click", () => {
+          const label = $("kwbAddLabel").value.trim();
+          const raw = $("kwbAddUrl").value.trim();
+          const u = normalizeUrl(raw);
+          if (!u) { showToast("That address can't be opened"); return; }
+          if (!isApprovedHost(u.hostname)) { showToast("This site is not approved yet."); return; }
+          freqSites.push({ label: label || u.hostname, url: u.href, glyph: GLOBE_SVG });
+          lsSet("kwb-freq", freqSites);
+          renderFreq(); hidePanel(); showToast("Added to Frequent Sites");
+        });
+        const cancel = $("kwbAddCancel");
+        if (cancel) cancel.addEventListener("click", hidePanel);
+      }
+      function faviconFor(url) {
+        let host = "";
+        try { host = new URL(url).hostname; } catch (e) {}
+        return '<span class="kwb-fav">' + GLOBE_SVG + (host ? '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=64" alt="" onerror="this.remove()" />' : "") + "</span>";
+      }
+
+      // ---------- tab switcher grid ----------
+      function hideTabGrid() { els.kwbTabGrid.classList.add("kwb-hidden"); els.kwbTabGrid.innerHTML = ""; }
+      function openTabGrid() {
+        hidePanel();
+        els.kwbTabGrid.innerHTML = '<div class="kwb-tabgrid-inner">' +
+          '<div class="kwb-panel-head"><h3>Open tabs (' + tabs.length + ')</h3>' +
+          '<button type="button" class="kwb-tbtn" id="kwbGridClose" aria-label="Close tab grid">' + X_SVG + "</button></div>" +
+          '<div class="kwb-tg-grid">' + tabs.map(t => {
+            const u = currentUrl(t);
+            return '<button type="button" class="kwb-tg-card' + (t.id === activeTabId ? " active" : "") + '" data-kwb-gridtab="' + t.id + '">' +
+              '<span class="kwb-tg-x" data-kwb-gridx="' + t.id + '" role="button" aria-label="Close tab">' + X_SVG + "</span>" +
+              faviconHTML(t) +
+              '<span class="kwb-tg-title">' + esc(t.title) + "</span>" +
+              '<span class="kwb-tg-url">' + esc(u || "Start page") + "</span></button>";
+          }).join("") +
+          '<button type="button" class="kwb-tg-card" id="kwbGridNew"><span class="kwb-tg-title" style="color:#1A73E8;">+ New Tab</span><span class="kwb-tg-url">Open a fresh start page</span></button>' +
+          "</div></div>";
+        els.kwbTabGrid.classList.remove("kwb-hidden");
+        $("kwbGridClose").addEventListener("click", hideTabGrid);
+        const nw = $("kwbGridNew");
+        if (nw) nw.addEventListener("click", () => { hideTabGrid(); newTab(false); });
+      }
+
+      // ---------- open / close the browser view ----------
+      function openBrowser() {
+        if (!tabs.length) newTab(false);
+        if (savedBodyOverflow === null) savedBodyOverflow = document.body.style.overflow || "";
+        document.body.style.overflow = "hidden";
+        navigateTo("browser");
+        setTimeout(function () { if (window.playBrowserIntro) window.playBrowserIntro(); }, 150);
+        renderAll(); renderFreq(); renderDiscover();
+      }
+      function exitBrowser() {
+        document.body.style.overflow = savedBodyOverflow || "";
+        savedBodyOverflow = null;
+        closeMenu();
+        navigateTo("home");
+      }
+      function exitToChat() {
+        document.body.style.overflow = savedBodyOverflow || "";
+        savedBodyOverflow = null;
+        closeMenu();
+        navigateTo("chat");
+      }
+      // Launcher tile (position 14) entry point.
+      window.kwlBrowser = function () {
+        if (window.closeAppLauncher) closeAppLauncher();
+        openBrowser();
+      };
+      window.kwbOpenBrowser = openBrowser;
+      window.kwbCloseBrowser = exitBrowser;
+
+      // ---------- menu / profile ----------
+      function closeMenu() { els.kwbMenu.classList.remove("open"); els.kwbProfilePop.classList.remove("open"); }
+      els.kwbMenuBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        els.kwbProfilePop.classList.remove("open");
+        els.kwbMenu.classList.toggle("open");
+      });
+      document.addEventListener("click", e => {
+        if (!e.target.closest || (!e.target.closest(".kwb-menuwrap") && !e.target.closest("#kwbProfileBtn") && !e.target.closest("#kwbProfilePop"))) closeMenu();
+      });
+      els.kwbMenu.addEventListener("click", e => {
+        const btn = e.target.closest("[data-kwb-menu]");
+        if (!btn) return;
+        const act = btn.getAttribute("data-kwb-menu");
+        closeMenu();
+        if (act === "newtab") newTab(false);
+        else if (act === "bookmarks") openPanel("bookmarks");
+        else if (act === "history") openPanel("history");
+        else if (act === "downloads") openPanel("downloads");
+        else if (act === "whitelist") openPanel("whitelist");
+        else if (act === "close") exitBrowser();
+      });
+      els.kwbProfileBtn.addEventListener("click", e => {
+        e.stopPropagation();
+        els.kwbMenu.classList.remove("open");
+        els.kwbProfilePop.classList.toggle("open");
+      });
+
+      // ---------- toolbar wiring ----------
+      els.kwbNewTabBtn.addEventListener("click", () => newTab(false));
+      els.kwbBackBtn.addEventListener("click", goBack);
+      els.kwbFwdBtn.addEventListener("click", goForward);
+      els.kwbReloadBtn.addEventListener("click", reloadTab);
+      els.kwbCounterBtn.addEventListener("click", openTabGrid);
+      els.kwbAiBtn.addEventListener("click", exitToChat);
+      els.kwbAiModeBtn.addEventListener("click", exitToChat);
+      els.kwbIncognitoBtn.addEventListener("click", () => { newTab(true); showToast("Private tab — history clears when it closes"); });
+      els.kwbShareBtn.addEventListener("click", async () => {
+        const t = activeTab();
+        const url = currentUrl(t) || "https://kosherweb.app";
+        if (navigator.share) {
+          try { await navigator.share({ title: t ? t.title : "KosherWeb", url: url }); } catch (e) {}
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(url); showToast("Link copied"); }
+          catch (e) { showToast("Couldn't copy the link"); }
+        } else showToast("Sharing isn't available here");
+      });
+      els.kwbCustomizeBtn.addEventListener("click", () => {
+        editMode = !editMode;
+        els.kwbCustomizeBtn.classList.toggle("is-on", editMode);
+        document.getElementById("kwbStart").classList.toggle("kwb-editing", editMode);
+        showToast(editMode ? "Editing Frequent Sites — tap × to remove" : "Done editing");
+      });
+
+      // ---------- tabs strip (event delegation) ----------
+      els.kwbTabs.addEventListener("click", e => {
+        const x = e.target.closest("[data-kwb-closetab]");
+        if (x) { e.stopPropagation(); closeTab(Number(x.getAttribute("data-kwb-closetab"))); return; }
+        const tab = e.target.closest("[data-kwb-tab]");
+        if (tab) switchTab(Number(tab.getAttribute("data-kwb-tab")));
+      });
+      // ---------- content delegation (panels, grid, frequent, discover) ----------
+      els.kwbContent.addEventListener("click", e => {
+        const sw = e.target.closest("[data-kwb-switchtab]");
+        if (sw) { hidePanel(); switchTab(Number(sw.getAttribute("data-kwb-switchtab"))); return; }
+        const del = e.target.closest("[data-kwb-del]");
+        if (del) {
+          e.stopPropagation();
+          const kind = del.getAttribute("data-kwb-del");
+          const i = Number(del.getAttribute("data-kwb-deli"));
+          if (kind === "bookmarks") { bookmarks.splice(i, 1); lsSet("kwb-bookmarks", bookmarks); openPanel("bookmarks"); }
+          if (kind === "reading") { readingList.splice(i, 1); lsSet("kwb-reading", readingList); openPanel("reading"); }
+          return;
+        }
+        const open = e.target.closest("[data-kwb-open]");
+        if (open) { hidePanel(); navigateApproved(open.getAttribute("data-kwb-open")); return; }
+        const gx = e.target.closest("[data-kwb-gridx]");
+        if (gx) { e.stopPropagation(); closeTab(Number(gx.getAttribute("data-kwb-gridx"))); openTabGrid(); return; }
+        const gt = e.target.closest("[data-kwb-gridtab]");
+        if (gt) { hideTabGrid(); switchTab(Number(gt.getAttribute("data-kwb-gridtab"))); return; }
+        const fx = e.target.closest("[data-kwb-freqx]");
+        if (fx) {
+          const i = Number(fx.getAttribute("data-kwb-freqx"));
+          freqSites.splice(i, 1); lsSet("kwb-freq", freqSites); renderFreq();
+          return;
+        }
+        const fq = e.target.closest("[data-kwb-freq]");
+        if (fq) { navigateApproved(freqSites[Number(fq.getAttribute("data-kwb-freq"))].url); return; }
+        if (e.target.closest("#kwbFreqAdd")) { openPanel("addfreq"); return; }
+        const sc = e.target.closest("[data-kwb-sc]");
+        if (sc) { openPanel(sc.getAttribute("data-kwb-sc")); return; }
+        const baby = e.target.closest("[data-kwb-baby]");
+        if (baby) {
+          const gi = Number(baby.getAttribute("data-kwb-baby"));
+          exitBrowser();
+          if (typeof openBabyItem === "function") openBabyItem(gi);
+          else navigateTo("baby");
+          return;
+        }
+        if (e.target.closest("[data-kwb-dir]")) { exitBrowser(); navigateTo("directory"); return; }
+      });
+
+      // ---------- search / voice ----------
+      function submitSearch(raw) {
+        const q = String(raw || "").trim();
+        if (!q) return;
+        hidePanel(); hideTabGrid();
+        const looksLikeUrl = !/\s/.test(q) && (q.indexOf(".") !== -1);
+        if (looksLikeUrl) navigateApproved(q);
+        else navigateApproved("https://www.google.com/search?q=" + encodeURIComponent(q));
+      }
+      els.kwbSearchForm.addEventListener("submit", e => {
+        e.preventDefault();
+        submitSearch(els.kwbSearchInput.value);
+        els.kwbSearchInput.value = "";
+      });
+      els.kwbMicBtn.addEventListener("click", () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast("Voice search isn't available on this device"); return; }
+        let rec;
+        try { rec = new SR(); } catch (e) { showToast("Voice search isn't available on this device"); return; }
+        rec.lang = "en-US";
+        els.kwbMicBtn.classList.add("listening");
+        rec.onresult = ev => {
+          const txt = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : "";
+          if (txt) submitSearch(txt);
+        };
+        rec.onerror = () => { els.kwbMicBtn.classList.remove("listening"); showToast("Voice search isn't available right now"); };
+        rec.onend = () => els.kwbMicBtn.classList.remove("listening");
+        try { rec.start(); showToast("Listening…"); }
+        catch (e) { els.kwbMicBtn.classList.remove("listening"); showToast("Voice search isn't available right now"); }
+      });
+
+      // ---------- frame load events ----------
+      els.kwbFrame.addEventListener("load", () => {
+        const t = activeTab();
+        els.kwbLoading.classList.add("kwb-hidden");
+        if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+        if (!t || t.state !== "page") return;
+        try {
+          const doc = els.kwbFrame.contentDocument;
+          if (doc && doc.title) { t.title = doc.title; renderTabs(); }
+          if (doc && doc.URL === "about:blank") {
+            t.state = "embedblocked"; renderContent();
+          }
+        } catch (e) { /* cross-origin: title stays host-based */ }
+      });
+
+      // First render (browser starts with one fresh tab ready).
+      newTab(false);
+      renderFreq();
+      renderDiscover();
+    })();
+  </script>
+
+  <script>
+    // KosherWeb Browser icon intro (live): the GLASS compass shows first,
+    // bigger, with shine — then flies to the start-page icon and settles
+    // FLAT. The Chrome mark in the tab strip crossfades glass -> flat on
+    // the same beat. Mirrors window.playIconIntro (shop bag).
+    window.playBrowserIntro = function() {
+      var target = document.getElementById('kwbAppIcon');
+      var ov = document.getElementById('kwIntroB');
+      if (!target || !ov) return;
+      var stage = ov.querySelector('.kw-intro-stage');
+      var glass = ov.querySelector('.kw-intro-glass');
+      var flat = ov.querySelector('.kw-intro-flat');
+      var cg = document.getElementById('kwbChromeGlass');
+      var cf = document.getElementById('kwbChromeFlat');
+      [stage, glass, flat].forEach(function(el) { el.getAnimations().forEach(function(a) { a.cancel(); }); });
+      if (cg && cf) {
+        cg.getAnimations().forEach(function(a) { a.cancel(); });
+        cf.getAnimations().forEach(function(a) { a.cancel(); });
+        cg.style.opacity = '1'; cf.style.opacity = '0';
+      }
+      ov.classList.remove('playing'); void ov.offsetWidth; ov.classList.add('playing');
+      ov.style.display = 'flex';
+      target.style.opacity = '0';
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        ov.style.display = 'none'; ov.classList.remove('playing'); target.style.opacity = '1';
+        if (cg && cf) { cg.style.opacity = '0'; cf.style.opacity = '1'; }
+      }
+      stage.animate([
+        { transform: 'scale(.7)', opacity: 0 },
+        { transform: 'scale(1.045)', opacity: 1, offset: .55 },
+        { transform: 'scale(1)', opacity: 1 }
+      ], { duration: 950, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+      setTimeout(function() {
+        if (cg && cf) {
+          cg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 430, fill: 'forwards' });
+          cf.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 430, fill: 'forwards' });
+        }
+        var s = stage.getBoundingClientRect(), b = target.getBoundingClientRect();
+        if (!s.width || !b.width) { finish(); return; }
+        var dx = (b.left + b.width / 2) - (s.left + s.width / 2);
+        var dy = (b.top + b.height / 2) - (s.top + s.height / 2);
+        var sc = b.width / s.width;
+        var fly = stage.animate([
+          { transform: 'translate(0px,0px) scale(1)' },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')' }
+        ], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+        glass.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 430, fill: 'forwards' });
+        flat.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 430, fill: 'forwards' });
+        fly.onfinish = finish;
+        setTimeout(finish, 750);
+      }, 1020);
+      setTimeout(finish, 2400);
+    };
   </script>
   <script>
     // ===== Kosher Chat + Privacy Vault helpers — ported verbatim from the v1 build
