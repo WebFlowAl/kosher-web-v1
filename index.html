@@ -3922,6 +3922,7 @@
       renderDirectory();
       runSplash();
       try { if (new URLSearchParams(location.search).get("go") === "housing") navigateTo("housing"); } catch (e) {}
+      try { if (new URLSearchParams(location.search).get("go") === "directory") navigateTo("directory"); } catch (e) {}
     });
   </script>
 
