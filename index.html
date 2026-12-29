@@ -354,11 +354,17 @@
     @media (min-width: 640px) { .kd-photos { grid-template-columns: repeat(4, 1fr); } }
     .kd-photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
     /* ---------- business photo gallery (horizontal strip, captioned) ---------- */
-    .kd-gallery { display: flex; gap: 10px; overflow-x: auto; margin-top: 16px; padding-bottom: 4px; }
-    .kd-gallery figure { margin: 0; flex: 0 0 auto; }
-    .kd-gallery img { display: block; height: 168px; width: auto; border-radius: 10px; }
-    .kd-gallery figcaption { font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.35; }
-    @media (min-width: 640px) { .kd-gallery img { height: 200px; } }
+    /* ---------- business photo carousel (auto-rotating, one photo at a time) ---------- */
+    .kd-carousel { margin-top: 16px; }
+    .kd-carousel-viewport { position: relative; overflow: hidden; border-radius: 10px; background: #0b0b0d; aspect-ratio: 6 / 5; touch-action: pan-y; }
+    .kd-carousel-track { display: flex; height: 100%; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .kd-carousel-slide { flex: 0 0 100%; height: 100%; }
+    .kd-carousel-slide img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .kd-carousel-cap { font-size: 12px; color: #64748b; margin-top: 6px; line-height: 1.35; text-align: center; transition: opacity 0.2s ease; }
+    .kd-carousel-dots { display: flex; gap: 2px; justify-content: center; margin-top: 2px; }
+    .kd-carousel-dot { width: 8px; height: 8px; padding: 6px; border: 0; border-radius: 50%; background-color: #cbd5e1; background-clip: content-box; cursor: pointer; }
+    .kd-carousel-dot.active { background-color: #0f172a; }
+    @media (min-width: 640px) { .kd-carousel-viewport { aspect-ratio: 16 / 10; } }
     /* ---------- multi-location blocks ---------- */
     .kd-loc { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e8edf3; }
     .kd-loc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -3978,7 +3984,62 @@
     }
     function kdGalleryHtml(b) {
       if (!b.gallery || !b.gallery.length) return "";
-      return `<div class="kd-gallery no-scrollbar">${b.gallery.map(g => `<figure><img src="${g.src}" alt="${escHtml(g.cap || "")}" loading="lazy" />${g.cap ? `<figcaption>${escHtml(g.cap)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+      const slides = b.gallery.map(g => `<div class="kd-carousel-slide"><img src="${g.src}" alt="${escHtml(g.cap || "")}" decoding="async" /></div>`).join("");
+      const dots = b.gallery.map((g, i) => `<button type="button" class="kd-carousel-dot${i === 0 ? " active" : ""}" data-kd-dot="${i}" aria-label="Photo ${i + 1} of ${b.gallery.length}"></button>`).join("");
+      return `<div class="kd-carousel" id="kd-carousel"><div class="kd-carousel-viewport" id="kd-carousel-viewport"><div class="kd-carousel-track" id="kd-carousel-track">${slides}</div></div><div class="kd-carousel-cap" id="kd-carousel-cap">${escHtml(b.gallery[0].cap || "")}</div><div class="kd-carousel-dots">${dots}</div></div>`;
+    }
+
+    /* Business photo carousel: auto-rotates every 3.5s; swipe / tap / dots move
+       manually and pause the rotation, which resumes after 6s idle. */
+    let kdCarouselTimer = null;
+    let kdCarouselResume = null;
+    let kdCarouselIdx = 0;
+    function kdCarouselStop() {
+      if (kdCarouselTimer) { clearInterval(kdCarouselTimer); kdCarouselTimer = null; }
+      if (kdCarouselResume) { clearTimeout(kdCarouselResume); kdCarouselResume = null; }
+    }
+    function kdCarouselShow(i) {
+      const track = document.getElementById("kd-carousel-track");
+      if (!track) { kdCarouselStop(); return; }
+      const n = track.children.length;
+      if (!n) return;
+      kdCarouselIdx = ((i % n) + n) % n;
+      track.style.transform = `translateX(-${kdCarouselIdx * 100}%)`;
+      const cap = document.getElementById("kd-carousel-cap");
+      const img = track.children[kdCarouselIdx].querySelector("img");
+      if (cap && img) cap.textContent = img.getAttribute("alt") || "";
+      document.querySelectorAll("#kd-carousel .kd-carousel-dot").forEach((d, j) => d.classList.toggle("active", j === kdCarouselIdx));
+    }
+    function kdCarouselAuto() {
+      kdCarouselStop();
+      kdCarouselTimer = setInterval(() => kdCarouselShow(kdCarouselIdx + 1), 3500);
+    }
+    function kdCarouselManual(i) {
+      kdCarouselShow(i);
+      kdCarouselStop();
+      kdCarouselResume = setTimeout(kdCarouselAuto, 6000);
+    }
+    function kdCarouselInit() {
+      const vp = document.getElementById("kd-carousel-viewport");
+      if (!vp) return;
+      kdCarouselIdx = 0;
+      kdCarouselShow(0);
+      document.querySelectorAll("#kd-carousel [data-kd-dot]").forEach(d => {
+        d.addEventListener("click", () => kdCarouselManual(parseInt(d.getAttribute("data-kd-dot"), 10)));
+      });
+      let sx = null, swiped = false;
+      vp.addEventListener("touchstart", e => { sx = e.touches[0].clientX; swiped = false; }, { passive: true });
+      vp.addEventListener("touchend", e => {
+        if (sx === null) return;
+        const dx = e.changedTouches[0].clientX - sx;
+        sx = null;
+        if (Math.abs(dx) > 40) { swiped = true; kdCarouselManual(kdCarouselIdx + (dx < 0 ? 1 : -1)); }
+      }, { passive: true });
+      vp.addEventListener("click", () => {
+        if (swiped) { swiped = false; return; }
+        kdCarouselManual(kdCarouselIdx + 1);
+      });
+      kdCarouselAuto();
     }
     function kdDetailCardHtml(b, deferSv) {
       const tile = b.logo
@@ -4106,9 +4167,11 @@
       navigateTo("directory-detail");
       if (kdDetailTimer) clearTimeout(kdDetailTimer);
       if (kdSvTimer) clearTimeout(kdSvTimer);
+      kdCarouselStop();
       kdDetailTimer = setTimeout(() => {
         kdDetailTimer = null;
         slot.innerHTML = kdDetailCardHtml(b, true);
+        kdCarouselInit();
         const card = slot.querySelector(".kd-card");
         if (card) card.classList.add("kd-fade-in");
       }, 500);
@@ -4139,6 +4202,7 @@
     function closeDirDetail() {
       if (kdDetailTimer) { clearTimeout(kdDetailTimer); kdDetailTimer = null; }
       if (kdSvTimer) { clearTimeout(kdSvTimer); kdSvTimer = null; }
+      kdCarouselStop();
       dirKeepFilter = true;
       navigateTo("directory");
     }
