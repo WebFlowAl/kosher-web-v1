@@ -224,6 +224,9 @@
   .p-specs{ font-size:13.5px; color:var(--muted); margin-top:3px; }
   .price-row{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-top:auto; }
   .price{ font-size:21px; font-weight:800; }
+  .price-line{ display:flex; align-items:baseline; gap:9px; }
+  .was-price{ font-size:14.5px; font-weight:600; color:var(--muted); text-decoration:line-through; white-space:nowrap; }
+  .kv .was-price{ margin-left:7px; }
   .eta{ font-size:12.5px; font-weight:700; margin-top:4px; display:inline-block; border-radius:999px; padding:4px 11px; background:var(--chip-bg); color:var(--text); }
   .eta.green{ background:var(--green-bg); color:var(--green); }
   .checkout{
@@ -1281,7 +1284,7 @@
       '<div class="img-frame"></div>' +
       '<span class="verified-pill">Standalone Item • Verified</span>' +
       '<div><div class="p-title"></div><div class="p-specs"></div></div>' +
-      '<div class="price-row"><div><div class="price"></div><span class="eta"></span></div>' +
+      '<div class="price-row"><div><div class="price-line"><span class="price"></span><span class="was-price"></span></div><span class="eta"></span></div>' +
       '<div class="card-actions"><button class="save-btn" type="button">Save</button>' +
       '<button class="checkout" type="button">Checkout</button></div></div>' +
       '<a class="store-link" target="_blank" rel="noopener">View at store ↗</a>';
@@ -1301,6 +1304,9 @@
     if(sc !== null && sc > 0) specs = (specs ? specs + " · " : "") + "Item " + fmtMoney(it.p) + " + " + fmtMoney(sc) + " delivery";
     body.querySelector(".p-specs").textContent = specs;
     body.querySelector(".price").textContent = fmtMoney(totalOf(it));
+    var wasEl = body.querySelector(".was-price");
+    if(it.op && it.op > it.p){ wasEl.textContent = fmtMoney(it.op + (shipCost(it) || 0)); }
+    else { wasEl.remove(); }
     var eta = body.querySelector(".eta");
     eta.textContent = pick.badge; if(pick.green) eta.classList.add("green");
     var link = body.querySelector(".store-link");
@@ -1403,10 +1409,20 @@
     rows.innerHTML = "";
     var rt = ratingText(it);
     if(rt) rows.appendChild(detailRow("Rating", rt));
-    rows.appendChild(detailRow("Item price", fmtMoney(it.p)));
+    var priceRow = detailRow("Item price", fmtMoney(it.p));
+    if(it.op && it.op > it.p){
+      var wItem = document.createElement("span"); wItem.className = "was-price"; wItem.textContent = fmtMoney(it.op);
+      priceRow.querySelector(".v").appendChild(wItem);
+    }
+    rows.appendChild(priceRow);
     var sc = shipCost(it);
     rows.appendChild(detailRow("Delivery", it.d ? (sc === 0 ? it.d + " (free)" : sc !== null ? it.d + " (" + fmtMoney(sc) + ")" : it.d) : "See store for delivery"));
-    rows.appendChild(detailRow("Total", fmtMoney(totalOf(it))));
+    var totalRow = detailRow("Total", fmtMoney(totalOf(it)));
+    if(it.op && it.op > it.p && sc){
+      var wTot = document.createElement("span"); wTot.className = "was-price"; wTot.textContent = fmtMoney(it.op + sc);
+      totalRow.querySelector(".v").appendChild(wTot);
+    }
+    rows.appendChild(totalRow);
     if(pick && pick.badge) rows.appendChild(detailRow("Why this box", pick.badge));
     rows.appendChild(detailRow("Prices checked", "Dec 29, 2026"));
     var link = $("dStoreLink");
