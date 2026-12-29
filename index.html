@@ -377,6 +377,18 @@
     .kd-sv { margin-top: 16px; }
     .kd-sv iframe { width: 100%; height: 300px; border: 0; border-radius: 10px; display: block; background: #e8edf3; }
     .kd-sv-cap { font-size: 12px; color: #64748b; margin-top: 6px; }
+    /* ---------- Street View instant placeholder: saved capture first, Google-color spinner, real embed fades in ---------- */
+    .kd-sv-stage { position: relative; width: 100%; height: 300px; border-radius: 10px; overflow: hidden; background: #e8edf3; }
+    .kd-sv-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.6s ease; }
+    .kd-sv .kd-sv-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 0; background: transparent; opacity: 0; transition: opacity 0.6s ease; }
+    .kd-sv-pre.kd-sv-done .kd-sv-frame { opacity: 1; }
+    .kd-sv-pre.kd-sv-done .kd-sv-img { opacity: 0; }
+    .kd-sv-spinwrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity 0.3s ease; }
+    .kd-sv-pre.kd-sv-done .kd-sv-spinwrap, .kd-sv-pre.kd-sv-stuck .kd-sv-spinwrap { opacity: 0; }
+    .kd-sv-spinbadge { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.94); box-shadow: 0 2px 12px rgba(15,23,42,0.28); display: flex; align-items: center; justify-content: center; }
+    .kd-gspin { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(#4285F4 0 25%, #EA4335 0 50%, #FBBC05 0 75%, #34A853 0 100%); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); animation: kdGSpin 1.1s linear infinite; }
+    @keyframes kdGSpin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .kd-gspin { animation-duration: 2.2s; } }
     /* ---------- single photo: aligned to the side (left), natural aspect ---------- */
     .kd-photos-1 { margin-top: 16px; }
     .kd-photos-1 img { display: block; width: calc((100% - 8px) / 2); max-width: 340px; height: auto; max-height: 260px; object-fit: contain; object-position: left top; border-radius: 10px; }
@@ -3952,6 +3964,155 @@
     const KD_ICON_MAIL = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>`;
     const KD_ICON_CHECK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
 
+    /* Street View instant placeholders: saved capture per location, keyed "lat,lng" (captured from the same embed the page shows). */
+    const KD_SV_IMGS = {
+      "41.10850136,-74.06747489": "assets/sv/001-0-a-b-fish-monsey-monsey.jpg",
+      "41.12688314,-74.16178781": "assets/sv/002-0-a-m-judaica-and-gifts-hillburn.jpg",
+      "41.10783368,-74.05972341": "assets/sv/008-0-apstone-ramapo.jpg",
+      "41.340422,-74.170679": "assets/sv/008-1-apstone-kiryas-joel.jpg",
+      "40.697697,-73.956915": "assets/sv/008-2-apstone-brooklyn.jpg",
+      "41.10878936,-74.08275415": "assets/sv/010-0-artistic-tile-installation-monsey.jpg",
+      "41.33394171,-74.1612458": "assets/sv/012-0-astar-home-capital-monroe.jpg",
+      "41.13837383,-74.0296721": "assets/sv/015-0-badatz-skver-kashrus-nskc-new-square.jpg",
+      "41.1467844,-74.03224022": "assets/sv/019-0-bh-landscaping-monsey.jpg",
+      "41.14372782,-74.03156579": "assets/sv/025-0-brandsmart-new-square.jpg",
+      "41.13932364,-74.03111692": "assets/sv/026-0-braun-plumbing-heating-spring-valley.jpg",
+      "45.5241978,-73.6105787": "assets/sv/028-0-bsd-transport-inc-montreal.jpg",
+      "41.1395887,-74.0325046": "assets/sv/029-0-cabo-kitchen-bath-new-square.jpg",
+      "41.11324333,-74.12009304": "assets/sv/032-0-clevrock-design-spring-valley.jpg",
+      "41.10622548,-74.03185438": "assets/sv/035-0-comfort-auto-spring-valley.jpg",
+      "40.08199042,-74.16388914": "assets/sv/036-0-complete-equipment-lakewood.jpg",
+      "41.13941243,-74.03154568": "assets/sv/040-0-d-d-electric-service-corp-spring-valley.jpg",
+      "41.09599958,-74.14610994": "assets/sv/043-0-diggs-lighting-mahwah.jpg",
+      "41.1058065,-74.03359716": "assets/sv/044-0-document-solutions-unlimited-spring-valley.jpg",
+      "41.11171051,-74.04908834": "assets/sv/045-0-dousefire-sprinkler-systems-spring-valley.jpg",
+      "41.1364394,-74.0313897": "assets/sv/048-0-eagle-adjusters-spring-valley.jpg",
+      "40.62101433,-73.93605793": "assets/sv/049-0-eastern-union-brooklyn.jpg",
+      "40.1337137,-74.2268261": "assets/sv/049-1-eastern-union-howell.jpg",
+      "41.0869601,-74.0544647": "assets/sv/049-2-eastern-union-chestnut-ridge.jpg",
+      "40.6287104,-73.9880691": "assets/sv/051-0-elewitz-co-brooklyn.jpg",
+      "41.1435198,-74.03002438": "assets/sv/052-0-enercode-solutions-inc-spring-valley.jpg",
+      "41.09117034,-74.01271946": "assets/sv/056-0-ez-wiring-nanuet.jpg",
+      "41.11328914,-74.12004221": "assets/sv/057-0-fast-forward-permits-suffern.jpg",
+      "40.62632553,-73.97605252": "assets/sv/059-0-first-loans-new-york.jpg",
+      "41.11114295,-74.09405628": "assets/sv/060-0-five-star-pools-airmont.jpg",
+      "41.15007431,-74.0346907": "assets/sv/061-0-flex-plumbing-spring-valley.jpg",
+      "41.11132994,-74.09394287": "assets/sv/062-0-flowmark-plumbing-supply-airmont.jpg",
+      "41.124194,-73.94473739": "assets/sv/062-1-flowmark-plumbing-supply-clarkstown-valley.jpg",
+      "40.62790687,-73.94685928": "assets/sv/064-0-fm-home-loans-brooklyn.jpg",
+      "41.147231,-73.984814": "assets/sv/064-2-fm-home-loans-new-city.jpg",
+      "41.14213011,-74.0287996": "assets/sv/065-0-forward-commercial-coverage-new-square.jpg",
+      "41.13254702,-73.94453743": "assets/sv/068-0-fsi-five-star-interiors-spring-valley.jpg",
+      "40.9388305,-74.2353208": "assets/sv/068-1-fsi-five-star-interiors-wayne.jpg",
+      "41.08702256,-74.05427856": "assets/sv/069-0-funding-source-chestnut-ridge.jpg",
+      "41.05833413,-74.01176735": "assets/sv/070-0-glass-pro-new-york-orangetown.jpg",
+      "41.10530868,-74.03188484": "assets/sv/071-0-go-green-pest-control-spring-valley.jpg",
+      "41.10563005,-74.03188395": "assets/sv/072-0-gold-shtreimel-spring-valley.jpg",
+      "41.1657388,-74.04097977": "assets/sv/076-0-greatgate-fencing-spring-valley.jpg",
+      "41.14014356,-74.03246082": "assets/sv/079-0-gross-printing-spring-valley.jpg",
+      "41.0746211,-74.1418574": "assets/sv/080-1-handy-equip-ramsey.jpg",
+      "41.10102773,-74.04148385": "assets/sv/081-0-high-bar-fitness-chestnut-ridge.jpg",
+      "40.63493557,-73.98474527": "assets/sv/083-0-hss-commercial-kitchen-equipment-brooklyn.jpg",
+      "40.69853711,-73.95602336": "assets/sv/085-0-ig-ppc-new-york.jpg",
+      "40.69249922,-73.94116123": "assets/sv/095-0-kentco-brooklyn.jpg",
+      "41.0945516,-74.0053457": "assets/sv/095-1-kentco-nanuet.jpg",
+      "41.13428996,-74.03703803": "assets/sv/096-0-kitchenco-spring-valley.jpg",
+      "41.14088119,-74.03339026": "assets/sv/097-0-kitchenette-new-square.jpg",
+      "41.08155358,-74.05533449": "assets/sv/099-0-korn-s-torah-truck-chestnut-ridge.jpg",
+      "41.14122294,-74.03148819": "assets/sv/101-0-lease-it-new-square.jpg",
+      "40.62364307,-73.99105468": "assets/sv/102-0-lehasig-training-brooklyn.jpg",
+      "41.1113338,-74.0813404": "assets/sv/102-1-lehasig-training-monsey.jpg",
+      "40.6304964,-73.9985766": "assets/sv/104-0-lion-rock-brokerage-group-brooklyn.jpg",
+      "41.11244064,-74.04301871": "assets/sv/109-0-m-d-plumbing-and-heating-monsey.jpg",
+      "41.13888636,-74.025602": "assets/sv/111-0-mable-home-furnishings-spring-valley.jpg",
+      "41.1467245,-74.03206583": "assets/sv/112-0-mag-paving-new-city.jpg",
+      "41.13823464,-74.0258913": "assets/sv/114-0-mashmanim-new-square.jpg",
+      "41.05781146,-74.05760127": "assets/sv/115-0-master-roofing-and-siding-monsey.jpg",
+      "41.16735377,-73.93627376": "assets/sv/117-0-mbh-furniture-innovations-inc-congers.jpg",
+      "40.558031,-74.310637": "assets/sv/120-0-meridian-capital-group-iselin.jpg",
+      "41.71341303,-74.63354128": "assets/sv/122-1-mm-tires-fallsburg.jpg",
+      "41.14023666,-74.03445868": "assets/sv/124-0-monsey-trail-new-square.jpg",
+      "41.14214782,-74.02870778": "assets/sv/126-0-move-rite-new-square.jpg",
+      "40.65355457,-74.13260249": "assets/sv/128-0-ner-mitzvah-bayonne.jpg",
+      "40.6492024,-74.0142595": "assets/sv/128-1-ner-mitzvah-brooklyn.jpg",
+      "41.14183701308,-74.028781034414": "assets/sv/129-0-new-square-fish-market-new-square.jpg",
+      "40.81394352,-74.10110275": "assets/sv/130-0-norman-s-dairy-rutherford.jpg",
+      "41.1381858,-74.0298069": "assets/sv/132-0-oiz-vehadar-store-new-square.jpg",
+      "40.57082299,-74.39839732": "assets/sv/132-1-oiz-vehadar-store-south-plainfield.jpg",
+      "41.1672361,-74.0327007": "assets/sv/133-0-okg-tech-monsey.jpg",
+      "40.71035546,-73.96567186": "assets/sv/133-1-okg-tech-brooklyn.jpg",
+      "40.62344604,-73.99131433": "assets/sv/135-0-p-g-insurance-brokers-brooklyn.jpg",
+      "40.6427394,-73.99096542": "assets/sv/135-1-p-g-insurance-brokers-brooklyn.jpg",
+      "40.64065378,-73.98257125": "assets/sv/140-0-pledger-charitable-new-york.jpg",
+      "41.11170092,-74.04934434": "assets/sv/145-0-prime-security-communications-monsey.jpg",
+      "40.70287966,-73.95856469": "assets/sv/147-0-promo-spot-new-york.jpg",
+      "41.1261512,-74.1624426": "assets/sv/149-0-quality-paper-goods-hillburn.jpg",
+      "40.7566329,-73.97809285": "assets/sv/152-0-red-stone-title-agency-new-york.jpg",
+      "41.1395666,-74.034752": "assets/sv/153-0-refuah-health-spring-valley-main.jpg",
+      "41.1173743,-74.050517": "assets/sv/153-1-refuah-health-spring-valley-twin.jpg",
+      "41.1078799,-74.0279133": "assets/sv/153-3-refuah-health-nanuet-hillcrest.jpg",
+      "41.712066,-74.6285594": "assets/sv/153-4-refuah-health-south-fallsburg.jpg",
+      "41.7821223,-74.7156617": "assets/sv/153-5-refuah-health-liberty.jpg",
+      "41.11026876,-74.06443324": "assets/sv/154-0-refunds-central-spring-valley.jpg",
+      "41.13052309,-74.04031844": "assets/sv/157-0-safeside-insurance-spring-valley.jpg",
+      "41.15005577,-74.0345115": "assets/sv/158-0-scrubbish-new-hempstead.jpg",
+      "40.0923141,-74.2139959": "assets/sv/162-0-signature-elevator-maintenance-lakewood.jpg",
+      "41.137514261254,-74.029666206464": "assets/sv/164-0-skver-matzos-new-square.jpg",
+      "40.68249169,-73.97968357": "assets/sv/165-0-sofar-capital-group-location.jpg",
+      "40.78171437,-74.20483608": "assets/sv/167-0-southedge-property-group-east-orange.jpg",
+      "40.6979399,-73.95994021": "assets/sv/171-0-supreme-talent-new-york.jpg",
+      "41.116878,-74.051138": "assets/sv/173-1-taam-eden-heimishe-bakery-spring-valley.jpg",
+      "40.701557,-73.949461": "assets/sv/173-3-taam-eden-heimishe-bakery-brooklyn-williamsb.jpg",
+      "40.0539062,-74.2206305": "assets/sv/173-5-taam-eden-heimishe-bakery-lakewood.jpg",
+      "41.1500699,-74.0345508": "assets/sv/174-0-team-srb-crosscountry-mortgage-new-city.jpg",
+      "41.33955397,-74.16806025": "assets/sv/176-0-the-fiscal-group-kj-filing-kiryas-joel.jpg",
+      "41.34413865,-74.21983522": "assets/sv/177-1-the-mint-capital-blooming-grove.jpg",
+      "41.13969092,-74.03152868": "assets/sv/179-0-triple-b-coordinations-spring-valley.jpg",
+      "40.26245037,-74.26745688": "assets/sv/180-1-twinrocks-natural-spring-water-freehold.jpg",
+      "40.237638,-74.044287": "assets/sv/180-2-twinrocks-natural-spring-water-ocean-township.jpg",
+      "41.1379543,-74.02585941": "assets/sv/181-0-tzeva-painting-new-square.jpg",
+      "41.1132181,-74.1260514": "assets/sv/182-0-upscale-concrete-coating-suffern.jpg",
+      "40.70364587,-73.95776486": "assets/sv/184-0-us-asset-finders-brooklyn.jpg",
+      "41.1313849,-74.0555757": "assets/sv/185-0-value-power-washing-spring-valley.jpg",
+      "41.79370662,-74.73607353": "assets/sv/192-0-windohr-liberty.jpg",
+      "41.315073,-74.1504055": "assets/sv/194-0-world-of-appliances-spring-valley.jpg",
+      "41.1269784,-74.0419803": "assets/sv/196-0-y-t-finishings-spring-valley.jpg",
+      "41.10943588,-74.07699481": "assets/sv/198-0-zahav-decor-ramapo.jpg",
+      "41.14441326,-74.03037247": "assets/sv/200-0-zoomz-pro-new-square.jpg",
+      "41.11068,-74.06855": "assets/sv/201-0-schonfeld-jewelers-monsey.jpg"
+    };
+    function kdSvPreHtml(loc) {
+      const img = KD_SV_IMGS[loc.lat + "," + loc.lng];
+      const src = `https://maps.google.com/maps?q=&layer=c&cbll=${loc.lat},${loc.lng}&cbp=11,0,0,0,0&output=svembed`;
+      return `<div class="kd-sv kd-sv-pre"><div class="kd-sv-stage"><img class="kd-sv-img" src="${img}" alt="Street View of ${escHtml(loc.address || "")}" /><iframe class="kd-sv-frame" src="${src}" title="Street View of ${escHtml(loc.address || "")}" referrerpolicy="no-referrer-when-downgrade" onload="kdSvFrameLoaded(this)" onerror="kdSvFrameFailed(this)"></iframe><div class="kd-sv-spinwrap"><span class="kd-sv-spinbadge"><span class="kd-gspin"></span></span></div></div><div class="kd-sv-cap">From Google Maps Street View</div></div>`;
+    }
+    /* Real embed loaded: short settle so its tiles paint, then crossfade image -> iframe and drop the spinner. */
+    function kdSvFrameLoaded(frame) {
+      const wrap = frame.closest(".kd-sv-pre");
+      if (!wrap || wrap.classList.contains("kd-sv-done") || wrap.classList.contains("kd-sv-stuck")) return;
+      setTimeout(() => { wrap.classList.add("kd-sv-done"); }, 800);
+    }
+    /* Embed errored/blocked: keep the saved capture as the final state, never a broken box. */
+    function kdSvFrameFailed(frame) {
+      const wrap = frame.closest(".kd-sv-pre");
+      if (!wrap) return;
+      wrap.classList.add("kd-sv-stuck");
+      frame.remove();
+    }
+    let kdSvArmTimers = [];
+    function kdArmSvTimeouts() {
+      kdSvArmTimers.forEach(clearTimeout);
+      kdSvArmTimers = [];
+      document.querySelectorAll("#kd-card-slot .kd-sv-pre").forEach(wrap => {
+        kdSvArmTimers.push(setTimeout(() => {
+          if (!wrap.classList.contains("kd-sv-done")) {
+            wrap.classList.add("kd-sv-stuck");
+            const f = wrap.querySelector("iframe");
+            if (f) f.remove();
+          }
+        }, 20000));
+      });
+    }
     function kdSvEmbedHtml(loc) {
       const src = `https://maps.google.com/maps?q=&layer=c&cbll=${loc.lat},${loc.lng}&cbp=11,0,0,0,0&output=svembed`;
       return `<div class="kd-sv"><iframe src="${src}" loading="lazy" title="Street View of ${escHtml(loc.address || "")}" referrerpolicy="no-referrer-when-downgrade"></iframe><div class="kd-sv-cap">From Google Maps Street View</div></div>`;
@@ -3962,6 +4123,7 @@
       return `<div class="kd-photos">${photos.map(src => `<img src="${src}" alt="" loading="lazy" />`).join("")}</div>`;
     }
     function kdSvPendingHtml(loc) {
+      if (KD_SV_IMGS[loc.lat + "," + loc.lng]) return kdSvPreHtml(loc);
       return `<div class="kd-sv kd-sv-pending" data-lat="${loc.lat}" data-lng="${loc.lng}" data-addr="${escHtml(loc.address || "")}"><div class="kd-skel skel-sv"></div></div>`;
     }
     function kdLocMediaHtml(loc, deferSv) {
@@ -4178,6 +4340,7 @@
         kdDetailTimer = null;
         slot.innerHTML = kdDetailCardHtml(b, true);
         kdCarouselInit();
+        kdArmSvTimeouts();
         const card = slot.querySelector(".kd-card");
         if (card) card.classList.add("kd-fade-in");
       }, 500);
