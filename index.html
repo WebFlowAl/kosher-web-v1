@@ -3921,6 +3921,7 @@
       renderTrades();
       renderDirectory();
       runSplash();
+      try { if (new URLSearchParams(location.search).get("go") === "housing") navigateTo("housing"); } catch (e) {}
     });
   </script>
 
