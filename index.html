@@ -4090,7 +4090,19 @@
     function kdSvFrameLoaded(frame) {
       const wrap = frame.closest(".kd-sv-pre");
       if (!wrap || wrap.classList.contains("kd-sv-done") || wrap.classList.contains("kd-sv-stuck")) return;
-      setTimeout(() => { wrap.classList.add("kd-sv-done"); }, 800);
+      // Only crossfade when the embed app is genuinely alive: a blocked or
+      // failed embed can still fire "load" (with an error page), but the real
+      // Google embed always creates child frames. If it never comes alive,
+      // the saved image stays (the 20s fallback retires the spinner).
+      let tries = 0;
+      const attempt = () => {
+        if (wrap.classList.contains("kd-sv-done") || wrap.classList.contains("kd-sv-stuck")) return;
+        let frames = 0;
+        try { frames = frame.contentWindow ? frame.contentWindow.length : 0; } catch (e) { frames = 0; }
+        if (frames > 0) { wrap.classList.add("kd-sv-done"); return; }
+        if (++tries < 4) setTimeout(attempt, 1200);
+      };
+      setTimeout(attempt, 800);
     }
     /* Embed errored/blocked: keep the saved capture as the final state, never a broken box. */
     function kdSvFrameFailed(frame) {
