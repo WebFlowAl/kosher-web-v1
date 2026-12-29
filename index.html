@@ -1631,7 +1631,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <path d="M21 21l-4.3-4.3"></path>
             </svg>
-            <span class="text-[15px] text-slate-400 flex-1 truncate">Search all local services, stores &amp; brokers...</span>
+            <span id="home-search-label" class="text-[15px] text-slate-400 flex-1 truncate ph-label">Search businesses</span>
           </button>
           <p class="text-[12px] text-slate-500 font-medium">Tap to explore • Over 340 verified local providers</p>
         </div>
@@ -2068,11 +2068,17 @@
   <!-- =========================================================================
        5. FULL-SCREEN AUTO-FOCUSED SEARCH OVERLAY
        ========================================================================= -->
+  <style>
+    #search-input::placeholder { transition: opacity .3s ease; }
+    #search-input.ph-fade::placeholder { opacity: 0; }
+    .ph-label { transition: opacity .3s ease; }
+    .ph-label.ph-fade { opacity: 0; }
+  </style>
   <div id="search-overlay" class="fixed inset-0 z-50 hidden flex-col bg-white p-4 sm:p-6">
     <div class="w-full max-w-2xl mx-auto space-y-5 flex flex-col max-h-full">
       <div class="flex items-center gap-3 h-[54px] px-5 g-search-pill">
         <svg class="text-slate-600 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="search-input" type="text" placeholder="Search cars, baby gear, housing, Sameach services..." class="w-full bg-transparent text-[15.5px] text-slate-900 placeholder-slate-400 focus:outline-none" autofocus />
+        <input id="search-input" type="text" placeholder="Search businesses" class="w-full bg-transparent text-[15.5px] text-slate-900 placeholder-slate-400 focus:outline-none" autofocus />
         <button onclick="clearSearch()" class="text-[12px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Clear</button>
         <button onclick="closeSearch()" class="bare-icon shrink-0" aria-label="Close Search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
@@ -4288,8 +4294,50 @@
     }
 
     function runSearch() {
-      const q = searchInput.value.trim().toLowerCase();
-      const hits = getSearchIndex().filter(i => !q || i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q) || i.cat.toLowerCase().includes(q));
+      const q = searchInput.value.trim().toLowerCase().replace(/\s+/g, " ");
+      // De-duplicate identical entities so the same card never appears twice
+      const seen = new Set();
+      const pool = getSearchIndex().filter(i => {
+        const k = (i.title + "|" + i.cat + "|" + i.sub).toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+      let hits = pool;
+      if (q) {
+        // Small synonym map so brand/generic baby-care terms reach the baby section
+        const SYN = { pampers: "baby", diaper: "baby", diapers: "baby" };
+        const words = q.split(" ").map(w => ({ w, terms: SYN[w] ? [w, SYN[w]] : [w] }));
+        const scored = [];
+        pool.forEach((entry, order) => {
+          const title = entry.title.toLowerCase();
+          const meta = (entry.cat + " " + entry.sub).toLowerCase();
+          const all = title + " " + meta;
+          const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
+          let matched = 0, titleWordHits = 0;
+          words.forEach(({ terms }) => {
+            if (terms.some(t => all.includes(t))) matched++;
+            if (titleWords.some(tw => terms.some(t => tw.startsWith(t)))) titleWordHits++;
+          });
+          if (!matched) return;
+          let tier;
+          if (title === q) tier = 100;                                   // exact name
+          else if (title.startsWith(q)) tier = 95;                       // name prefix
+          else if (title.includes(q)) tier = 90;                         // phrase in name
+          else if (titleWordHits === words.length) tier = 80;            // every word in the name
+          else if (titleWordHits > 0) tier = 70;                         // some words in the name
+          else if (matched === words.length && words.some(({ terms }) => terms.some(t => meta.includes(t)))) tier = 60; // category / town / other fields
+          else if (matched === words.length) tier = 45;                  // all words, substring-only
+          else tier = 30;                                                // partial / substring noise, last
+          scored.push({ entry, order, tier, matched });
+        });
+        // AND-ish: when anything matches every query word, show only those;
+        // otherwise fall back to the entries matching the most words.
+        const full = scored.filter(s => s.matched === words.length);
+        const use = (words.length > 1 && full.length) ? full : scored;
+        use.sort((a, b) => (b.matched - a.matched) || (b.tier - a.tier) || (a.order - b.order));
+        hits = use.map(s => s.entry);
+      }
       document.getElementById("search-results").innerHTML = hits.map(h => `
         <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); ${h.act ? h.act : `navigateTo('${h.nav}')`}">
           <p class="text-[11px] font-semibold text-blue-600">${h.cat}</p>
@@ -4315,6 +4363,27 @@
       searchInput.focus();
     };
     searchInput.addEventListener("input", runSearch);
+
+    // Rotating search placeholder — cycles every 2s with a soft fade.
+    // Pauses while the field has text; never touches anything the user typed.
+    const phPhrases = ["Search businesses", "Search websites", "Search products"];
+    const phLabel = document.getElementById("home-search-label");
+    let phIdx = 0, phBusy = false;
+    setInterval(() => {
+      if (phBusy) return;
+      phBusy = true;
+      const rotateInput = !searchInput.value;
+      if (rotateInput) searchInput.classList.add("ph-fade");
+      if (phLabel) phLabel.classList.add("ph-fade");
+      setTimeout(() => {
+        phIdx = (phIdx + 1) % phPhrases.length;
+        if (rotateInput && !searchInput.value) searchInput.placeholder = phPhrases[phIdx];
+        if (phLabel) phLabel.textContent = phPhrases[phIdx];
+        searchInput.classList.remove("ph-fade");
+        if (phLabel) phLabel.classList.remove("ph-fade");
+        phBusy = false;
+      }, 320);
+    }, 2000);
     document.getElementById("btn-search-open").addEventListener("click", openSearch);
     document.getElementById("btn-bell-open").addEventListener("click", () => showToast("All caught up — no new alerts"));
 
