@@ -1567,6 +1567,9 @@
     }, 560));
   }
   ov.addEventListener('pointerdown', dismiss);
+  // Auto-advance hook for the opening sequencer: runs the very same
+  // dismissal, but only if the visitor has not already tapped.
+  window.__kwIntroAutoDismiss = function () { if (!started) dismiss(); };
 })();
 </script>
 <script>
@@ -1603,6 +1606,14 @@
       var grad = document.getElementById('kwiGrad');
       if (grad) grad.style.display = 'none';
     }, 460);
+    // Auto-advance: once the full picture has been shown for ~1.4s
+    // (0.4s crossfade + 1.4s on screen), run the same dismissal on its
+    // own, so a visitor who never taps still reaches the site. A tap at
+    // any moment starts the dismissal immediately, exactly as before.
+    setTimeout(function () {
+      if (done) return;
+      if (window.__kwIntroAutoDismiss) window.__kwIntroAutoDismiss();
+    }, 1800);
   }
   function maybeFull() {
     if (done || fullShown || !compReady) return;
