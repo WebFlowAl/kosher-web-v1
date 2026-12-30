@@ -1215,9 +1215,20 @@
     grid.appendChild(card);
   }
 
+  /* ---------- live search (Cloudflare Worker) ----------
+     Terms outside the checked set are searched live through the Worker.
+     The checked terms stay instant, and they remain the fallback: if the
+     live call fails, times out or finds nothing, the honest try-card with
+     the checked terms is shown — never a fake result. */
+  var FS_WORKER = "https://kosherweb-fastsearch.kosherweb305.workers.dev";
+  var liveSeq = 0;
+  var liveAbort = null;
+
   function runSearch(q){
     lastQuery = q;
     searchTimers.forEach(clearTimeout); searchTimers = [];
+    liveSeq++;
+    if(liveAbort){ try{ liveAbort.abort(); }catch(e){} liveAbort = null; }
     $("emptyHint").classList.add("hidden");
     $("resultsHead").classList.add("show");
     parseQueryExtras(q);
@@ -1226,41 +1237,49 @@
     if(!dc) activeColor = "";
     var catKey = resolveQuery(q);
     lastCat = catKey;
-    var grid = $("resultsGrid");
+    var effColor = dc || activeColor;
     if(!catKey){
-      $("resultsTitle").textContent = "Results for “" + q + "”";
-      grid.classList.remove("show");
-      showTryCard();
+      $("resultsTitle").textContent = "Results for \u201c" + q + "\u201d";
+      runLiveSearch(q, effColor);
       return;
     }
-    var effColor = dc || activeColor;
     var pool = applyFilters(REAL_DATA[catKey], effColor);
     var label = catKey === "wrist watch" ? "watch" : catKey;
-    $("resultsTitle").textContent = "Results for “" + q + "”" + (q.toLowerCase().indexOf(label) === -1 ? " (" + label + ")" : "");
-    if(!pool.length){
-      grid.classList.remove("show");
-      showMessageCard("No checked results match those filters for “" + q + "”. Clear a filter or tap Skip to see everything checked on Dec 29, 2026.");
-      return;
-    }
+    $("resultsTitle").textContent = "Results for \u201c" + q + "\u201d" + (q.toLowerCase().indexOf(label) === -1 ? " (" + label + ")" : "");
+    renderPicks(pool, catKey, effColor);
+  }
+
+  function showLoadingCards(grid){
     grid.classList.add("show");
     grid.innerHTML = "";
-    var picks = pickBoxes(pool);
     var cards = [];
     BOX_META.forEach(function(meta, i){
       var card = document.createElement("article"); card.className = "card";
       card.innerHTML =
         '<div class="card-top"><div><div class="box-badge"></div><div class="store-name"></div><div class="store-origin"></div></div>' +
-        '<span class="status-pill">Searching…</span></div>' +
+        '<span class="status-pill">Searching\u2026</span></div>' +
         '<div class="loading-box"><div class="count-ring"><span class="count-num">2</span></div>' +
         '<div class="l-title"></div><div class="l-sub"></div><div class="skeleton"></div></div>' +
         '<div class="result-body hidden"></div>';
       card.querySelector(".box-badge").textContent = meta.label;
-      card.querySelector(".store-name").textContent = "Checking stores…";
+      card.querySelector(".store-name").textContent = "Checking stores\u2026";
       card.querySelector(".l-title").textContent = meta.loading;
       card.querySelector(".l-sub").textContent = meta.sub;
       grid.appendChild(card);
       cards.push(card);
     });
+    return cards;
+  }
+
+  function renderPicks(pool, catKey, effColor){
+    var grid = $("resultsGrid");
+    if(!pool.length){
+      grid.classList.remove("show");
+      showMessageCard("No checked results match those filters for \u201c" + lastQuery + "\u201d. Clear a filter or tap Skip to see everything checked on Dec 29, 2026.");
+      return;
+    }
+    var picks = pickBoxes(pool);
+    var cards = showLoadingCards(grid);
     /* countdown 2 -> 1 -> results */
     searchTimers.push(setTimeout(function(){
       cards.forEach(function(c){ var n = c.querySelector(".count-num"); if(n) n.textContent = "1"; });
@@ -1269,13 +1288,64 @@
       cards.forEach(function(card, i){ fillCard(card, picks[i], catKey, effColor); });
     }, 2000));
   }
+
+  function runLiveSearch(q, effColor){
+    var grid = $("resultsGrid");
+    var cards = showLoadingCards(grid);
+    searchTimers.push(setTimeout(function(){
+      cards.forEach(function(c){ var n = c.querySelector(".count-num"); if(n) n.textContent = "1"; });
+    }, 1000));
+    var seq = liveSeq;
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    liveAbort = ctrl;
+    var killTimer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 45000);
+    var params = new URLSearchParams();
+    params.set("q", q);
+    if(effColor) params.set("color", effColor);
+    if(activeSize) params.set("size", activeSize);
+    var caps = [];
+    if(queryCap > 0) caps.push(queryCap);
+    if(filters.priceCap > 0) caps.push(filters.priceCap);
+    if(caps.length) params.set("maxPrice", String(Math.min.apply(null, caps)));
+    if(filters.brand) params.set("brand", filters.brand);
+    var chips = activeFilters();
+    if(filters.inStock || chips.indexOf("instock") !== -1) params.set("inStock", "1");
+    if(filters.kosher || chips.indexOf("kosher") !== -1) params.set("kosher", "1");
+    if(filters.pickup || chips.indexOf("pickup") !== -1) params.set("pickup", "1");
+    if(chips.indexOf("sameday") !== -1) params.set("sameday", "1");
+    fetch(FS_WORKER + "/api/fs/search?" + params.toString(), ctrl ? { signal: ctrl.signal } : {})
+      .then(function(res){ if(!res.ok) throw new Error("fs " + res.status); return res.json(); })
+      .then(function(data){
+        clearTimeout(killTimer);
+        if(seq !== liveSeq) return;
+        if(!data || !data.ok || !Array.isArray(data.results) || !data.results.length){ showTryCard(); return; }
+        var pool = applyFilters(data.results, effColor);
+        if(!pool.length){
+          grid.classList.remove("show");
+          showMessageCard("No live results match those filters for \u201c" + q + "\u201d. Clear a filter or tap Skip to see everything.");
+          return;
+        }
+        var picks = pickBoxes(pool);
+        cards.forEach(function(card, i){
+          var pick = picks[i];
+          if(pick && pick.item) pick.item.live = true;
+          fillCard(card, pick, null, effColor);
+        });
+      })
+      .catch(function(){
+        clearTimeout(killTimer);
+        if(seq !== liveSeq) return;
+        showTryCard();
+      });
+  }
+
   function fillCard(card, pick, catKey, effColor){
     var it = pick.item;
     if(!it) return;
     card.querySelector(".store-name").textContent = it.s;
     card.querySelector(".store-origin").textContent = originLabel(it);
     var pill = card.querySelector(".status-pill");
-    pill.textContent = "Checked Dec 29"; pill.classList.add("ok");
+    pill.textContent = it.live ? "Live \u00b7 Checked now" : "Checked Dec 29"; pill.classList.add("ok");
     var body = card.querySelector(".result-body");
     var loading = card.querySelector(".loading-box");
     if(loading) loading.remove();
@@ -1424,7 +1494,7 @@
     }
     rows.appendChild(totalRow);
     if(pick && pick.badge) rows.appendChild(detailRow("Why this box", pick.badge));
-    rows.appendChild(detailRow("Prices checked", "Dec 29, 2026"));
+    rows.appendChild(detailRow("Prices checked", it.live ? "Just now \u2014 live search" : "Dec 29, 2026"));
     var link = $("dStoreLink");
     if(it.l){ link.href = it.l; link.style.display = ""; } else { link.style.display = "none"; }
     syncDetailSaveBtn();
