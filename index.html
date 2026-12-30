@@ -2594,6 +2594,9 @@
           </button>
         </div>
         <div class="kwb-tb-right">
+          <button type="button" class="kwb-tbtn kwb-hidden" id="kwbExtBtn" aria-label="Open in your browser" title="Open in your browser">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L11 13"/><path d="M20 14v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6a1.5 1.5 0 0 1 1.5-1.5H10"/></svg>
+          </button>
           <button type="button" class="kwb-tbtn" id="kwbAiBtn" aria-label="Kosher Chat — AI assistant">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.6 4.9 2.5 7 8.2 8.2C14.5 11.4 12.6 13.5 12 18.4c-.6-4.9-2.5-7-8.2-8.2C9.5 9 11.4 6.9 12 2z"/><path d="M18.6 14.6c.25 2.05 1.05 2.95 3.45 3.45-2.4.5-3.2 1.4-3.45 3.45-.25-2.05-1.05-2.95-3.45-3.45 2.4-.5 3.2-1.4 3.45-3.45z" opacity="0.65"/></svg>
           </button>
@@ -4289,13 +4292,25 @@
       return DIR_TILE_COLORS[h % DIR_TILE_COLORS.length];
     }
 
+    /* Directory website actions open the business's own site inside the
+       KosherWeb Browser — the visitor stays on kosherweb.app instead of
+       being handed off to the device browser. */
+    window.openDirWebsite = function (evt, num) {
+      if (evt) { evt.preventDefault(); evt.stopPropagation(); }
+      const b = dirByNum[num];
+      if (!b || !b.website) return false;
+      if (window.kwbOpenDirectorySite) window.kwbOpenDirectorySite(b.website, b.n);
+      else window.open(b.website, "_blank", "noopener");
+      return false;
+    };
+
     function dirRow(b) {
       const tile = b.logo
         ? `<div class="dir-tile dir-tile-logo${b.dark ? " dir-tile-dark" : ""}"><img src="${b.logo}" alt="${escHtml(b.n)}" loading="lazy"${b.logo.endsWith(".svg") ? ' class="logo-svg"' : ""} /></div>`
         : `<div class="dir-tile" style="background: ${dirColor(b.n)}">${dirInitials(b.n)}</div>`;
       const sub = b.t ? `${escHtml(b.c)} \u2022 ${escHtml(b.t)}` : escHtml(b.c);
       const slot = b.website
-        ? `<a class="dir-slot dir-slot-web" href="${escHtml(b.website)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Website \u2197</a>`
+        ? `<a class="dir-slot dir-slot-web" href="${escHtml(b.website)}" onclick="return openDirWebsite(event, ${b.num})">Website \u2197</a>`
         : `<span class="dir-slot dir-slot-det">Details \u2192</span>`;
       const q = escHtml((b.n + " " + b.c + " " + (b.t || "")).toLowerCase());
       return `<div class="dir-row" data-q="${q}" onclick="openDirDetail(${b.num})">
@@ -4622,7 +4637,7 @@
               <div class="kd-verified">${KD_ICON_CHECK} Verified Local Business</div>
             </div>
           </div>
-          ${b.website ? `<a class="dir-slot dir-slot-web" href="${escHtml(b.website)}" target="_blank" rel="noopener">Website \u2197</a>` : ""}
+          ${b.website ? `<a class="dir-slot dir-slot-web" href="${escHtml(b.website)}" onclick="return openDirWebsite(event, ${b.num})">Website \u2197</a>` : ""}
         </div>
         ${kdGalleryHtml(b)}
         ${body}
@@ -5229,6 +5244,13 @@
         "chase.com",
         "schonfeldjewelers.com"
       ];
+      // Hosts approved for THIS SESSION only because they belong to a
+      // business listed in the Business Directory and were opened from
+      // that listing (owner rule: a listed business's own website is
+      // approved by its listing). In-memory only, never persisted, and
+      // a host lands here ONLY through the directory entry point
+      // (window.kwbOpenDirectorySite) — never from a typed address.
+      const dirSessionHosts = new Set();
       // Hosts that refuse to be framed by ANY site (X-Frame-Options /
       // CSP frame-ancestors). They get the in-tab "opens in its own app"
       // card instead of a silent white frame.
@@ -5296,10 +5318,11 @@
       let closedTabs = [];
       let savedBodyOverflow = null;
       let loadTimer = null;
+      let pendingDirLoad = null;
 
       const $ = id => document.getElementById(id);
       const els = {};
-      ["kwbTabs", "kwbNewTabBtn", "kwbBackBtn", "kwbFwdBtn", "kwbReloadBtn", "kwbAiBtn", "kwbShareBtn",
+      ["kwbTabs", "kwbNewTabBtn", "kwbBackBtn", "kwbFwdBtn", "kwbReloadBtn", "kwbExtBtn", "kwbAiBtn", "kwbShareBtn",
        "kwbCounterBtn", "kwbMenuBtn", "kwbMenu", "kwbContent", "kwbStart", "kwbFrame", "kwbBlocked", "kwbPanel",
        "kwbTabGrid", "kwbLoading", "kwbSearchForm", "kwbSearchInput", "kwbMicBtn", "kwbAiModeBtn",
        "kwbIncognitoBtn", "kwbCustomizeBtn", "kwbProfileBtn", "kwbProfilePop", "kwbFreq",
@@ -5326,9 +5349,28 @@
         if (!u.hostname || u.hostname.indexOf(".") === -1) return null;
         return u;
       }
+      // Directory listings carry some http:// addresses; the browser
+      // only loads https, so a directory-opened site is upgraded to
+      // https for the in-browser load. The original listed address is
+      // kept on the tab for the "Open in your browser" fallback.
+      function dirNormalizeUrl(raw) {
+        if (raw == null) return null;
+        let s = String(raw).trim();
+        if (!s) return null;
+        if (/^http:\/\//i.test(s)) s = "https://" + s.slice(7);
+        else if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+        else if (!/^https:\/\//i.test(s)) return null;
+        let u;
+        try { u = new URL(s); } catch (e) { return null; }
+        if (u.protocol !== "https:") return null;
+        if (!u.hostname || u.hostname.indexOf(".") === -1) return null;
+        return u;
+      }
       function isApprovedHost(host) {
         host = String(host || "").toLowerCase();
-        return APPROVED_DOMAINS.some(d => host === d || host.endsWith("." + d));
+        if (APPROVED_DOMAINS.some(d => host === d || host.endsWith("." + d))) return true;
+        for (const d of dirSessionHosts) { if (host === d || host.endsWith("." + d)) return true; }
+        return false;
       }
       // THE gatekeeper: every typed URL, frequent site, shortcut and panel
       // link passes through here. Unapproved = hard block, no load, no tab,
@@ -5346,7 +5388,8 @@
         const t = {
           id: ++tabSeq, priv: !!priv, state: "start",
           title: priv ? "Private Tab" : "New Tab",
-          hist: [], hi: -1, blocked: null
+          hist: [], hi: -1, blocked: null,
+          dirSite: false, dirUrl: null, dirRawUrl: null, dirName: ""
         };
         tabs.push(t);
         activeTabId = t.id;
@@ -5390,6 +5433,17 @@
         const host = new URL(url).hostname;
         t.title = KNOWN_TITLES[host] || host.replace(/^www\./, "");
         t.blocked = null;
+        // A fresh load clears any previous directory-page marking,
+        // unless this very load is the directory-opened site applied
+        // by window.kwbOpenDirectorySite.
+        t.dirSite = false; t.dirUrl = null; t.dirRawUrl = null; t.dirName = "";
+        if (pendingDirLoad && pendingDirLoad.url === url) {
+          t.dirSite = true;
+          t.dirUrl = pendingDirLoad.url;
+          t.dirRawUrl = pendingDirLoad.rawUrl;
+          t.dirName = pendingDirLoad.name || "";
+          if (t.dirName) t.title = t.dirName;
+        }
         hidePanel(); hideTabGrid();
         if (!t.priv) {
           historyLog.unshift({ url: url, title: t.title, ts: Date.now() });
@@ -5397,7 +5451,7 @@
           lsSet("kwb-history", historyLog);
         }
         if (frameBlockedHost(host)) {
-          t.state = "embedblocked";
+          t.state = t.dirSite ? "dirblocked" : "embedblocked";
           renderContent();
           renderTabs(); renderToolbar();
           return;
@@ -5411,24 +5465,34 @@
         const f = els.kwbFrame;
         els.kwbLoading.classList.remove("kwb-hidden");
         if (loadTimer) clearTimeout(loadTimer);
+        // Directory-opened sites get a shorter watchdog (4s): a business
+        // site that refuses to be framed lands on the honest notice card
+        // instead of sitting on a silent blank frame.
+        const t0 = activeTab();
+        const dirWatch = !!(t0 && t0.dirSite && t0.dirUrl === url);
         loadTimer = setTimeout(() => {
-          // No load event in 9s — treat as a frame that refused to show.
+          // No load event in time — treat as a frame that refused to show.
           const t = activeTab();
           if (t && t.state === "page" && currentUrl(t) === url) {
-            t.state = "embedblocked";
+            t.state = dirWatch && t.dirSite ? "dirblocked" : "embedblocked";
             els.kwbLoading.classList.add("kwb-hidden");
             renderContent();
           }
-        }, 9000);
+        }, dirWatch ? 4000 : 9000);
         f.src = url;
       }
       function goBack() {
         const t = activeTab(); if (!t) return;
         hidePanel(); hideTabGrid();
-        if (t.state === "blocked" || t.state === "embedblocked") {
+        if (t.state === "blocked" || t.state === "embedblocked" || t.state === "dirblocked") {
           // Blocked cards never entered history — step back to the page
           // under them, or to the start page when there is none.
-          if (t.hi >= 0) { t.state = frameBlockedHost(new URL(t.hist[t.hi]).hostname) ? "embedblocked" : "page"; if (t.state === "page") startFrameLoad(t.hist[t.hi]); }
+          if (t.hi >= 0) {
+            const backUrl = t.hist[t.hi];
+            t.dirSite = !!(t.dirUrl && backUrl === t.dirUrl);
+            t.state = frameBlockedHost(new URL(backUrl).hostname) ? (t.dirSite ? "dirblocked" : "embedblocked") : "page";
+            if (t.state === "page") startFrameLoad(backUrl);
+          }
           else t.state = "start";
           t.blocked = null;
           renderAll();
@@ -5450,7 +5514,9 @@
         const host = new URL(url).hostname;
         t.title = KNOWN_TITLES[host] || host.replace(/^www\./, "");
         t.blocked = null;
-        if (frameBlockedHost(host)) { t.state = "embedblocked"; renderAll(); return; }
+        t.dirSite = !!(t.dirUrl && url === t.dirUrl);
+        if (t.dirSite && t.dirName) t.title = t.dirName;
+        if (frameBlockedHost(host)) { t.state = t.dirSite ? "dirblocked" : "embedblocked"; renderAll(); return; }
         t.state = "page";
         renderContent();
         startFrameLoad(url);
@@ -5522,6 +5588,26 @@
         const back = $("kwbBlockedBack2");
         if (back) back.addEventListener("click", goBack);
       }
+      // Directory-opened site that refused to be framed (or never
+      // loaded): honest notice + a real way out, never a silent blank.
+      function renderDirBlocked() {
+        const t = activeTab();
+        const url = t ? (t.dirRawUrl || currentUrl(t)) : null;
+        let host = "";
+        try { host = new URL(t && t.dirUrl ? t.dirUrl : url).hostname; } catch (e) {}
+        els.kwbBlocked.innerHTML =
+          '<div class="kwb-blocked-card neutral"><div class="kwb-bicon">' + externalSvg() + "</div>" +
+          "<h3>This website doesn't allow being shown inside another website.</h3>" +
+          "<p>You can open it in your own browser instead.</p>" +
+          (host ? '<p class="kwb-bhost">' + esc(host) + "</p>" : "") +
+          '<div class="kwb-bbtns">' +
+          '<button type="button" class="kwb-bbtn primary" id="kwbDirOpenExt">Open in your browser</button>' +
+          '<button type="button" class="kwb-bbtn" id="kwbDirBlockedBack">Back</button></div></div>';
+        const ext = $("kwbDirOpenExt");
+        if (ext) ext.addEventListener("click", () => { if (url) window.open(url, "_blank", "noopener"); });
+        const back = $("kwbDirBlockedBack");
+        if (back) back.addEventListener("click", goBack);
+      }
       function shieldSvg() {
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>';
       }
@@ -5551,20 +5637,26 @@
       }
       function renderToolbar() {
         const t = activeTab();
-        const canBack = !!t && (t.hi > 0 || (t.hi === 0 && t.state !== "start") || t.state === "blocked" || t.state === "embedblocked");
+        const canBack = !!t && (t.hi > 0 || (t.hi === 0 && t.state !== "start") || t.state === "blocked" || t.state === "embedblocked" || t.state === "dirblocked");
         const canFwd = !!t && t.state !== "blocked" && t.hi < t.hist.length - 1;
         els.kwbBackBtn.disabled = !canBack;
         els.kwbFwdBtn.disabled = !canFwd;
+        // "Open in your browser" stays visible whenever a
+        // directory-opened site is on screen (page or notice card), so
+        // a silently-blank frame is never a dead end.
+        const showExt = !!t && !!t.dirSite && (t.state === "page" || t.state === "dirblocked");
+        els.kwbExtBtn.classList.toggle("kwb-hidden", !showExt);
       }
       function renderContent() {
         const t = activeTab();
         const showStart = !!t && t.state === "start";
         els.kwbStart.classList.toggle("kwb-hidden", !showStart);
         els.kwbFrame.classList.toggle("kwb-hidden", !(t && t.state === "page"));
-        const showBlocked = !!t && (t.state === "blocked" || t.state === "embedblocked");
+        const showBlocked = !!t && (t.state === "blocked" || t.state === "embedblocked" || t.state === "dirblocked");
         els.kwbBlocked.classList.toggle("kwb-hidden", !showBlocked);
         if (t && t.state === "blocked") renderBlocked();
         if (t && t.state === "embedblocked") renderEmbedBlocked();
+        if (t && t.state === "dirblocked") renderDirBlocked();
         els.kwbPrivateNote.classList.toggle("show", showStart && !!t.priv);
         if (!t || t.state !== "page") els.kwbLoading.classList.add("kwb-hidden");
       }
@@ -5777,6 +5869,23 @@
       };
       window.kwbOpenBrowser = openBrowser;
       window.kwbCloseBrowser = exitBrowser;
+      // Directory entry point: a business's own website, tapped from its
+      // Directory listing, opens HERE inside the portal so the visitor
+      // stays on kosherweb.app. The host joins the session's approved
+      // set (dirSessionHosts) and the tab is marked directory-opened,
+      // so a frame refusal lands on the honest notice card with an
+      // "Open in your browser" way out.
+      window.kwbOpenDirectorySite = function (rawUrl, name) {
+        openBrowser();
+        const t = activeTab();
+        if (!t) return;
+        const u = dirNormalizeUrl(rawUrl);
+        if (!u) { showBlockedCard(rawUrl, null, "invalid"); return; }
+        dirSessionHosts.add(u.hostname.toLowerCase());
+        pendingDirLoad = { url: u.href, rawUrl: String(rawUrl), name: name || "" };
+        loadUrl(u.href, true);
+        pendingDirLoad = null;
+      };
 
       // ---------- menu / profile ----------
       function closeMenu() { els.kwbMenu.classList.remove("open"); els.kwbProfilePop.classList.remove("open"); }
@@ -5811,6 +5920,12 @@
       els.kwbBackBtn.addEventListener("click", goBack);
       els.kwbFwdBtn.addEventListener("click", goForward);
       els.kwbReloadBtn.addEventListener("click", reloadTab);
+      els.kwbExtBtn.addEventListener("click", () => {
+        const t = activeTab();
+        if (!t) return;
+        const url = currentUrl(t) || t.dirRawUrl;
+        if (url) window.open(url, "_blank", "noopener");
+      });
       els.kwbCounterBtn.addEventListener("click", openTabGrid);
       els.kwbAiBtn.addEventListener("click", exitToChat);
       els.kwbAiModeBtn.addEventListener("click", exitToChat);
@@ -5921,9 +6036,24 @@
           const doc = els.kwbFrame.contentDocument;
           if (doc && doc.title) { t.title = doc.title; renderTabs(); }
           if (doc && doc.URL === "about:blank") {
-            t.state = "embedblocked"; renderContent();
+            t.state = t.dirSite ? "dirblocked" : "embedblocked"; renderContent();
+          } else if (doc && t.dirSite && doc.URL.indexOf("chrome-error:") === 0) {
+            // The navigation itself failed (unreachable host, refused
+            // connection): a directory-opened site lands on the notice
+            // card instead of the browser's raw error page.
+            t.state = "dirblocked"; renderContent();
           }
         } catch (e) { /* cross-origin: title stays host-based */ }
+      });
+
+      els.kwbFrame.addEventListener("error", () => {
+        const t = activeTab();
+        if (t && t.dirSite && t.state === "page") {
+          if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+          els.kwbLoading.classList.add("kwb-hidden");
+          t.state = "dirblocked";
+          renderContent();
+        }
       });
 
       // First render (browser starts with one fresh tab ready).
