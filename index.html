@@ -4,45 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>KosherWeb — New Square, NY 10977</title>
-  <!-- Instant word loader (owner 2026-12-29): the first paint is never a blank
-       black/white screen. Critical CSS only - zero external dependencies. -->
+  <!-- Instant gradient (owner 2026-12-30): the first paint is the photo's own
+       palette - sky blue at the top to snow white at the bottom - so the
+       screen is never a blank black/white frame. Critical CSS only. -->
   <style id="kw-boot-css">
-    html { background: #FFFFFF; }
-    /* Legacy white splash can never flash - the word loader replaces it. */
+    html { background: #DCE9F5; }
+    /* Legacy white splash can never flash - the intro gradient replaces it. */
     #splash-screen { display: none !important; }
-    #kwWordLoader {
-      position: fixed; inset: 0; z-index: 100001;
-      background: #FFFFFF;
-      display: flex; align-items: center; justify-content: center;
-      transition: opacity .22s ease;
+    #kwEntryIntro {
+      position: fixed; inset: 0; z-index: 100000; overflow: hidden;
+      background: linear-gradient(180deg, #2E6FB4 0%, #4B93D6 22%, #8FC0EA 40%, #C9DCEC 55%, #E8F0F7 75%, #F7FAFD 100%);
     }
-    #kwWordLoader.kw-done { opacity: 0; pointer-events: none; }
-    #kwWordLoader .kw-word {
-      font-family: "Arial Rounded MT Bold", "Helvetica Rounded", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      font-weight: 800;
-      font-size: clamp(38px, 11vw, 76px);
-      letter-spacing: .01em;
-      line-height: 1;
-      white-space: nowrap;
-    }
-    #kwWordLoader .kw-word span {
-      display: inline-block;
-      animation: kwLetterCycle 1.5s linear infinite;
-      animation-delay: calc(var(--i) * -0.15s);
-    }
-    #kwWordLoader .kw-word span.kw-sp { animation: none; width: .3em; }
-    /* Letter colors sampled from the pinwheel logo (assets/intro-logo.png):
-       blue #558CE6, red #E2614C, yellow #E3AC2E, green #47AA57. */
-    @keyframes kwLetterCycle {
-      0% { color: #558CE6; }
-      25% { color: #E2614C; }
-      50% { color: #E3AC2E; }
-      75% { color: #47AA57; }
-      100% { color: #558CE6; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #kwWordLoader .kw-word span { animation-duration: 4.5s; }
-    }
+    #kwEntryIntro .kwi-bg { opacity: 0; }
+    #kwEntryIntro #kwiFull { opacity: 0; }
   </style>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1492,27 +1466,35 @@
     }
   </style>
 
+<link rel="preload" as="image" fetchpriority="high" href="assets/intro-bg-portrait.jpg">
 <link rel="preload" as="image" fetchpriority="high" href="assets/intro-portrait.jpg">
 <link rel="preload" as="image" fetchpriority="high" href="assets/intro-landscape.jpg">
 <link rel="preload" as="image" fetchpriority="high" href="assets/intro-logo.png">
 <style>
-/* Entry intro (owner 2026-12-29): his photo exactly as given, every visit.
+/* Entry intro (owner 2026-12-30): gradient first, then his mountains alone,
+   then the logo appears on them - his photo exactly as given, every visit.
    Tap anywhere: photo fades first, then the logo, then the white goes and the site is there. */
-#kwEntryIntro { position: fixed; inset: 0; z-index: 100000; background: #FFFFFF; overflow: hidden; cursor: pointer; touch-action: none; }
+#kwEntryIntro { position: fixed; inset: 0; z-index: 100000; background: linear-gradient(180deg, #2E6FB4 0%, #4B93D6 22%, #8FC0EA 40%, #C9DCEC 55%, #E8F0F7 75%, #F7FAFD 100%); overflow: hidden; cursor: pointer; touch-action: none; }
+#kwEntryIntro .kwi-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+#kwEntryIntro .kwi-bg.on { opacity: 1; }
+#kwEntryIntro #kwiFull { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; }
+#kwEntryIntro #kwiFull.on { opacity: 1; }
 #kwEntryIntro .kwi-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
 #kwEntryIntro .kwi-photo.on { display: block; }
 #kwEntryIntro .kwi-logo { position: absolute; display: block; pointer-events: none; }
-#kwEntryIntro.fade-a .kwi-photo { transition: opacity .8s ease; opacity: 0; }
+#kwEntryIntro.fade-a .kwi-photo, #kwEntryIntro.fade-a .kwi-bg { transition: opacity .8s ease; opacity: 0; }
 #kwEntryIntro.fade-b .kwi-logo { transition: opacity .7s ease; opacity: 0; }
 #kwEntryIntro.fade-c { transition: opacity .5s ease; opacity: 0; }
 </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
-<div id="kwWordLoader" aria-hidden="true"><div class="kw-word"><span style="--i:0">K</span><span style="--i:1">o</span><span style="--i:2">s</span><span style="--i:3">h</span><span style="--i:4">e</span><span style="--i:5">r</span><span class="kw-sp">&nbsp;</span><span style="--i:6">W</span><span style="--i:7">e</span><span style="--i:8">b</span></div></div>
 <div id="kwEntryIntro" aria-hidden="true">
-  <img class="kwi-photo" id="kwiPhotoL" src="assets/intro-landscape.jpg" alt="">
-  <img class="kwi-photo" id="kwiPhotoP" src="assets/intro-portrait.jpg" alt="">
-  <img class="kwi-logo" id="kwiLogo" src="assets/intro-logo.png" alt="">
+  <img class="kwi-bg" id="kwiBgP" src="assets/intro-bg-portrait.jpg" alt="">
+  <div id="kwiFull">
+    <img class="kwi-photo" id="kwiPhotoL" src="assets/intro-landscape.jpg" alt="">
+    <img class="kwi-photo" id="kwiPhotoP" src="assets/intro-portrait.jpg" alt="">
+    <img class="kwi-logo" id="kwiLogo" src="assets/intro-logo.png" alt="">
+  </div>
 </div>
 <script>
 (function () {
@@ -1521,6 +1503,7 @@
   var photoL = document.getElementById('kwiPhotoL');
   var photoP = document.getElementById('kwiPhotoP');
   var logo = document.getElementById('kwiLogo');
+  var bgP = document.getElementById('kwiBgP');
   var CFG = {
     landscape: { img: photoL, iw: 1152, ih: 864, fx: 0.34288, fy: 0.25579, fw: 0.31612, fh: 0.49510 },
     portrait: { img: photoP, iw: 1344, ih: 2910, fx: 0.23140, fy: 0.35498, fw: 0.54032, fh: 0.29313 }
@@ -1535,6 +1518,7 @@
     var c = portrait ? CFG.portrait : CFG.landscape;
     photoL.classList.toggle('on', !portrait);
     photoP.classList.toggle('on', portrait);
+    if (bgP) bgP.style.display = portrait ? 'block' : 'none';
     var scale = Math.max(vw / c.iw, vh / c.ih);
     var dw = c.iw * scale, dh = c.ih * scale;
     var ox = (vw - dw) / 2, oy = (vh - dh) / 2;
@@ -1572,53 +1556,69 @@
 </script>
 <script>
 (function () {
-  // Word loader -> photo intro handoff. The loader above is painted first and
-  // stays (animated, never blank) until the orientation-appropriate composite
-  // is fully loaded AND decoded; then it crossfades out (~0.22s) revealing the
-  // photo intro. If the photo cannot load within ~3s, go straight to the site.
-  var loader = document.getElementById('kwWordLoader');
-  if (!loader) return;
+  // Opening sequence (owner 2026-12-30): the CSS gradient is the first paint;
+  // his background-only mountains fade in over it as soon as they load; about
+  // a quarter second later the full stage (composite + aligned logo layer)
+  // crossfades in over the same mountains, so the logo appears on them and
+  // completes his exact photo. Landscape has no background-only image, so
+  // there the composite fades in whole over the gradient. If anything stalls
+  // ~3s, go straight to the site - the gradient means it is never blank.
   var ov = document.getElementById('kwEntryIntro');
+  if (!ov) return;
+  var bg = document.getElementById('kwiBgP');
+  var full = document.getElementById('kwiFull');
   var photoL = document.getElementById('kwiPhotoL');
   var photoP = document.getElementById('kwiPhotoP');
-  var done = false, handingOff = false;
-  function removeLoader() { if (loader.parentNode) loader.parentNode.removeChild(loader); }
-  function handoff() {
-    if (done) return; done = true;
-    loader.classList.add('kw-done');
-    setTimeout(removeLoader, 300);
-  }
+  var done = false, bgState = 'wait', bgAt = 0, compReady = false, fullShown = false;
+  function isPortrait() { return window.innerHeight >= window.innerWidth; }
   function bailToSite() {
     if (done) return; done = true;
     document.documentElement.style.overflow = '';
     if (document.body) document.body.style.overflow = '';
-    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
-    removeLoader();
+    if (ov.parentNode) ov.parentNode.removeChild(ov);
   }
-  function target() { return (window.innerHeight >= window.innerWidth) ? photoP : photoL; }
-  function tryReady() {
-    if (done || handingOff) return;
-    var img = target();
-    if (!img) { bailToSite(); return; }
-    if (img.complete && img.naturalWidth > 0) {
-      handingOff = true;
-      if (img.decode) {
-        img.decode().then(handoff, handoff);
-        setTimeout(handoff, 600); // decode() must never hang the handoff
-      } else { handoff(); }
+  function showFull() {
+    if (done || fullShown) return; fullShown = true;
+    if (full) full.classList.add('on');
+  }
+  function maybeFull() {
+    if (done || fullShown || !compReady) return;
+    if (!isPortrait() || bgState === 'failed') { showFull(); return; }
+    if (bgState !== 'shown') return; // wait for the mountains first
+    var wait = bgAt + 250 - performance.now();
+    if (wait <= 0) showFull(); else setTimeout(maybeFull, wait);
+  }
+  function whenDecoded(img, ok, fail) {
+    var settled = false;
+    function good() { if (!settled) { settled = true; ok(); } }
+    function bad() { if (!settled) { settled = true; fail(); } }
+    function arm() {
+      if (img.decode) { img.decode().then(good, good); setTimeout(good, 700); }
+      else good();
     }
+    if (img.complete && img.naturalWidth > 0) arm();
+    else if (img.complete && img.naturalWidth === 0) bad();
+    img.addEventListener('load', arm);
+    img.addEventListener('error', bad);
   }
-  var t = target();
-  if (t) {
-    t.addEventListener('load', tryReady);
-    t.addEventListener('error', function () { setTimeout(bailToSite, 400); });
-    tryReady();
+  if (bg) {
+    whenDecoded(bg, function () {
+      if (done) return;
+      bgState = 'shown'; bgAt = performance.now();
+      bg.classList.add('on');
+      maybeFull();
+    }, function () {
+      if (done) return;
+      bgState = 'failed'; // no mountains-only stage; the composite carries it
+      maybeFull();
+    });
+  } else { bgState = 'failed'; }
+  var comp = isPortrait() ? photoP : photoL;
+  if (comp) {
+    whenDecoded(comp, function () { compReady = true; maybeFull(); },
+      function () { setTimeout(bailToSite, 400); });
   } else { bailToSite(); }
-  setTimeout(function () {
-    if (done) return;
-    if (handingOff) { setTimeout(function () { if (!done) bailToSite(); }, 900); }
-    else { tryReady(); if (!handingOff) bailToSite(); }
-  }, 3000);
+  setTimeout(function () { if (!done && !fullShown) bailToSite(); }, 3000);
 })();
 </script>
 
