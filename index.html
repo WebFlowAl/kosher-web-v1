@@ -910,6 +910,15 @@
       position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
       background: #1A73E8; transform-origin: left center; transform: scaleX(1);
     }
+    /* The blocked note carries no drain line, so it needs no extra
+       room at the bottom — and it never dismisses itself. */
+    .kwb-blockednote { padding-bottom: 10px; }
+    /* Directory loading: clean light frame area, brand spinner centered */
+    .kwb-dirloading {
+      position: absolute; inset: 0; z-index: 5; background: #F8F9FA;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
     @media (prefers-reduced-motion: reduce) {
       .kwb-dirnote { transition: none; }
       .kwb-dirnote-line { transition: none !important; }
@@ -2756,11 +2765,18 @@
       <!-- Content -->
       <div class="kwb-content" id="kwbContent">
         <div class="kwb-loading kwb-hidden" id="kwbLoading"></div>
+        <!-- Directory loading state: clean light frame area + the brand spinner -->
+        <div class="kwb-dirloading kwb-hidden" id="kwbDirLoading" aria-hidden="true"><div class="kw-color-spinner" role="status" aria-label="Loading website"></div></div>
         <!-- Directory note: tiny, non-blocking, drains away in 5 seconds -->
         <div class="kwb-dirnote kwb-hidden" id="kwbDirNote" role="status">
           <span class="kwb-dirnote-text">You're viewing inside KosherWeb</span>
           <button type="button" class="kwb-dirnote-open" id="kwbDirNoteOpen">Open in your browser</button>
           <span class="kwb-dirnote-line" id="kwbDirNoteLine"></span>
+        </div>
+        <!-- Frame-blocked note: small and persistent — the site opens in the visitor's own browser -->
+        <div class="kwb-dirnote kwb-blockednote kwb-hidden" id="kwbBlockedNote" role="status">
+          <span class="kwb-dirnote-text">This site opens in your browser</span>
+          <button type="button" class="kwb-dirnote-open" id="kwbBlockedNoteOpen">Open</button>
         </div>
         <!-- Start page -->
         <div class="kwb-start" id="kwbStart">
@@ -2845,7 +2861,7 @@
         </div>
         <!-- Page frame -->
         <iframe id="kwbFrame" class="kwb-frame kwb-hidden" title="Browser page" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        <!-- Blocked / cannot-embed card -->
+        <!-- Not-approved card (whitelist gatekeeper) -->
         <div id="kwbBlocked" class="kwb-blocked-wrap kwb-hidden"></div>
         <!-- Info panels -->
         <div id="kwbPanel" class="kwb-panel kwb-hidden"></div>
@@ -5443,10 +5459,23 @@
       // (window.kwbOpenDirectorySite) — never from a typed address.
       const dirSessionHosts = new Set();
       // Hosts that refuse to be framed by ANY site (X-Frame-Options /
-      // CSP frame-ancestors). They get the in-tab "opens in its own app"
-      // card instead of a silent white frame.
+      // CSP frame-ancestors). They get the small "opens in your
+      // browser" note instead of a silent white frame.
       function frameBlockedHost(host) {
         return host === "chase.com" || host === "google.com" || host.endsWith(".google.com");
+      }
+      // Directory businesses whose sites PROVED they refuse framing —
+      // response headers checked 2026-12-30: X-Frame-Options:
+      // SAMEORIGIN on easternunion.com and on amjudaicaandgifts.com
+      // (A&M Judaica and Gifts). A directory tap on one of these skips
+      // the frame attempt entirely: the site opens in the visitor's
+      // browser right away and only the small note shows here.
+      function knownBlockerHost(host) {
+        const h = String(host || "").toLowerCase().replace(/^www\./, "");
+        return h === "easternunion.com" || h === "amjudaicaandgifts.com";
+      }
+      function hostRefusesFraming(t, host) {
+        return frameBlockedHost(host) || !!(t && t.dirSite && knownBlockerHost(host));
       }
       const KNOWN_TITLES = {
         "kosherweb.app": "KosherWeb",
@@ -5526,7 +5555,8 @@
        "kwbIncognitoBtn", "kwbCustomizeBtn", "kwbProfileBtn", "kwbProfilePop", "kwbFreq",
        "kwbDiscoverBody", "kwbPrivateNote",
        "kwbDirBar", "kwbDirBackBtn", "kwbDirName", "kwbDirHost", "kwbDirChromeBtn",
-       "kwbDirNote", "kwbDirNoteOpen", "kwbDirNoteLine"].forEach(id => { els[id] = $(id); });
+       "kwbDirNote", "kwbDirNoteOpen", "kwbDirNoteLine",
+       "kwbDirLoading", "kwbBlockedNote", "kwbBlockedNoteOpen"].forEach(id => { els[id] = $(id); });
 
       function activeTab() { return tabs.find(t => t.id === activeTabId) || null; }
       function esc(s) { return window.escHtml ? escHtml(String(s == null ? "" : s)) : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -5650,8 +5680,12 @@
           historyLog = historyLog.slice(0, 60);
           lsSet("kwb-history", historyLog);
         }
-        if (frameBlockedHost(host)) {
+        if (hostRefusesFraming(t, host)) {
+          // Proven frame-blocker: no frame attempt — the site opens
+          // in the visitor's browser right away and only the small
+          // note shows here.
           t.state = t.dirSite ? "dirblocked" : "embedblocked";
+          declareFrameBlocked(t);
           renderContent();
           renderTabs(); renderToolbar();
           return;
@@ -5665,20 +5699,26 @@
         const f = els.kwbFrame;
         els.kwbLoading.classList.remove("kwb-hidden");
         if (loadTimer) clearTimeout(loadTimer);
-        // Directory-opened sites get a shorter watchdog (4s): a business
-        // site that refuses to be framed lands on the honest notice card
-        // instead of sitting on a silent blank frame.
         const t0 = activeTab();
-        const dirWatch = !!(t0 && t0.dirSite && t0.dirUrl === url);
+        const dirLoad = !!(t0 && t0.dirSite && t0.dirUrl === url);
+        // While a directory-opened site loads, the frame area is a
+        // clean light background with the brand spinner — no card.
+        if (dirLoad) showDirLoading(); else hideDirLoading();
+        // Blocking is evidence-based: a site is declared blocked only
+        // when its load resolves to an error/blank document (see the
+        // frame load handler). This watchdog is just the no-signal
+        // backstop — 10s for directory sites, so a slow site still
+        // gets its chance to appear instead of being called blocked.
         loadTimer = setTimeout(() => {
-          // No load event in time — treat as a frame that refused to show.
           const t = activeTab();
           if (t && t.state === "page" && currentUrl(t) === url) {
-            t.state = dirWatch && t.dirSite ? "dirblocked" : "embedblocked";
+            t.state = dirLoad && t.dirSite ? "dirblocked" : "embedblocked";
             els.kwbLoading.classList.add("kwb-hidden");
+            hideDirLoading();
+            declareFrameBlocked(t);
             renderContent();
           }
-        }, dirWatch ? 4000 : 9000);
+        }, dirLoad ? 10000 : 9000);
         f.src = url;
       }
       function goBack() {
@@ -5690,8 +5730,9 @@
           if (t.hi >= 0) {
             const backUrl = t.hist[t.hi];
             t.dirSite = !!(t.dirUrl && backUrl === t.dirUrl);
-            t.state = frameBlockedHost(new URL(backUrl).hostname) ? (t.dirSite ? "dirblocked" : "embedblocked") : "page";
+            t.state = hostRefusesFraming(t, new URL(backUrl).hostname) ? (t.dirSite ? "dirblocked" : "embedblocked") : "page";
             if (t.state === "page") startFrameLoad(backUrl);
+            else declareFrameBlocked(t);
           }
           else t.state = "start";
           t.blocked = null;
@@ -5716,7 +5757,7 @@
         t.blocked = null;
         t.dirSite = !!(t.dirUrl && url === t.dirUrl);
         if (t.dirSite && t.dirName) t.title = t.dirName;
-        if (frameBlockedHost(host)) { t.state = t.dirSite ? "dirblocked" : "embedblocked"; renderAll(); return; }
+        if (hostRefusesFraming(t, host)) { t.state = t.dirSite ? "dirblocked" : "embedblocked"; declareFrameBlocked(t); renderAll(); return; }
         t.state = "page";
         renderContent();
         startFrameLoad(url);
@@ -5771,42 +5812,39 @@
         const back = $("kwbBlockedBack");
         if (back) back.addEventListener("click", () => { if (dirMode) exitDirBrowser(); else goBack(); });
       }
-      function renderEmbedBlocked() {
-        const t = activeTab();
-        const url = currentUrl(t);
-        const host = url ? new URL(url).hostname : "";
-        els.kwbBlocked.innerHTML =
-          '<div class="kwb-blocked-card neutral"><div class="kwb-bicon">' + externalSvg() + "</div>" +
-          "<h3>This site can't open inside the portal</h3>" +
-          "<p>It only opens in its own app.</p>" +
-          (host ? '<p class="kwb-bhost">' + esc(host) + "</p>" : "") +
-          '<div class="kwb-bbtns">' +
-          '<button type="button" class="kwb-bbtn primary" id="kwbOpenExt">Open in its own app</button>' +
-          '<button type="button" class="kwb-bbtn" id="kwbBlockedBack2">Back</button></div></div>';
-        const ext = $("kwbOpenExt");
-        if (ext) ext.addEventListener("click", () => { if (url) window.open(url, "_blank", "noopener"); });
-        const back = $("kwbBlockedBack2");
-        if (back) back.addEventListener("click", goBack);
+      // ---------- frame-blocked: small note, site opens outside ----------
+      // A site that refuses to be framed is never a big blocking card.
+      // At detection time we make ONE attempt to open it in the
+      // visitor's real browser (per tab+address; mobile popup blockers
+      // may refuse it — expected, the note then carries the same way
+      // out), the frame area stays clean and empty, and only a small
+      // note at the top-right says the site opens in their browser,
+      // with an Open button. The note does not auto-hide.
+      let frameBlockedOpenedFor = null;
+      function declareFrameBlocked(t) {
+        if (!t) return;
+        if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+        els.kwbLoading.classList.add("kwb-hidden");
+        hideDirLoading();
+        const url = t.dirSite ? (t.dirRawUrl || currentUrl(t)) : currentUrl(t);
+        const key = t.id + "|" + (url || "");
+        if (url && frameBlockedOpenedFor !== key) {
+          frameBlockedOpenedFor = key;
+          try { window.open(url, "_blank", "noopener"); } catch (e) {}
+        }
       }
-      // Directory-opened site that refused to be framed (or never
-      // loaded): honest notice + a real way out, never a silent blank.
-      function renderDirBlocked() {
-        const t = activeTab();
-        const url = t ? (t.dirRawUrl || currentUrl(t)) : null;
-        let host = "";
-        try { host = new URL(t && t.dirUrl ? t.dirUrl : url).hostname; } catch (e) {}
-        els.kwbBlocked.innerHTML =
-          '<div class="kwb-blocked-card neutral"><div class="kwb-bicon">' + externalSvg() + "</div>" +
-          "<h3>This website doesn't allow being shown inside another website.</h3>" +
-          "<p>You can open it in your own browser instead.</p>" +
-          (host ? '<p class="kwb-bhost">' + esc(host) + "</p>" : "") +
-          '<div class="kwb-bbtns">' +
-          '<button type="button" class="kwb-bbtn primary" id="kwbDirOpenExt">Open in your browser</button>' +
-          '<button type="button" class="kwb-bbtn" id="kwbDirBlockedBack">Back</button></div></div>';
-        const ext = $("kwbDirOpenExt");
-        if (ext) ext.addEventListener("click", () => { if (url) window.open(url, "_blank", "noopener"); });
-        const back = $("kwbDirBlockedBack");
-        if (back) back.addEventListener("click", () => { if (dirMode) exitDirBrowser(); else goBack(); });
+      function showBlockedNote() {
+        if (els.kwbBlockedNote) els.kwbBlockedNote.classList.remove("kwb-hidden");
+      }
+      function hideBlockedNote() {
+        if (els.kwbBlockedNote) els.kwbBlockedNote.classList.add("kwb-hidden");
+      }
+      // ---------- directory loading spinner ----------
+      function showDirLoading() {
+        if (els.kwbDirLoading) els.kwbDirLoading.classList.remove("kwb-hidden");
+      }
+      function hideDirLoading() {
+        if (els.kwbDirLoading) els.kwbDirLoading.classList.add("kwb-hidden");
       }
       function shieldSvg() {
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>';
@@ -5856,13 +5894,16 @@
         const showStart = !!t && t.state === "start";
         els.kwbStart.classList.toggle("kwb-hidden", !showStart);
         els.kwbFrame.classList.toggle("kwb-hidden", !(t && t.state === "page"));
-        const showBlocked = !!t && (t.state === "blocked" || t.state === "embedblocked" || t.state === "dirblocked");
+        // The big card belongs to the whitelist gatekeeper alone.
+        // Frame-blocked states keep the frame area clean and empty
+        // and show only the small blocked note.
+        const showBlocked = !!t && t.state === "blocked";
         els.kwbBlocked.classList.toggle("kwb-hidden", !showBlocked);
         if (t && t.state === "blocked") renderBlocked();
-        if (t && t.state === "embedblocked") renderEmbedBlocked();
-        if (t && t.state === "dirblocked") renderDirBlocked();
+        if (t && (t.state === "dirblocked" || t.state === "embedblocked")) showBlockedNote();
+        else hideBlockedNote();
         els.kwbPrivateNote.classList.toggle("show", showStart && !!t.priv);
-        if (!t || t.state !== "page") els.kwbLoading.classList.add("kwb-hidden");
+        if (!t || t.state !== "page") { els.kwbLoading.classList.add("kwb-hidden"); hideDirLoading(); }
       }
       function renderAll() { renderTabs(); renderToolbar(); renderContent(); }
 
@@ -6081,9 +6122,9 @@
       // Directory entry point: a business's own website, tapped from its
       // Directory listing, opens HERE inside the portal so the visitor
       // stays on kosherweb.app. The host joins the session's approved
-      // set (dirSessionHosts) and the tab is marked directory-opened,
-      // so a frame refusal lands on the honest notice card with an
-      // "Open in your browser" way out.
+      // set (dirSessionHosts) and the tab is marked directory-opened;
+      // a site that refuses framing opens in the visitor's browser
+      // right away, with only the small note shown here.
       window.kwbOpenDirectorySite = function (rawUrl, name, ret) {
         openBrowser();
         const t = activeTab();
@@ -6229,6 +6270,12 @@
       };
       els.kwbDirChromeBtn.addEventListener("click", openDirSiteExternal);
       els.kwbDirNoteOpen.addEventListener("click", openDirSiteExternal);
+      els.kwbBlockedNoteOpen.addEventListener("click", () => {
+        const t = activeTab();
+        if (!t) return;
+        const url = t.dirSite ? (t.dirRawUrl || currentUrl(t)) : currentUrl(t);
+        if (url) window.open(url, "_blank", "noopener");
+      });
       els.kwbCounterBtn.addEventListener("click", openTabGrid);
       els.kwbAiBtn.addEventListener("click", exitToChat);
       els.kwbAiModeBtn.addEventListener("click", exitToChat);
@@ -6333,18 +6380,24 @@
       els.kwbFrame.addEventListener("load", () => {
         const t = activeTab();
         els.kwbLoading.classList.add("kwb-hidden");
+        hideDirLoading();
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
         if (!t || t.state !== "page") return;
         try {
           const doc = els.kwbFrame.contentDocument;
           if (doc && doc.title) { t.title = doc.title; renderTabs(); }
           if (doc && doc.URL === "about:blank") {
-            t.state = t.dirSite ? "dirblocked" : "embedblocked"; renderContent();
+            // Positive evidence the frame was refused (X-Frame-Options
+            // / CSP frame-ancestors): the load resolved to a blank
+            // document. Blocked — small note, site opens outside.
+            t.state = t.dirSite ? "dirblocked" : "embedblocked";
+            declareFrameBlocked(t); renderContent();
           } else if (doc && t.dirSite && doc.URL.indexOf("chrome-error:") === 0) {
             // The navigation itself failed (unreachable host, refused
-            // connection): a directory-opened site lands on the notice
-            // card instead of the browser's raw error page.
-            t.state = "dirblocked"; renderContent();
+            // connection): a directory-opened site gets the small note
+            // instead of the browser's raw error page.
+            t.state = "dirblocked";
+            declareFrameBlocked(t); renderContent();
           }
         } catch (e) { /* cross-origin: title stays host-based */ }
         // A directory-opened site that really loaded earns the tiny
@@ -6358,7 +6411,9 @@
         if (t && t.dirSite && t.state === "page") {
           if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
           els.kwbLoading.classList.add("kwb-hidden");
+          hideDirLoading();
           t.state = "dirblocked";
+          declareFrameBlocked(t);
           renderContent();
         }
       });
