@@ -2608,7 +2608,8 @@
         yiddish: "",
         desc: "Strollers, car seats, nursery gear & essentials • From $10.00",
         color: "#EA4335",
-        icon: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M5 7h12l2 7H7L5 7Z"/><path d="M5 7 3 4H1"/><path d="M11 7V4a3 3 0 0 1 6 0v3"/></svg>`,
+        iconBg: "#ffffff",
+        icon: `<img src="assets/kosherbag-mark.png" alt="Kosher Bag" width="48" height="48" style="width:48px;height:48px;object-fit:contain;display:block;" />`,
         stores: [
           { name: "Baby Kosher", badge: "Kosher Shop" },
           { name: "Nursery Depot", badge: "Verified" },
@@ -3403,7 +3404,7 @@
       document.getElementById("home-grid").innerHTML = HOME_CARDS.map(c => `
         <article class="g-card p-5 sm:p-6 flex flex-col gap-4 cursor-pointer" onclick="goCard('${c.id}')">
           <div class="flex items-start gap-4">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style="background: ${c.color}14; color: ${c.color};">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center shrink-0" style="background: ${c.iconBg || (c.color + '14')}; color: ${c.color};">
               ${c.icon}
             </div>
             <div class="min-w-0 flex-1">
