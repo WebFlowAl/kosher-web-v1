@@ -1298,7 +1298,7 @@
     var seq = liveSeq;
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
     liveAbort = ctrl;
-    var killTimer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 45000);
+    var killTimer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 75000);
     var params = new URLSearchParams();
     params.set("q", q);
     if(effColor) params.set("color", effColor);
