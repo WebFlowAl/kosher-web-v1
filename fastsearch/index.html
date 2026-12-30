@@ -325,6 +325,17 @@
   }
   .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 </style>
+<style>
+  .prof-box{ margin-top:4px; }
+  .prof-title{ font-size:16px; font-weight:700; margin:0 0 6px; color:var(--text); }
+  .google-btn{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; padding:12px 16px; background:#fff; border:1px solid #dadce0; border-radius:24px; font-size:15px; font-weight:600; color:#1f1f1f; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,0.08); }
+  .google-btn:active{ transform:scale(0.99); }
+  .google-btn svg{ width:20px; height:20px; flex:none; }
+  .prof-user{ display:flex; align-items:center; gap:12px; }
+  .prof-avatar{ width:52px; height:52px; border-radius:50%; object-fit:cover; flex:none; }
+  .prof-initial{ background:#7B1FA2; color:#fff; display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:600; }
+  .prof-name{ font-size:16px; font-weight:700; color:var(--text); }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -508,6 +519,33 @@
   <button class="wide-btn danger" type="button" id="clearSessionBtn">Clear this device’s saved data</button>
 </aside>
 
+<!-- profile sheet -->
+<aside class="sheet" id="profileSheet" aria-hidden="true">
+  <h3>Profile <button class="close-x" type="button" data-close>✕</button></h3>
+  <p class="sub">Your account</p>
+  <div id="kwProfSetup" class="prof-box" hidden>
+    <p class="prof-title">Google sign-in is being set up</p>
+    <p class="sub" id="kwProfSetupMsg">One last step is still needed before real Google sign-in works here. Nothing here is faked — once it is switched on, the button will take you to Google.</p>
+  </div>
+  <div id="kwProfOut" class="prof-box" hidden>
+    <p class="prof-title">Add your Google account</p>
+    <p class="sub">Sign in with your own Google account, so your portal, saved items and history are yours alone — separate from everyone else.</p>
+    <button class="google-btn" type="button" id="kwProfGoogleBtn"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Add a Google account</button>
+    <p class="sub" id="kwProfErr" style="color:var(--red); margin-top:10px;" hidden></p>
+  </div>
+  <div id="kwProfIn" class="prof-box" hidden>
+    <div class="prof-user">
+      <img id="kwProfAvatar" class="prof-avatar" alt="" hidden>
+      <div id="kwProfInitial" class="prof-avatar prof-initial"></div>
+      <div>
+        <div class="prof-name" id="kwProfName"></div>
+        <div class="sub" id="kwProfEmail" style="margin:0"></div>
+      </div>
+    </div>
+    <button class="wide-btn" type="button" id="kwProfSignOut" style="margin-top:16px;">Sign out</button>
+  </div>
+</aside>
+
 <!-- product detail modal -->
 <div class="modal" id="detailModal" aria-hidden="true">
   <div class="modal-box">
@@ -589,7 +627,7 @@
   });
 
   /* ---------- sheets ---------- */
-  var sheets = ["historySheet","cardsSheet","filtersSheet","settingsSheet","savedSheet"];
+  var sheets = ["historySheet","cardsSheet","filtersSheet","settingsSheet","savedSheet","profileSheet"];
   function openSheet(id){
     closeSheets();
     $("scrim").classList.add("show");
@@ -700,8 +738,8 @@
   $("navHome").addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
   $("navSaved").addEventListener("click", function(){ renderSaved(); openSheet("savedSheet"); });
   $("navSearches").addEventListener("click", function(){ renderHistory(); openSheet("historySheet"); });
-  $("navProfile").addEventListener("click", function(){ openSheet("settingsSheet"); });
-  $("avatarBtn").addEventListener("click", function(){ openSheet("settingsSheet"); });
+  $("navProfile").addEventListener("click", function(){ openSheet("profileSheet"); });
+  $("avatarBtn").addEventListener("click", function(){ openSheet("profileSheet"); });
 
   /* ---------- filters ---------- */
   var filters = load(LS.filters, { inStock:false, kosher:false, pickup:false, priceCap:0, brand:"" });
@@ -1559,5 +1597,73 @@
   refreshAddressUI();
 })();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ============ KosherWeb Profile - real Google sign-in (Supabase Auth) ============
+   ONE place to finish the setup: paste the project's anon (public) key below.
+   The anon key is a public client key by design - Row-Level Security protects the data.
+   Project: Kosher Web33120 - https://tviyefhchpjbitfybwgj.supabase.co
+   Owner steps in Supabase: Authentication > Providers > Google = enable, and add
+   https://kosherweb.app/ and https://kosherweb.app/fastsearch/ as Redirect URLs. */
+var KW_SUPABASE_URL = "https://tviyefhchpjbitfybwgj.supabase.co";
+var KW_SUPABASE_ANON_KEY = ""; /* <-- paste the anon (public) key here */
+var KW_PROFILE_REDIRECT = "https://kosherweb.app/fastsearch/";
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var setupBox = $("kwProfSetup"), outBox = $("kwProfOut"), inBox = $("kwProfIn");
+  if (!setupBox || !outBox || !inBox) return;
+  function show(which, msg) {
+    setupBox.hidden = which !== "setup";
+    outBox.hidden = which !== "out";
+    inBox.hidden = which !== "in";
+    if (which === "setup" && msg) { var m = $("kwProfSetupMsg"); if (m) m.textContent = msg; }
+  }
+  function renderUser(user) {
+    var md = (user && user.user_metadata) || {};
+    var name = md.full_name || md.name || "";
+    var email = (user && user.email) || "";
+    var pic = md.avatar_url || md.picture || "";
+    var img = $("kwProfAvatar"), ini = $("kwProfInitial");
+    if (pic) { img.src = pic; img.hidden = false; ini.style.display = "none"; }
+    else { img.hidden = true; ini.style.display = ""; ini.textContent = (name || email || "K").charAt(0).toUpperCase(); }
+    $("kwProfName").textContent = name || email;
+    $("kwProfEmail").textContent = email;
+    var ab = document.getElementById("avatarBtn");
+    if (ab) { ab.textContent = user ? ((name || email || "K").charAt(0).toUpperCase()) : "KW"; }
+  }
+  if (!KW_SUPABASE_ANON_KEY) {
+    show("setup", "Google sign-in is being set up \u2014 one last step. The sign-in key for this site has not been added yet, so the button cannot take you to Google yet. Nothing here is faked.");
+    return;
+  }
+  if (!window.supabase || !window.supabase.createClient) {
+    show("setup", "Google sign-in is being set up \u2014 one last step. The sign-in library could not be loaded just now. Check your connection and reopen this page.");
+    return;
+  }
+  var sb = window.supabase.createClient(KW_SUPABASE_URL, KW_SUPABASE_ANON_KEY);
+  window.kwSupabase = sb;
+  function applySession(session) {
+    if (session && session.user) { renderUser(session.user); show("in"); }
+    else { renderUser(null); show("out"); }
+  }
+  sb.auth.getSession().then(function (r) { applySession(r.data.session); }).catch(function () { show("out"); });
+  sb.auth.onAuthStateChange(function (_evt, session) { applySession(session); });
+  $("kwProfGoogleBtn").addEventListener("click", function () {
+    var err = $("kwProfErr"); err.hidden = true;
+    sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: KW_PROFILE_REDIRECT } }).then(function (res) {
+      if (res && res.error) {
+        show("setup", "Google sign-in is being set up \u2014 one last step. Supabase answered: \u201C" + res.error.message + "\u201D Nothing here is faked.");
+      }
+    }).catch(function (e) {
+      show("setup", "Google sign-in is being set up \u2014 one last step. Supabase answered: \u201C" + (e && e.message ? e.message : "unknown error") + "\u201D Nothing here is faked.");
+    });
+  });
+  $("kwProfSignOut").addEventListener("click", function () {
+    sb.auth.signOut().then(function () { applySession(null); }).catch(function () { applySession(null); });
+  });
+  show("out");
+})();
+</script>
+
 </body>
 </html>
