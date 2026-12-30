@@ -314,6 +314,12 @@
     .shop-chip:active { background: #e8f0fe; }
     .shop-chip.active { background: #1a73e8; border-color: #1a73e8; color: #ffffff; }
     .shop-count { font-size: 14px; color: #5f6368; margin: 2px 2px 12px; }
+    /* KosherBag banner — his photo strip + light code snow + rotating caption */
+    .kb-banner { position: relative; width: 100%; height: clamp(120px, 32vw, 320px); border-radius: 16px; overflow: hidden; border: 1px solid #dadce0; box-shadow: 0 1px 4px rgba(60, 64, 67, .10); margin-bottom: 12px; background: #dfe9f5; }
+    .kb-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; display: block; }
+    .kb-banner canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .kb-banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: linear-gradient(to top, rgba(255, 255, 255, .50), rgba(255, 255, 255, 0)); pointer-events: none; z-index: 1; }
+    .kb-banner-text { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2; text-align: center; color: #16243f; font-weight: 600; font-size: clamp(14.5px, 2.6vw, 19px); letter-spacing: .01em; text-shadow: 0 1px 10px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .9); transition: opacity .35s ease; }
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 760px) { .shop-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 1020px) { .shop-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -1879,6 +1885,80 @@
           <button class="shop-chip" type="button" data-shop-cat="furn" onclick="setShopChip('furn', this)">Furniture</button>
         </div>
       </div>
+      <div class="kb-banner" id="kb-banner">
+        <img src="assets/kosherbag-banner.jpg" alt="" />
+        <canvas id="kb-snow"></canvas>
+        <div class="kb-banner-text" id="kb-banner-text">You got the best pricing</div>
+      </div>
+      <script>
+      (function () {
+        var banner = document.getElementById('kb-banner');
+        if (!banner) return;
+        var textEl = document.getElementById('kb-banner-text');
+        var lines = ["You got the best pricing", "Baby gear from $10", "Cold outside? Shop cozy from home", "Furniture from $65", "New products added all the time"];
+        var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        function shopVisible() {
+          var v = document.getElementById('view-baby');
+          return !!v && !v.classList.contains('hidden') && !document.hidden;
+        }
+        if (!reduceMotion && textEl) {
+          var idx = 0;
+          setInterval(function () {
+            if (!shopVisible()) return;
+            textEl.style.opacity = '0';
+            setTimeout(function () {
+              idx = (idx + 1) % lines.length;
+              textEl.textContent = lines[idx];
+              textEl.style.opacity = '1';
+            }, 360);
+          }, 3500);
+        }
+        var canvas = document.getElementById('kb-snow');
+        if (reduceMotion || !canvas || !canvas.getContext) return;
+        var ctx = canvas.getContext('2d');
+        var flakes = [], W = 0, H = 0, running = false, inView = true, last = 0;
+        function resize() {
+          var r = banner.getBoundingClientRect();
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+          canvas.width = W * dpr; canvas.height = H * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function make() {
+          flakes = [];
+          var n = Math.round(Math.min(56, Math.max(40, W / 16)));
+          for (var i = 0; i < n; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 1.5, s: 11 + Math.random() * 19, ph: Math.random() * 6.2832, sw: .3 + Math.random() * .7, o: .35 + Math.random() * .45 });
+        }
+        function frame(t) {
+          if (!running) return;
+          var dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#ffffff';
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.y += f.s * dt; f.ph += dt * f.sw; f.x += Math.sin(f.ph) * .25;
+            if (f.y > H + 3) { f.y = -3; f.x = Math.random() * W; }
+            ctx.globalAlpha = f.o;
+            ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(frame);
+        }
+        function update() {
+          var should = shopVisible() && inView;
+          if (should && !running) {
+            if (W <= 2) { resize(); make(); }
+            running = true; last = 0;
+            requestAnimationFrame(frame);
+          } else if (!should) { running = false; }
+        }
+        resize(); make(); update();
+        window.addEventListener('resize', function () { resize(); make(); });
+        document.addEventListener('visibilitychange', update);
+        if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { inView = e[0].isIntersecting; update(); }).observe(banner);
+        setInterval(update, 1200);
+      })();
+      </script>
       <p class="shop-count" id="shop-count"></p>
       <div class="shop-grid" id="shop-grid"></div>
       <div id="shop-nomatch">No products match your search.</div>
