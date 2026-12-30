@@ -316,7 +316,7 @@
     .shop-count { font-size: 14px; color: #5f6368; margin: 2px 2px 12px; }
     /* KosherBag banner — his photo strip + light code snow + rotating caption */
     .kb-banner { position: relative; width: 100%; height: clamp(120px, 32vw, 320px); border-radius: 16px; overflow: hidden; border: 1px solid #dadce0; box-shadow: 0 1px 4px rgba(60, 64, 67, .10); margin-bottom: 12px; background: #dfe9f5; }
-    .kb-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; display: block; }
+    .kb-banner img { position: absolute; left: 0; right: 0; top: -9%; width: 100%; height: 118%; object-fit: cover; object-position: 50% 56%; display: block; will-change: transform; }
     .kb-banner canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
     .kb-banner::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: linear-gradient(to top, rgba(255, 255, 255, .50), rgba(255, 255, 255, 0)); pointer-events: none; z-index: 1; }
     .kb-banner-text { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2; text-align: center; color: #16243f; font-weight: 600; font-size: clamp(14.5px, 2.6vw, 19px); letter-spacing: .01em; text-shadow: 0 1px 10px rgba(255, 255, 255, .95), 0 0 3px rgba(255, 255, 255, .9); transition: opacity .35s ease; }
@@ -1966,6 +1966,24 @@
             requestAnimationFrame(frame);
           } else if (!should) { running = false; }
         }
+        // subtle scroll parallax on the banner image only (snow + caption stay pinned)
+        if (!reduceMotion) {
+          var bimg = banner.querySelector('img');
+          var ticking = false;
+          var applyParallax = function () {
+            ticking = false;
+            if (!shopVisible()) return;
+            var r = banner.getBoundingClientRect();
+            if (r.bottom < -80 || r.top > window.innerHeight + 80) return;
+            var off = (r.top + r.height / 2 - window.innerHeight / 2) * -0.055;
+            if (off > 12) off = 12; else if (off < -12) off = -12;
+            if (bimg) bimg.style.transform = 'translate3d(0,' + off.toFixed(1) + 'px,0)';
+          };
+          var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(applyParallax); } };
+          window.addEventListener('scroll', onScroll, { passive: true });
+          window.addEventListener('resize', onScroll);
+          setInterval(function () { if (shopVisible()) onScroll(); }, 1200);
+        }
         resize(); make(); update();
         window.addEventListener('resize', function () { resize(); make(); });
         document.addEventListener('visibilitychange', update);
@@ -3119,9 +3137,9 @@
     const BABY_ITEMS = [
       { name: "Knit Bear-Ear Baby Beanie", img: "assets/kosher-shop/baby-deals/item-1.jpg", variants: [{ label: "Style 1", src: "assets/kosher-shop/baby-deals/variants/item-1-1.jpg" }, { label: "Style 2", src: "assets/kosher-shop/baby-deals/item-1.jpg" }, { label: "Style 3", src: "assets/kosher-shop/baby-deals/variants/item-1-3.jpg" }, { label: "Style 4", src: "assets/kosher-shop/baby-deals/variants/item-1-4.jpg" }, { label: "Style 5", src: "assets/kosher-shop/baby-deals/variants/item-1-5.jpg" }, { label: "Style 6", src: "assets/kosher-shop/baby-deals/variants/item-1-6.jpg" }], colors: null, highlights: ["Soft cotton-polyester blend", "Ear-protection design", "Elastic fit • Ages 0–3M"] },
       { name: "Baby Hat, Mittens & Socks Set", img: "assets/kosher-shop/baby-deals/item-2.jpg", variants: [{ label: "M", src: "assets/kosher-shop/baby-deals/item-2.jpg" }, { label: "A", src: "assets/kosher-shop/baby-deals/variants/item-2-2.jpg" }, { label: "B", src: "assets/kosher-shop/baby-deals/variants/item-2-3.jpg" }, { label: "C", src: "assets/kosher-shop/baby-deals/variants/item-2-4.jpg" }, { label: "D", src: "assets/kosher-shop/baby-deals/variants/item-2-5.jpg" }, { label: "E", src: "assets/kosher-shop/baby-deals/variants/item-2-6.jpg" }, { label: "F", src: "assets/kosher-shop/baby-deals/variants/item-2-7.jpg" }, { label: "G", src: "assets/kosher-shop/baby-deals/variants/item-2-8.jpg" }, { label: "H", src: "assets/kosher-shop/baby-deals/variants/item-2-9.jpg" }, { label: "J", src: "assets/kosher-shop/baby-deals/variants/item-2-10.jpg" }, { label: "K", src: "assets/kosher-shop/baby-deals/variants/item-2-11.jpg" }, { label: "L", src: "assets/kosher-shop/baby-deals/variants/item-2-12.jpg" }, { label: "N", src: "assets/kosher-shop/baby-deals/variants/item-2-13.jpg" }, { label: "P", src: "assets/kosher-shop/baby-deals/variants/item-2-14.jpg" }], colors: null, highlights: ["Soft, elastic & breathable", "Animal design", "14 styles to choose from"] },
-      { name: "Baby Crawling Knee Pads", img: "assets/kosher-shop/baby-deals/item-3.jpg", variants: [{ label: "Color 1", src: "assets/kosher-shop/baby-deals/variants/item-3-1.jpg" }, { label: "Color 2", src: "assets/kosher-shop/baby-deals/item-3.jpg" }, { label: "Color 5", src: "assets/kosher-shop/baby-deals/variants/item-3-3.jpg" }, { label: "Color 6", src: "assets/kosher-shop/baby-deals/variants/item-3-4.jpg" }], colors: null, highlights: ["Cotton knit", "Anti-slip grip", "Breathable comfort"] },
+      { name: "Baby Crawling Knee Pads", img: "assets/kosher-shop/baby-deals/item-3-main.jpg", variants: [{ label: "Color 1", src: "assets/kosher-shop/baby-deals/variants/item-3-1.jpg" }, { label: "Color 2", src: "assets/kosher-shop/baby-deals/item-3-main.jpg" }, { label: "Color 5", src: "assets/kosher-shop/baby-deals/variants/item-3-3.jpg" }, { label: "Color 6", src: "assets/kosher-shop/baby-deals/variants/item-3-4.jpg" }], colors: null, highlights: ["Cotton knit", "Anti-slip grip", "Breathable comfort"] },
       { name: "Cotton Baby Romper", img: "assets/kosher-shop/baby-deals/item-4.jpg", variants: [{ label: "HY2048", src: "assets/kosher-shop/baby-deals/item-4.jpg" }, { label: "HY2546", src: "assets/kosher-shop/baby-deals/variants/item-4-2.jpg" }, { label: "HY2086", src: "assets/kosher-shop/baby-deals/variants/item-4-3.jpg" }, { label: "HY2208", src: "assets/kosher-shop/baby-deals/variants/item-4-4.jpg" }, { label: "HY2545", src: "assets/kosher-shop/baby-deals/variants/item-4-5.jpg" }, { label: "HY2089", src: "assets/kosher-shop/baby-deals/variants/item-4-6.jpg" }, { label: "HY2544", src: "assets/kosher-shop/baby-deals/variants/item-4-7.jpg" }, { label: "HY2088", src: "assets/kosher-shop/baby-deals/variants/item-4-8.jpg" }], colors: null, highlights: ["Soft cotton", "Long sleeve", "Sizes 0–24 months"] },
-      { name: "Waterproof Silicone Baby Bib", img: "assets/kosher-shop/baby-deals/item-5.jpg", variants: [{ label: "Rose", src: "assets/kosher-shop/baby-deals/item-5.jpg" }, { label: "Three Bear", src: "assets/kosher-shop/baby-deals/variants/item-5-2.jpg" }, { label: "Rainbow Rain", src: "assets/kosher-shop/baby-deals/variants/item-5-3.jpg" }, { label: "Big Bear", src: "assets/kosher-shop/baby-deals/variants/item-5-4.jpg" }, { label: "Cute Bear", src: "assets/kosher-shop/baby-deals/item-5.jpg" }, { label: "Animal", src: "assets/kosher-shop/baby-deals/variants/item-5-6.jpg" }, { label: "Penguin", src: "assets/kosher-shop/baby-deals/variants/item-5-7.jpg" }, { label: "Hedgehog", src: "assets/kosher-shop/baby-deals/variants/item-5-8.jpg" }, { label: "Lion", src: "assets/kosher-shop/baby-deals/variants/item-5-9.jpg" }, { label: "Squirrel", src: "assets/kosher-shop/baby-deals/variants/item-5-10.jpg" }, { label: "Dog", src: "assets/kosher-shop/baby-deals/variants/item-5-11.jpg" }, { label: "White Flower", src: "assets/kosher-shop/baby-deals/variants/item-5-12.jpg" }, { label: "Leaves", src: "assets/kosher-shop/baby-deals/variants/item-5-13.jpg" }, { label: "Blue Penguin", src: "assets/kosher-shop/baby-deals/variants/item-5-14.jpg" }, { label: "Fruit", src: "assets/kosher-shop/baby-deals/variants/item-5-15.jpg" }], colors: null, highlights: ["Waterproof silicone", "Cartoon prints", "Ages 0–1 years"] },
+      { name: "Waterproof Silicone Baby Bib", img: "assets/kosher-shop/baby-deals/item-5-main.jpg", variants: [{ label: "Rose", src: "assets/kosher-shop/baby-deals/item-5-main.jpg" }, { label: "Three Bear", src: "assets/kosher-shop/baby-deals/variants/item-5-2.jpg" }, { label: "Rainbow Rain", src: "assets/kosher-shop/baby-deals/variants/item-5-3.jpg" }, { label: "Big Bear", src: "assets/kosher-shop/baby-deals/variants/item-5-4.jpg" }, { label: "Cute Bear", src: "assets/kosher-shop/baby-deals/item-5-main.jpg" }, { label: "Animal", src: "assets/kosher-shop/baby-deals/variants/item-5-6.jpg" }, { label: "Penguin", src: "assets/kosher-shop/baby-deals/variants/item-5-7.jpg" }, { label: "Hedgehog", src: "assets/kosher-shop/baby-deals/variants/item-5-8.jpg" }, { label: "Lion", src: "assets/kosher-shop/baby-deals/variants/item-5-9.jpg" }, { label: "Squirrel", src: "assets/kosher-shop/baby-deals/variants/item-5-10.jpg" }, { label: "Dog", src: "assets/kosher-shop/baby-deals/variants/item-5-11.jpg" }, { label: "White Flower", src: "assets/kosher-shop/baby-deals/variants/item-5-12.jpg" }, { label: "Leaves", src: "assets/kosher-shop/baby-deals/variants/item-5-13.jpg" }, { label: "Blue Penguin", src: "assets/kosher-shop/baby-deals/variants/item-5-14.jpg" }, { label: "Fruit", src: "assets/kosher-shop/baby-deals/variants/item-5-15.jpg" }], colors: null, highlights: ["Waterproof silicone", "Cartoon prints", "Ages 0–1 years"] },
       { name: "Muslin Baby Blanket", img: "assets/kosher-shop/baby-deals/item-6.jpg", variants: [{ label: "Sun Floral", src: "assets/kosher-shop/baby-deals/item-6.jpg" }, { label: "Green Leaf", src: "assets/kosher-shop/baby-deals/variants/item-6-2.jpg" }, { label: "Deep", src: "assets/kosher-shop/baby-deals/variants/item-6-3.jpg" }, { label: "Animal", src: "assets/kosher-shop/baby-deals/variants/item-6-4.jpg" }, { label: "Ball", src: "assets/kosher-shop/baby-deals/variants/item-6-5.jpg" }, { label: "Fairy Tales", src: "assets/kosher-shop/baby-deals/variants/item-6-6.jpg" }, { label: "Sun", src: "assets/kosher-shop/baby-deals/variants/item-6-7.jpg" }, { label: "Mushroom", src: "assets/kosher-shop/baby-deals/variants/item-6-8.jpg" }, { label: "Mauve Rainbow", src: "assets/kosher-shop/baby-deals/variants/item-6-9.jpg" }, { label: "Polar Bear", src: "assets/kosher-shop/baby-deals/variants/item-6-10.jpg" }, { label: "Floral Blue", src: "assets/kosher-shop/baby-deals/variants/item-6-11.jpg" }, { label: "Olive Green", src: "assets/kosher-shop/baby-deals/variants/item-6-12.jpg" }, { label: "Leaf", src: "assets/kosher-shop/baby-deals/variants/item-6-13.jpg" }, { label: "Deer", src: "assets/kosher-shop/baby-deals/variants/item-6-14.jpg" }, { label: "Rainbow Beige", src: "assets/kosher-shop/baby-deals/variants/item-6-15.jpg" }, { label: "Brown Leaf", src: "assets/kosher-shop/baby-deals/variants/item-6-16.jpg" }, { label: "Hedgehog", src: "assets/kosher-shop/baby-deals/variants/item-6-17.jpg" }, { label: "Square", src: "assets/kosher-shop/baby-deals/variants/item-6-18.jpg" }, { label: "Orange", src: "assets/kosher-shop/baby-deals/variants/item-6-19.jpg" }, { label: "Tribe", src: "assets/kosher-shop/baby-deals/variants/item-6-20.jpg" }, { label: "White Leaf", src: "assets/kosher-shop/baby-deals/variants/item-6-21.jpg" }, { label: "Pomegranate Flower", src: "assets/kosher-shop/baby-deals/variants/item-6-22.jpg" }], colors: null, highlights: ["Bamboo cotton gauze", "Super soft", "Two sizes: 60×60 & 120×120 cm"] },
       { name: "Lace Ruffle Baby Socks", img: "assets/kosher-shop/baby-deals/item-7.jpg", variants: [{ label: "Blue", src: "assets/kosher-shop/baby-deals/item-7.jpg" }, { label: "White", src: "assets/kosher-shop/baby-deals/variants/item-7-2.jpg" }, { label: "Pink", src: "assets/kosher-shop/baby-deals/variants/item-7-3.jpg" }, { label: "Brown", src: "assets/kosher-shop/baby-deals/variants/item-7-4.jpg" }, { label: "Yellow", src: "assets/kosher-shop/baby-deals/variants/item-7-5.jpg" }], colors: [{ name: "Blue", hex: "#6B9BD2" }, { name: "White", hex: "#FFFFFF" }, { name: "Pink", hex: "#F4C2CD" }, { name: "Brown", hex: "#A67C52" }, { name: "Yellow", hex: "#F6D860" }], highlights: ["100% cotton", "Lace ruffle trim", "Sizes 6M–5T"] },
       { name: "Anti-Scratch Baby Mittens", img: "assets/kosher-shop/baby-deals/variants/item-8-1.jpg", variants: [{ label: "Pink", src: "assets/kosher-shop/baby-deals/variants/item-8-1.jpg" }, { label: "White", src: "assets/kosher-shop/baby-deals/variants/item-8-2.jpg" }, { label: "Gray", src: "assets/kosher-shop/baby-deals/variants/item-8-3.jpg" }, { label: "Light Purple", src: "assets/kosher-shop/baby-deals/variants/item-8-4-clean.jpg" }, { label: "Yellow", src: "assets/kosher-shop/baby-deals/variants/item-8-5.jpg" }, { label: "Black & White", src: "assets/kosher-shop/baby-deals/variants/item-8-6.jpg" }, { label: "Dark Gray", src: "assets/kosher-shop/baby-deals/variants/item-8-7.jpg" }, { label: "Light Blue", src: "assets/kosher-shop/baby-deals/variants/item-8-8.jpg" }], colors: [{ name: "Pink", hex: "#F4C2CD" }, { name: "White", hex: "#FFFFFF" }, { name: "Gray", hex: "#9CA3AF" }, { name: "Light Purple", hex: "#C4B5E0" }, { name: "Yellow", hex: "#F6D860" }, { name: "Black & White", bg: "linear-gradient(90deg, #111111 50%, #ffffff 50%)" }, { name: "Dark Gray", hex: "#4B5563" }, { name: "Light Blue", hex: "#A8CDF0" }], highlights: ["Soft combed cotton", "Easy pull-on", "8 colors"] },
@@ -3774,6 +3792,33 @@
     BABY_ITEMS.forEach((it, i) => SHOP_PRODUCTS.push({ cat: "baby", idx: i, name: it.name, price: it.price || "$10.00", img: it.img, catLabel: "Baby & Gear" }));
     FURN_ITEMS.forEach((it, i) => SHOP_PRODUCTS.push({ cat: "furn", idx: i, name: it.name, price: it.price, img: it.img, catLabel: "Furniture" }));
     let shopChip = "all";
+    let shopHealToken = 0;
+    function healShopImages(grid) {
+      const token = ++shopHealToken;
+      const scan = () => {
+        if (token !== shopHealToken) return;
+        grid.querySelectorAll("img").forEach(img => {
+          if (img.naturalWidth > 0) return;
+          if (img.complete) {
+            // errored or empty: retry once with a cache-busting URL, then once clean
+            const step = +(img.dataset.heal || 0);
+            if (step === 0) { img.dataset.heal = "1"; img.src = img.getAttribute("src").split("?")[0] + "?r=1"; }
+            else if (step === 1) { img.dataset.heal = "2"; img.src = img.getAttribute("src").split("?")[0]; }
+          } else {
+            // still pending: only nudge images near the viewport (a lazy-load stall
+            // while the view was hidden) — far-below-fold images keep lazy loading
+            const r = img.getBoundingClientRect();
+            if (r.top < window.innerHeight * 1.6 && r.bottom > -240) {
+              img.loading = "eager";
+              const src = img.getAttribute("src");
+              img.src = ""; img.src = src;
+            }
+          }
+        });
+      };
+      setTimeout(scan, 1600);
+      setTimeout(scan, 4500);
+    }
     function renderShopGrid() {
       const grid = document.getElementById("shop-grid");
       if (!grid) return;
@@ -3785,6 +3830,7 @@
         const nm = p.name.replace(/"/g, "&quot;");
         return `<button class="shop-card" onclick="${fn}" aria-label="${nm}"><span class="shop-ph"><img loading="lazy" src="${p.img}" alt="${nm}"></span><h3>${p.name}</h3><p class="shop-cat">${p.catLabel}</p><p class="shop-price">${p.price}</p></button>`;
       }).join("");
+      healShopImages(grid);
       document.getElementById("shop-count").textContent = shown.length + (shown.length === 1 ? " product" : " products");
       document.getElementById("shop-nomatch").style.display = shown.length ? "none" : "block";
     }
