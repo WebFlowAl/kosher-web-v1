@@ -2022,6 +2022,37 @@
       </div>
     </section>
 
+    <!-- VIEW: PROFILE (real Google sign-in via Supabase Auth) -->
+    <section id="view-profile" class="hidden pt-4 spring-in">
+      <div class="max-w-[560px] mx-auto">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Profile</h2>
+        <p class="text-xs text-slate-500 pb-3">Your account</p>
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div id="kwProfSetup" hidden>
+            <p class="text-[16px] font-bold text-slate-900">Google sign-in is being set up</p>
+            <p class="text-[13.5px] text-slate-500 mt-1" id="kwProfSetupMsg">One last step is still needed before real Google sign-in works here. Nothing here is faked — once it is switched on, the button will take you to Google.</p>
+          </div>
+          <div id="kwProfOut" hidden>
+            <p class="text-[16px] font-bold text-slate-900">Add your Google account</p>
+            <p class="text-[13.5px] text-slate-500 mt-1">Sign in with your own Google account, so your portal, saved items and history are yours alone — separate from everyone else.</p>
+            <button id="kwProfGoogleBtn" type="button" class="mt-4 w-full flex items-center justify-center gap-2.5 py-3 px-4 bg-white border border-slate-300 rounded-full font-semibold text-[15px] text-slate-800 shadow-sm cursor-pointer"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Add a Google account</button>
+            <p id="kwProfErr" class="text-[13px] text-red-600 mt-2" hidden></p>
+          </div>
+          <div id="kwProfIn" hidden>
+            <div class="flex items-center gap-3">
+              <img id="kwProfAvatar" class="w-[52px] h-[52px] rounded-full object-cover flex-none" alt="" hidden>
+              <div id="kwProfInitial" class="w-[52px] h-[52px] rounded-full flex-none flex items-center justify-center text-white text-[22px] font-semibold" style="background:#7B1FA2"></div>
+              <div>
+                <div id="kwProfName" class="text-[16px] font-bold text-slate-900"></div>
+                <div id="kwProfEmail" class="text-[13.5px] text-slate-500"></div>
+              </div>
+            </div>
+            <button id="kwProfSignOut" type="button" class="mt-4 w-full py-3 rounded-xl border border-slate-300 font-semibold text-slate-800 cursor-pointer">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW: MESSAGES (ported from v1 build — Gmail-style app, ALL content SAMPLE demo data, not a real mailbox) -->
     <section id="view-messages" class="hidden pt-4 spring-in">
       <div class="kwg-frame">
@@ -2396,6 +2427,10 @@
       <div class="kwl-item">
         <button type="button" class="kwl-tile" onclick="kwlBrowser()" aria-label="Browser"><svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/><path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/><path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/><path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/><path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/></svg></button>
         <span class="kwl-label">Browser</span>
+      </div>
+      <div class="kwl-item">
+        <button type="button" class="kwl-tile" onclick="kwlProfile()" aria-label="Profile"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#4285F4"/><circle cx="24" cy="19" r="7" fill="#FFFFFF"/><path d="M10.5 38c3.4-5.4 8.2-8 13.5-8s10.1 2.6 13.5 8c-3.4 4.3-8.2 7-13.5 7s-10.1-2.7-13.5-7z" fill="#FFFFFF"/></svg></button>
+        <span class="kwl-label">Profile</span>
       </div>
     </div>
   </div>
@@ -3293,7 +3328,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser", "profile"];
     let currentView = "home";
     function navigateTo(view) {
       const kwFromDetail = currentView === "baby-item" || currentView === "furniture-item";
@@ -4964,6 +4999,10 @@
         closeAppLauncher();
         showToast("Files — coming with the full launch");
       };
+      window.kwlProfile = function () {
+        closeAppLauncher();
+        navigateTo("profile");
+      };
       if ("inert" in sheet) sheet.inert = true;
       if (logo) {
         logo.addEventListener("keydown", function (e) {
@@ -6399,6 +6438,72 @@ updateCaret();
   
   </script>
 
+
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+/* ============ KosherWeb Profile - real Google sign-in (Supabase Auth) ============
+   ONE place to finish the setup: paste the project's anon (public) key below.
+   The anon key is a public client key by design - Row-Level Security protects the data.
+   Project: Kosher Web33120 - https://tviyefhchpjbitfybwgj.supabase.co
+   Owner steps in Supabase: Authentication > Providers > Google = enable, and add
+   https://kosherweb.app/ and https://kosherweb.app/fastsearch/ as Redirect URLs. */
+var KW_SUPABASE_URL = "https://tviyefhchpjbitfybwgj.supabase.co";
+var KW_SUPABASE_ANON_KEY = ""; /* <-- paste the anon (public) key here */
+var KW_PROFILE_REDIRECT = "https://kosherweb.app/";
+(function () {
+  function $(id) { return document.getElementById(id); }
+  var setupBox = $("kwProfSetup"), outBox = $("kwProfOut"), inBox = $("kwProfIn");
+  if (!setupBox || !outBox || !inBox) return;
+  function show(which, msg) {
+    setupBox.hidden = which !== "setup";
+    outBox.hidden = which !== "out";
+    inBox.hidden = which !== "in";
+    if (which === "setup" && msg) { var m = $("kwProfSetupMsg"); if (m) m.textContent = msg; }
+  }
+  function renderUser(user) {
+    var md = (user && user.user_metadata) || {};
+    var name = md.full_name || md.name || "";
+    var email = (user && user.email) || "";
+    var pic = md.avatar_url || md.picture || "";
+    var img = $("kwProfAvatar"), ini = $("kwProfInitial");
+    if (pic) { img.src = pic; img.hidden = false; ini.style.display = "none"; }
+    else { img.hidden = true; ini.style.display = ""; ini.textContent = (name || email || "K").charAt(0).toUpperCase(); }
+    $("kwProfName").textContent = name || email;
+    $("kwProfEmail").textContent = email;
+  }
+  if (!KW_SUPABASE_ANON_KEY) {
+    show("setup", "Google sign-in is being set up \u2014 one last step. The sign-in key for this site has not been added yet, so the button cannot take you to Google yet. Nothing here is faked.");
+    return;
+  }
+  if (!window.supabase || !window.supabase.createClient) {
+    show("setup", "Google sign-in is being set up \u2014 one last step. The sign-in library could not be loaded just now. Check your connection and reopen this page.");
+    return;
+  }
+  var sb = window.supabase.createClient(KW_SUPABASE_URL, KW_SUPABASE_ANON_KEY);
+  window.kwSupabase = sb;
+  function applySession(session) {
+    if (session && session.user) { renderUser(session.user); show("in"); }
+    else { renderUser(null); show("out"); }
+  }
+  sb.auth.getSession().then(function (r) { applySession(r.data.session); }).catch(function () { show("out"); });
+  sb.auth.onAuthStateChange(function (_evt, session) { applySession(session); });
+  $("kwProfGoogleBtn").addEventListener("click", function () {
+    var err = $("kwProfErr"); err.hidden = true;
+    sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: KW_PROFILE_REDIRECT } }).then(function (res) {
+      if (res && res.error) {
+        show("setup", "Google sign-in is being set up \u2014 one last step. Supabase answered: \u201C" + res.error.message + "\u201D Nothing here is faked.");
+      }
+    }).catch(function (e) {
+      show("setup", "Google sign-in is being set up \u2014 one last step. Supabase answered: \u201C" + (e && e.message ? e.message : "unknown error") + "\u201D Nothing here is faked.");
+    });
+  });
+  $("kwProfSignOut").addEventListener("click", function () {
+    sb.auth.signOut().then(function () { applySession(null); }).catch(function () { applySession(null); });
+  });
+  show("out");
+})();
+</script>
 
 </body>
 </html>
