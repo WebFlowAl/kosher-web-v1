@@ -4,6 +4,46 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>KosherWeb — New Square, NY 10977</title>
+  <!-- Instant word loader (owner 2026-12-29): the first paint is never a blank
+       black/white screen. Critical CSS only - zero external dependencies. -->
+  <style id="kw-boot-css">
+    html { background: #FFFFFF; }
+    /* Legacy white splash can never flash - the word loader replaces it. */
+    #splash-screen { display: none !important; }
+    #kwWordLoader {
+      position: fixed; inset: 0; z-index: 100001;
+      background: #FFFFFF;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity .22s ease;
+    }
+    #kwWordLoader.kw-done { opacity: 0; pointer-events: none; }
+    #kwWordLoader .kw-word {
+      font-family: "Arial Rounded MT Bold", "Helvetica Rounded", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      font-size: clamp(38px, 11vw, 76px);
+      letter-spacing: .01em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #kwWordLoader .kw-word span {
+      display: inline-block;
+      animation: kwLetterCycle 1.5s linear infinite;
+      animation-delay: calc(var(--i) * -0.15s);
+    }
+    #kwWordLoader .kw-word span.kw-sp { animation: none; width: .3em; }
+    /* Letter colors sampled from the pinwheel logo (assets/intro-logo.png):
+       blue #558CE6, red #E2614C, yellow #E3AC2E, green #47AA57. */
+    @keyframes kwLetterCycle {
+      0% { color: #558CE6; }
+      25% { color: #E2614C; }
+      50% { color: #E3AC2E; }
+      75% { color: #47AA57; }
+      100% { color: #558CE6; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #kwWordLoader .kw-word span { animation-duration: 4.5s; }
+    }
+  </style>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Frank Ruhl Libre for crisp Yiddish/Hebrew Aleph-Beis -->
@@ -1445,9 +1485,9 @@
     }
   </style>
 
-<link rel="preload" as="image" href="assets/intro-portrait.jpg">
-<link rel="preload" as="image" href="assets/intro-landscape.jpg">
-<link rel="preload" as="image" href="assets/intro-logo.png">
+<link rel="preload" as="image" fetchpriority="high" href="assets/intro-portrait.jpg">
+<link rel="preload" as="image" fetchpriority="high" href="assets/intro-landscape.jpg">
+<link rel="preload" as="image" fetchpriority="high" href="assets/intro-logo.png">
 <style>
 /* Entry intro (owner 2026-12-29): his photo exactly as given, every visit.
    Tap anywhere: photo fades first, then the logo, then the white goes and the site is there. */
@@ -1461,6 +1501,7 @@
 </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
+<div id="kwWordLoader" aria-hidden="true"><div class="kw-word"><span style="--i:0">K</span><span style="--i:1">o</span><span style="--i:2">s</span><span style="--i:3">h</span><span style="--i:4">e</span><span style="--i:5">r</span><span class="kw-sp">&nbsp;</span><span style="--i:6">W</span><span style="--i:7">e</span><span style="--i:8">b</span></div></div>
 <div id="kwEntryIntro" aria-hidden="true">
   <img class="kwi-photo" id="kwiPhotoL" src="assets/intro-landscape.jpg" alt="">
   <img class="kwi-photo" id="kwiPhotoP" src="assets/intro-portrait.jpg" alt="">
@@ -1520,6 +1561,57 @@
     }, 820));
   }
   ov.addEventListener('pointerdown', dismiss);
+})();
+</script>
+<script>
+(function () {
+  // Word loader -> photo intro handoff. The loader above is painted first and
+  // stays (animated, never blank) until the orientation-appropriate composite
+  // is fully loaded AND decoded; then it crossfades out (~0.22s) revealing the
+  // photo intro. If the photo cannot load within ~3s, go straight to the site.
+  var loader = document.getElementById('kwWordLoader');
+  if (!loader) return;
+  var ov = document.getElementById('kwEntryIntro');
+  var photoL = document.getElementById('kwiPhotoL');
+  var photoP = document.getElementById('kwiPhotoP');
+  var done = false, handingOff = false;
+  function removeLoader() { if (loader.parentNode) loader.parentNode.removeChild(loader); }
+  function handoff() {
+    if (done) return; done = true;
+    loader.classList.add('kw-done');
+    setTimeout(removeLoader, 300);
+  }
+  function bailToSite() {
+    if (done) return; done = true;
+    document.documentElement.style.overflow = '';
+    if (document.body) document.body.style.overflow = '';
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+    removeLoader();
+  }
+  function target() { return (window.innerHeight >= window.innerWidth) ? photoP : photoL; }
+  function tryReady() {
+    if (done || handingOff) return;
+    var img = target();
+    if (!img) { bailToSite(); return; }
+    if (img.complete && img.naturalWidth > 0) {
+      handingOff = true;
+      if (img.decode) {
+        img.decode().then(handoff, handoff);
+        setTimeout(handoff, 600); // decode() must never hang the handoff
+      } else { handoff(); }
+    }
+  }
+  var t = target();
+  if (t) {
+    t.addEventListener('load', tryReady);
+    t.addEventListener('error', function () { setTimeout(bailToSite, 400); });
+    tryReady();
+  } else { bailToSite(); }
+  setTimeout(function () {
+    if (done) return;
+    if (handingOff) { setTimeout(function () { if (!done) bailToSite(); }, 900); }
+    else { tryReady(); if (!handingOff) bailToSite(); }
+  }, 3000);
 })();
 </script>
 
