@@ -1183,6 +1183,18 @@
 #kwgNotice h3{margin:0 0 8px;font-size:22px;font-weight:600;color:#202124;letter-spacing:.1px}
 #kwgNotice p{margin:0;font-size:15px;color:#5F6368}
 @media (prefers-reduced-motion: reduce){#kwgNotice .kwg-notice-copy{transition:none}}
+/* Unfinished-section popup (owner, 2026-12-30): Real Estate + Shop only.
+   Appears 4 seconds after the visitor enters the section, once per entry. */
+#kwUnfinishedPopup{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Roboto,-apple-system,'Segoe UI',Arial,sans-serif}
+#kwUnfinishedPopup.hidden{display:none}
+#kwUnfinishedPopup .kw-pop-backdrop{position:absolute;inset:0;background:rgba(32,33,36,.5)}
+#kwUnfinishedPopup .kw-pop-card{position:relative;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.28);max-width:340px;width:100%;padding:24px;text-align:center}
+#kwUnfinishedPopup h3{margin:0 0 8px;font-size:20px;font-weight:600;color:#202124}
+#kwUnfinishedPopup p{margin:0;font-size:14.5px;line-height:1.45;color:#5F6368}
+#kwUnfinishedPopup .kw-pop-btns{display:flex;gap:10px;margin-top:20px}
+#kwUnfinishedPopup .kw-pop-btns button{flex:1;padding:11px 0;border-radius:9999px;font-size:14.5px;font-weight:600;cursor:pointer;border:1px solid transparent;font-family:inherit}
+#kwUnfinishedPopup .kw-pop-continue{background:#1a73e8;color:#fff}
+#kwUnfinishedPopup .kw-pop-cancel{background:#fff;color:#3c4043;border-color:#dadce0}
 .kwg{--bg-app:#FFFFFF;
   --bg-surface-search:#EAF1FB;
   --bg-surface-compose:#FFFFFF;
@@ -2469,6 +2481,20 @@
       </section>
   </main>
 
+  <!-- Unfinished-section popup (owner, 2026-12-30): shown only in the Real
+       Estate and Shop views, 4 seconds after entering, once per entry. -->
+  <div id="kwUnfinishedPopup" class="hidden" role="dialog" aria-modal="true" aria-labelledby="kwPopTitle">
+    <div class="kw-pop-backdrop"></div>
+    <div class="kw-pop-card">
+      <h3 id="kwPopTitle">Still being built</h3>
+      <p>This section isn't finished yet — it will be fully updated within two months.</p>
+      <div class="kw-pop-btns">
+        <button type="button" class="kw-pop-cancel" onclick="kwPopupCancel()">Cancel</button>
+        <button type="button" class="kw-pop-continue" onclick="kwPopupContinue()">Continue</button>
+      </div>
+    </div>
+  </div>
+
   <!-- =========================================================================
        4. CONTACT BROKER MODAL
        ========================================================================= -->
@@ -3591,10 +3617,45 @@
       kwgNoticeTimer = setTimeout(() => { kwgNoticeTimer = null; n.classList.add("show-copy"); }, 1000);
     }
 
+    // Unfinished-section popup (owner, 2026-12-30): Real Estate ("housing")
+    // and the Shop ("baby") are not finished yet. Four seconds after a
+    // visitor ENTERS one of those sections, a popup offers Continue (stay
+    // and keep viewing the preview) or Cancel (leave back home). Once per
+    // entry: moving between a section's grid and its item pages does not
+    // re-arm it; leaving the section and coming back in does.
+    const KW_UNFINISHED_SECTION = { housing: "housing", listing: "housing", baby: "baby", "baby-item": "baby", "furniture-item": "baby" };
+    let kwPopTimer = null;
+    let kwPopSection = null;
+    function kwShowUnfinishedPopup() {
+      const p = document.getElementById("kwUnfinishedPopup");
+      if (p) p.classList.remove("hidden");
+    }
+    function kwHideUnfinishedPopup() {
+      const p = document.getElementById("kwUnfinishedPopup");
+      if (p) p.classList.add("hidden");
+    }
+    function kwPopupContinue() { kwHideUnfinishedPopup(); }
+    function kwPopupCancel() { kwHideUnfinishedPopup(); navigateTo("home"); }
+    function kwUnfinishedNav(view, prevView) {
+      const sec = KW_UNFINISHED_SECTION[view] || null;
+      const prevSec = KW_UNFINISHED_SECTION[prevView] || null;
+      if (sec === prevSec) return;
+      if (kwPopTimer) { clearTimeout(kwPopTimer); kwPopTimer = null; }
+      kwHideUnfinishedPopup();
+      kwPopSection = sec;
+      if (sec) {
+        kwPopTimer = setTimeout(() => {
+          kwPopTimer = null;
+          if (KW_UNFINISHED_SECTION[currentView] === sec) kwShowUnfinishedPopup();
+        }, 4000);
+      }
+    }
+
     // Navigation
     const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser", "profile"];
     let currentView = "home";
     function navigateTo(view) {
+      const kwPrevView = currentView;
       const kwFromDetail = currentView === "baby-item" || currentView === "furniture-item";
       if (DIRCAT_BY_ID[view]) { openDirCat(DIRCAT_BY_ID[view]); return; }
       if (view === "furniture" || view === "baby") {
@@ -3621,6 +3682,7 @@
       }
       if (view === "cars") showCarsGrid();
       if (view === "messages") kwgShowNotice();
+      kwUnfinishedNav(view, kwPrevView);
       if (view === "fastsearch") { const fsf = document.getElementById("fsFrame"); if (fsf && !fsf.getAttribute("src")) fsf.setAttribute("src", "/fastsearch/"); }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
