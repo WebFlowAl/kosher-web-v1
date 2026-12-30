@@ -11,8 +11,9 @@
     html { background: #DCE9F5; }
     /* Legacy white splash can never flash - the intro gradient replaces it. */
     #splash-screen { display: none !important; }
-    #kwEntryIntro {
-      position: fixed; inset: 0; z-index: 100000; overflow: hidden;
+    #kwEntryIntro { position: fixed; inset: 0; z-index: 100000; overflow: hidden; }
+    #kwEntryIntro .kwi-grad {
+      position: absolute; inset: 0;
       background: linear-gradient(180deg, #2E6FB4 0%, #4B93D6 22%, #8FC0EA 40%, #C9DCEC 55%, #E8F0F7 75%, #F7FAFD 100%);
     }
     #kwEntryIntro .kwi-bg { opacity: 0; }
@@ -1474,7 +1475,8 @@
 /* Entry intro (owner 2026-12-30): gradient first, then his mountains alone,
    then the logo appears on them - his photo exactly as given, every visit.
    Tap anywhere: photo fades first, then the logo, then the white goes and the site is there. */
-#kwEntryIntro { position: fixed; inset: 0; z-index: 100000; background: linear-gradient(180deg, #2E6FB4 0%, #4B93D6 22%, #8FC0EA 40%, #C9DCEC 55%, #E8F0F7 75%, #F7FAFD 100%); overflow: hidden; cursor: pointer; touch-action: none; }
+#kwEntryIntro { position: fixed; inset: 0; z-index: 100000; background: #FFFFFF; overflow: hidden; cursor: pointer; touch-action: none; }
+#kwEntryIntro .kwi-grad { position: absolute; inset: 0; background: linear-gradient(180deg, #2E6FB4 0%, #4B93D6 22%, #8FC0EA 40%, #C9DCEC 55%, #E8F0F7 75%, #F7FAFD 100%); }
 #kwEntryIntro .kwi-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
 #kwEntryIntro .kwi-bg.on { opacity: 1; }
 #kwEntryIntro #kwiFull { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; }
@@ -1489,6 +1491,7 @@
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 <div id="kwEntryIntro" aria-hidden="true">
+  <div class="kwi-grad" id="kwiGrad"></div>
   <img class="kwi-bg" id="kwiBgP" src="assets/intro-bg-portrait.jpg" alt="">
   <div id="kwiFull">
     <img class="kwi-photo" id="kwiPhotoL" src="assets/intro-landscape.jpg" alt="">
@@ -1580,6 +1583,13 @@
   function showFull() {
     if (done || fullShown) return; fullShown = true;
     if (full) full.classList.add('on');
+    // Once the full stage has crossfaded in it covers the gradient layer
+    // completely; hide that layer so a later tap reveals the plain white
+    // backdrop behind the logo, exactly as the dismissal always worked.
+    setTimeout(function () {
+      var grad = document.getElementById('kwiGrad');
+      if (grad) grad.style.display = 'none';
+    }, 520);
   }
   function maybeFull() {
     if (done || fullShown || !compReady) return;
