@@ -1149,6 +1149,27 @@
       transition: transform 0.15s ease, background 0.2s ease;
     }
     .dir-home-btn:active { transform: translateX(-50%) scale(0.96); }
+
+    /* --- Mountain lock (owner-approved Dec 29, 2026): dawn-peak photo lock screen.
+       Lock-layer visuals only; unlock JS/handlers and home markup untouched. --- */
+    #lock-screen { justify-content: flex-start; }
+    .lock-photo { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .lock-photo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; }
+    .lock-photo-shade-top { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,12,28,.42) 0%, rgba(8,12,28,.14) 22%, rgba(8,12,28,0) 42%); }
+    .lock-photo-shade-bottom { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,12,28,.30) 0%, rgba(8,12,28,0) 20%); }
+    .lock-hero { position: relative; z-index: 1; margin-top: calc(env(safe-area-inset-top, 0px) + 7vh); }
+    .lock-date { font-size: clamp(17px, 4.6vw, 30px); font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.92); text-shadow: 0 1px 12px rgba(10,16,38,0.35); margin-bottom: 0.4vh; }
+    .lock-clock { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 26vw; font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: rgba(255,255,255,0.82); color: rgba(255,255,255,0.82); -webkit-text-stroke: 0; filter: drop-shadow(0 2px 34px rgba(10,16,38,0.22)); animation: none; }
+    @media (orientation: landscape) {
+      .lock-clock { font-size: 34vh; }
+      .lock-hero { margin-top: calc(env(safe-area-inset-top, 0px) + 4vh); }
+      .lock-date { font-size: 3.4vh; }
+    }
+    .lock-colon { animation: none; opacity: 1; }
+    .lock-pinwheel { display: none !important; }
+    .unlock-cue { z-index: 1; font-size: clamp(15px, 4vw, 19px); font-weight: 600; letter-spacing: 0.01em; color: #fff; background: rgba(255,255,255,0.20); border: 1px solid rgba(255,255,255,0.38); padding: 13px 30px; backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 8px 28px rgba(6,10,26,0.28), inset 0 1px 0 rgba(255,255,255,0.35); }
+    .lock-home-bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.85); box-shadow: 0 1px 6px rgba(6,10,26,0.35); z-index: 1; transition: opacity 0.4s ease-out; }
+    #lock-screen.unlocked .lock-home-bar { opacity: 0; }
   </style>
 </head>
 <body>
@@ -1220,6 +1241,11 @@
     </div>
 
     <section id="lock-screen" aria-label="Lock Screen">
+      <div class="lock-photo" aria-hidden="true">
+        <img class="lock-photo-img" src="assets/kiosk-lock-mountain.jpg" alt="">
+        <div class="lock-photo-shade-top"></div>
+        <div class="lock-photo-shade-bottom"></div>
+      </div>
       <div class="lock-hero">
         <div id="lock-date" class="lock-date">Monday, December 28</div>
         <div class="lock-clock" aria-label="Current Time">
@@ -1262,8 +1288,9 @@
         </svg>
       </div>
       <div class="unlock-cue">
-        <span>Swipe anywhere to unlock</span>
+        <span>Swipe up to open</span>
       </div>
+      <div class="lock-home-bar" aria-hidden="true"></div>
     </section>
 
     <div id="home-screen">
