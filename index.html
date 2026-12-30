@@ -840,6 +840,81 @@
     .kwb-menu button svg { width: 18px; height: 18px; flex: 0 0 auto; color: #5F6368; }
     .kwb-menu .kwb-menu-sep { height: 1px; background: #E8EAED; margin: 5px 8px; }
 
+    /* ---------- Directory slim bar (directory-opened sites only) ---------- */
+    /* When a business site is opened from the Directory, the full Chrome
+       chrome (tab strip + toolbar) is replaced by ONE slim bar, so the
+       site never looks like a browser inside a browser. */
+    .kwb-dirbar {
+      display: none; flex: 0 0 auto; height: 52px; padding: 0 8px;
+      align-items: center; gap: 6px;
+      background: #FFFFFF; border-bottom: 1px solid #E5E7EB;
+    }
+    #kwb-root.kwb-dirmode .kwb-dirbar { display: flex; }
+    #kwb-root.kwb-dirmode .kwb-tabstrip,
+    #kwb-root.kwb-dirmode .kwb-toolbar { display: none; }
+    .kwb-dirback {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 3px;
+      border: none; background: transparent; cursor: pointer;
+      color: #1A73E8; font-family: inherit; font-size: 14.5px; font-weight: 600;
+      padding: 8px 10px 8px 6px; border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kwb-dirback:hover { background: #F1F3F4; }
+    .kwb-dirback svg { width: 20px; height: 20px; display: block; }
+    .kwb-dirtitle {
+      flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column;
+      justify-content: center; line-height: 1.2;
+    }
+    .kwb-dirname {
+      font-size: 14.5px; font-weight: 600; color: #1F2937;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kwb-dirhost {
+      font-size: 12px; color: #5F6368;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .kwb-dirchrome {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
+      border: 1px solid #DADCE0; background: #FFFFFF; cursor: pointer;
+      color: #1F2937; font-family: inherit; font-size: 13px; font-weight: 600;
+      padding: 7px 12px; border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kwb-dirchrome:hover { background: #F8F9FA; }
+    .kwb-dirchrome svg { width: 15px; height: 15px; display: block; }
+
+    /* ---------- Directory note (non-blocking, self-dismissing) ---------- */
+    /* A tiny note at the top-right of the content area when a
+       directory-opened site loads: the site underneath stays fully
+       usable; only the note itself takes taps. A thin line drains over
+       5 seconds, then the note fades away on its own. */
+    .kwb-dirnote {
+      position: absolute; top: 10px; right: 10px; z-index: 7;
+      max-width: min(330px, calc(100% - 20px));
+      background: #FFFFFF; border: 1px solid #E8EAED; border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+      padding: 10px 12px 13px; overflow: hidden;
+      display: flex; align-items: center; gap: 10px;
+      opacity: 1; transition: opacity 300ms ease;
+      font-size: 13px; color: #1F2937;
+    }
+    .kwb-dirnote.kwb-note-out { opacity: 0; pointer-events: none; }
+    .kwb-dirnote-text { line-height: 1.3; }
+    .kwb-dirnote-open {
+      flex: 0 0 auto; border: none; background: #E8F0FE; color: #1A73E8;
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      border-radius: 999px; padding: 6px 10px; cursor: pointer; white-space: nowrap;
+    }
+    .kwb-dirnote-open:hover { background: #D3E3FD; }
+    .kwb-dirnote-line {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+      background: #1A73E8; transform-origin: left center; transform: scaleX(1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kwb-dirnote { transition: none; }
+      .kwb-dirnote-line { transition: none !important; }
+    }
+
     /* ---------- Content ---------- */
     .kwb-content { flex: 1 1 auto; position: relative; overflow: hidden; background: #F8F9FA; }
     .kwb-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: none; background: #FFFFFF; }
@@ -2572,6 +2647,21 @@
   <!-- ======================= VIEW: KOSHERWEB BROWSER (live) ======================= -->
   <section id="view-browser" class="hidden">
     <div id="kwb-root">
+      <!-- Directory slim bar (shown only for directory-opened sites) -->
+      <div class="kwb-dirbar" id="kwbDirBar">
+        <button type="button" class="kwb-dirback" id="kwbDirBackBtn" aria-label="Back to the business page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+          <span>Back</span>
+        </button>
+        <div class="kwb-dirtitle">
+          <span class="kwb-dirname" id="kwbDirName"></span>
+          <span class="kwb-dirhost" id="kwbDirHost"></span>
+        </div>
+        <button type="button" class="kwb-dirchrome" id="kwbDirChromeBtn" aria-label="Open this site in Chrome">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L11 13"/><path d="M20 14v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6a1.5 1.5 0 0 1 1.5-1.5H10"/></svg>
+          <span>Open in Chrome</span>
+        </button>
+      </div>
       <!-- Tab strip -->
       <div class="kwb-tabstrip">
         <span class="kwb-chromeicon" id="kwbChromeIcon" aria-hidden="true"><svg class="kwb-chrome-glass" id="kwbChromeGlass" viewBox="0 0 48 48"><defs><linearGradient id="kwbCgR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9D97"/><stop offset="1" stop-color="#EA4335"/></linearGradient><linearGradient id="kwbCgY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDD663"/><stop offset="1" stop-color="#FBBC04"/></linearGradient><linearGradient id="kwbCgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81C995"/><stop offset="1" stop-color="#34A853"/></linearGradient><radialGradient id="kwbCgB" cx="0.38" cy="0.3" r="0.95"><stop offset="0" stop-color="#AECBFA"/><stop offset="0.55" stop-color="#4285F4"/><stop offset="1" stop-color="#1A73E8"/></radialGradient><clipPath id="kwbCgClip"><circle cx="24" cy="24" r="22"/></clipPath></defs><g clip-path="url(#kwbCgClip)"><path d="M24 24 L24 2 A22 22 0 0 1 43.05 35 Z" fill="url(#kwbCgR)" fill-opacity="0.92"/><path d="M24 24 L43.05 35 A22 22 0 0 1 4.95 35 Z" fill="url(#kwbCgY)" fill-opacity="0.92"/><path d="M24 24 L4.95 35 A22 22 0 0 1 24 2 Z" fill="url(#kwbCgG)" fill-opacity="0.92"/><ellipse cx="16.5" cy="11" rx="11" ry="5" fill="#FFFFFF" opacity="0.4" transform="rotate(-16 16.5 11)"/></g><circle cx="24" cy="24" r="9" fill="url(#kwbCgB)" stroke="rgba(255,255,255,0.9)" stroke-width="3"/><circle cx="24" cy="24" r="21.3" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/></svg><svg class="kwb-chrome-flat" id="kwbChromeFlat" viewBox="0 0 48 48"><path d="M24 24 L24 2 A22 22 0 0 1 43.05 35 Z" fill="#EA4335"/><path d="M24 24 L43.05 35 A22 22 0 0 1 4.95 35 Z" fill="#FBBC04"/><path d="M24 24 L4.95 35 A22 22 0 0 1 24 2 Z" fill="#34A853"/><circle cx="24" cy="24" r="9" fill="#4285F4" stroke="#FFFFFF" stroke-width="3"/></svg></span>
@@ -2623,6 +2713,12 @@
       <!-- Content -->
       <div class="kwb-content" id="kwbContent">
         <div class="kwb-loading kwb-hidden" id="kwbLoading"></div>
+        <!-- Directory note: tiny, non-blocking, drains away in 5 seconds -->
+        <div class="kwb-dirnote kwb-hidden" id="kwbDirNote" role="status">
+          <span class="kwb-dirnote-text">You're viewing inside KosherWeb</span>
+          <button type="button" class="kwb-dirnote-open" id="kwbDirNoteOpen">Open in your browser</button>
+          <span class="kwb-dirnote-line" id="kwbDirNoteLine"></span>
+        </div>
         <!-- Start page -->
         <div class="kwb-start" id="kwbStart">
           <button type="button" class="kwb-corner kwb-corner-left" id="kwbCustomizeBtn" aria-label="Customize — edit Frequent Sites and Shortcuts">
@@ -3500,6 +3596,7 @@
 
     document.getElementById("btn-back").addEventListener("click", () => {
       if (window.kbCancelTransition && window.kbCancelTransition()) { navigateTo("home"); return; }
+      if (currentView === "browser" && window.kwbDirBack && window.kwbDirBack()) return;
       if (currentView === "directory-detail") { closeDirDetail(); return; }
       navigateTo(currentView === "listing" ? "housing" : currentView === "baby-item" ? "baby" : currentView === "furniture-item" ? "furniture" : "home");
     });
@@ -4299,7 +4396,7 @@
       if (evt) { evt.preventDefault(); evt.stopPropagation(); }
       const b = dirByNum[num];
       if (!b || !b.website) return false;
-      if (window.kwbOpenDirectorySite) window.kwbOpenDirectorySite(b.website, b.n);
+      if (window.kwbOpenDirectorySite) window.kwbOpenDirectorySite(b.website, b.n, { view: currentView, num: b.num });
       else window.open(b.website, "_blank", "noopener");
       return false;
     };
@@ -5319,6 +5416,13 @@
       let savedBodyOverflow = null;
       let loadTimer = null;
       let pendingDirLoad = null;
+      // Directory slim mode: set only while a directory-opened site is
+      // being shown (see window.kwbOpenDirectorySite). Holds the business
+      // name/host for the slim bar and where Back should return to.
+      let dirMode = null;
+      let dirNoteTimer = null;
+      let dirNoteFadeTimer = null;
+      let dirNoteFor = null; // "tabId|url" the note was already shown for
 
       const $ = id => document.getElementById(id);
       const els = {};
@@ -5326,7 +5430,9 @@
        "kwbCounterBtn", "kwbMenuBtn", "kwbMenu", "kwbContent", "kwbStart", "kwbFrame", "kwbBlocked", "kwbPanel",
        "kwbTabGrid", "kwbLoading", "kwbSearchForm", "kwbSearchInput", "kwbMicBtn", "kwbAiModeBtn",
        "kwbIncognitoBtn", "kwbCustomizeBtn", "kwbProfileBtn", "kwbProfilePop", "kwbFreq",
-       "kwbDiscoverBody", "kwbPrivateNote"].forEach(id => { els[id] = $(id); });
+       "kwbDiscoverBody", "kwbPrivateNote",
+       "kwbDirBar", "kwbDirBackBtn", "kwbDirName", "kwbDirHost", "kwbDirChromeBtn",
+       "kwbDirNote", "kwbDirNoteOpen", "kwbDirNoteLine"].forEach(id => { els[id] = $(id); });
 
       function activeTab() { return tabs.find(t => t.id === activeTabId) || null; }
       function esc(s) { return window.escHtml ? escHtml(String(s == null ? "" : s)) : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -5569,7 +5675,7 @@
           renderBlocked();
         });
         const back = $("kwbBlockedBack");
-        if (back) back.addEventListener("click", goBack);
+        if (back) back.addEventListener("click", () => { if (dirMode) exitDirBrowser(); else goBack(); });
       }
       function renderEmbedBlocked() {
         const t = activeTab();
@@ -5606,7 +5712,7 @@
         const ext = $("kwbDirOpenExt");
         if (ext) ext.addEventListener("click", () => { if (url) window.open(url, "_blank", "noopener"); });
         const back = $("kwbDirBlockedBack");
-        if (back) back.addEventListener("click", goBack);
+        if (back) back.addEventListener("click", () => { if (dirMode) exitDirBrowser(); else goBack(); });
       }
       function shieldSvg() {
         return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M12 8v5"/><path d="M12 16.5h.01"/></svg>';
@@ -5649,6 +5755,10 @@
       }
       function renderContent() {
         const t = activeTab();
+        // The directory note belongs to a directory-opened page on
+        // screen; any other state (notice card, start page, another
+        // tab) takes it away.
+        if (!dirMode || !t || !t.dirSite || t.state !== "page") hideDirNote();
         const showStart = !!t && t.state === "start";
         els.kwbStart.classList.toggle("kwb-hidden", !showStart);
         els.kwbFrame.classList.toggle("kwb-hidden", !(t && t.state === "page"));
@@ -5844,6 +5954,9 @@
 
       // ---------- open / close the browser view ----------
       function openBrowser() {
+        // Any fresh open starts in the regular browser UI; the directory
+        // entry point turns slim mode on again right after this call.
+        clearDirMode();
         if (!tabs.length) newTab(false);
         if (savedBodyOverflow === null) savedBodyOverflow = document.body.style.overflow || "";
         document.body.style.overflow = "hidden";
@@ -5851,12 +5964,14 @@
         renderAll(); renderFreq(); renderDiscover();
       }
       function exitBrowser() {
+        clearDirMode();
         document.body.style.overflow = savedBodyOverflow || "";
         savedBodyOverflow = null;
         closeMenu();
         navigateTo("home");
       }
       function exitToChat() {
+        clearDirMode();
         document.body.style.overflow = savedBodyOverflow || "";
         savedBodyOverflow = null;
         closeMenu();
@@ -5875,17 +5990,99 @@
       // set (dirSessionHosts) and the tab is marked directory-opened,
       // so a frame refusal lands on the honest notice card with an
       // "Open in your browser" way out.
-      window.kwbOpenDirectorySite = function (rawUrl, name) {
+      window.kwbOpenDirectorySite = function (rawUrl, name, ret) {
         openBrowser();
         const t = activeTab();
         if (!t) return;
         const u = dirNormalizeUrl(rawUrl);
+        // Slim mode for this visit: one slim bar instead of the tab
+        // strip + toolbar, and Back returns to where the visitor was
+        // (the business's detail view, or the directory list).
+        dirMode = {
+          name: name || "",
+          host: u ? u.hostname.replace(/^www\./, "") : "",
+          ret: ret || null
+        };
+        applyDirMode();
         if (!u) { showBlockedCard(rawUrl, null, "invalid"); return; }
         dirSessionHosts.add(u.hostname.toLowerCase());
         pendingDirLoad = { url: u.href, rawUrl: String(rawUrl), name: name || "" };
         loadUrl(u.href, true);
         pendingDirLoad = null;
       };
+
+      // ---------- directory slim mode ----------
+      function applyDirMode() {
+        const root = $("kwb-root");
+        if (!root) return;
+        if (dirMode) {
+          root.classList.add("kwb-dirmode");
+          els.kwbDirName.textContent = dirMode.name || "Website";
+          els.kwbDirHost.textContent = dirMode.host || "";
+          els.kwbDirHost.style.display = dirMode.host ? "" : "none";
+        } else {
+          root.classList.remove("kwb-dirmode");
+          hideDirNote();
+        }
+      }
+      function clearDirMode() {
+        dirMode = null;
+        dirNoteFor = null;
+        applyDirMode();
+      }
+      // Back from a directory-opened site: the browser goes away and the
+      // visitor lands exactly where they were before — the same
+      // business's detail view (its card was never re-rendered while the
+      // browser was open, so its state is untouched), or the directory
+      // list when the site was opened from a list row.
+      function exitDirBrowser() {
+        const ret = dirMode ? dirMode.ret : null;
+        clearDirMode();
+        document.body.style.overflow = savedBodyOverflow || "";
+        savedBodyOverflow = null;
+        closeMenu(); hidePanel(); hideTabGrid();
+        if (ret && ret.view === "directory-detail") navigateTo("directory-detail");
+        else navigateTo("directory");
+      }
+      // The site header's Back button consults this while the browser
+      // view is up: in directory mode it means "back to the business".
+      window.kwbDirBack = function () {
+        if (!dirMode) return false;
+        exitDirBrowser();
+        return true;
+      };
+
+      // ---------- directory note (tiny, non-blocking, 5 seconds) ----------
+      function hideDirNote() {
+        if (dirNoteTimer) { clearTimeout(dirNoteTimer); dirNoteTimer = null; }
+        if (dirNoteFadeTimer) { clearTimeout(dirNoteFadeTimer); dirNoteFadeTimer = null; }
+        if (els.kwbDirNote) {
+          els.kwbDirNote.classList.add("kwb-hidden");
+          els.kwbDirNote.classList.remove("kwb-note-out");
+        }
+      }
+      function showDirNote() {
+        const t = activeTab();
+        if (!dirMode || !t || !t.dirSite || t.state !== "page") return;
+        const key = t.id + "|" + (t.dirUrl || "");
+        if (dirNoteFor === key) return; // once per directory-opened site
+        dirNoteFor = key;
+        hideDirNote();
+        const note = els.kwbDirNote, line = els.kwbDirNoteLine;
+        if (!note || !line) return;
+        note.classList.remove("kwb-hidden");
+        // Restart the drain from full, then let it empty over 5s.
+        line.style.transition = "none";
+        line.style.transform = "scaleX(1)";
+        void line.offsetWidth;
+        line.style.transition = "transform 5s linear";
+        line.style.transform = "scaleX(0)";
+        dirNoteTimer = setTimeout(() => {
+          dirNoteTimer = null;
+          note.classList.add("kwb-note-out");
+          dirNoteFadeTimer = setTimeout(() => { dirNoteFadeTimer = null; hideDirNote(); }, 320);
+        }, 5000);
+      }
 
       // ---------- menu / profile ----------
       function closeMenu() { els.kwbMenu.classList.remove("open"); els.kwbProfilePop.classList.remove("open"); }
@@ -5926,6 +6123,18 @@
         const url = currentUrl(t) || t.dirRawUrl;
         if (url) window.open(url, "_blank", "noopener");
       });
+      // Slim bar (directory mode): Back returns to the business page;
+      // "Open in Chrome" and the note's action open the listed site in
+      // the visitor's own browser (the original listed address).
+      els.kwbDirBackBtn.addEventListener("click", exitDirBrowser);
+      const openDirSiteExternal = () => {
+        const t = activeTab();
+        if (!t) return;
+        const url = t.dirRawUrl || currentUrl(t);
+        if (url) window.open(url, "_blank", "noopener");
+      };
+      els.kwbDirChromeBtn.addEventListener("click", openDirSiteExternal);
+      els.kwbDirNoteOpen.addEventListener("click", openDirSiteExternal);
       els.kwbCounterBtn.addEventListener("click", openTabGrid);
       els.kwbAiBtn.addEventListener("click", exitToChat);
       els.kwbAiModeBtn.addEventListener("click", exitToChat);
@@ -6044,6 +6253,10 @@
             t.state = "dirblocked"; renderContent();
           }
         } catch (e) { /* cross-origin: title stays host-based */ }
+        // A directory-opened site that really loaded earns the tiny
+        // 5-second note (never on the frame-block notice — that state
+        // was set above and fails this check).
+        if (t && t.state === "page" && t.dirSite && dirMode) showDirNote();
       });
 
       els.kwbFrame.addEventListener("error", () => {
