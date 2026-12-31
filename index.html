@@ -2534,16 +2534,38 @@
     #search-input.ph-fade::placeholder { opacity: 0; }
     .ph-label { transition: opacity .3s ease; }
     .ph-label.ph-fade { opacity: 0; }
+    /* Type-ahead / recent-searches dropdown under the search pill */
+    #search-suggest { max-height: 46vh; overflow-y: auto; }
+    #search-suggest:hover, #search-suggest:active { transform: none; }
+    #search-suggest .sg-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #9aa0a6; }
+    #search-suggest .sg-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 9px 16px; cursor: pointer; background: transparent; border: none; font-family: inherit; }
+    #search-suggest .sg-row:hover, #search-suggest .sg-row.sg-active { background: #f1f5f9; }
+    #search-suggest .sg-name { font-size: 14.5px; font-weight: 600; color: #0f172a; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #search-suggest .sg-name-lite { font-weight: 500; }
+    #search-suggest .sg-count { font-size: 12.5px; color: #64748b; white-space: nowrap; }
+    #search-suggest .sg-tile { width: 32px; height: 32px; border-radius: 9px; color: #ffffff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    #search-suggest .sg-biz { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    #search-suggest .sg-biz .sg-name { flex: none; }
+    #search-suggest .sg-sub { font-size: 12.5px; color: #64748b; }
+    #search-suggest .sg-clock { color: #94a3b8; flex-shrink: 0; display: flex; }
+    #search-suggest .sg-chip { padding: 7px 13px; border-radius: 999px; background: #f1f5f9; border: none; font-family: inherit; font-size: 13.5px; font-weight: 500; color: #334155; cursor: pointer; }
+    #search-suggest .sg-chip:hover { background: #e2e8f0; }
+    #search-suggest .sg-clear { font-size: 12px; font-weight: 600; color: #94a3b8; cursor: pointer; background: none; border: none; font-family: inherit; text-transform: none; letter-spacing: 0; padding: 2px 4px; }
+    #search-suggest .sg-clear:hover { color: #334155; }
+    #search-suggest .sg-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 16px 14px; }
   </style>
   <div id="search-overlay" class="fixed inset-0 z-50 hidden flex-col bg-white p-4 sm:p-6">
     <div class="w-full max-w-2xl mx-auto space-y-5 flex flex-col max-h-full">
-      <div class="flex items-center gap-3 h-[54px] px-5 g-search-pill">
-        <svg class="text-slate-600 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input id="search-input" type="text" placeholder="Search businesses" class="w-full bg-transparent text-[15.5px] text-slate-900 placeholder-slate-400 focus:outline-none" autofocus />
-        <button onclick="clearSearch()" class="text-[12px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Clear</button>
-        <button onclick="closeSearch()" class="bare-icon shrink-0" aria-label="Close Search">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
-        </button>
+      <div class="relative shrink-0">
+        <div class="flex items-center gap-3 h-[54px] px-5 g-search-pill">
+          <svg class="text-slate-600 shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="search-input" type="text" placeholder="Search businesses" autocomplete="off" class="w-full bg-transparent text-[15.5px] text-slate-900 placeholder-slate-400 focus:outline-none" autofocus />
+          <button onclick="clearSearch()" class="text-[12px] font-semibold text-slate-400 hover:text-slate-700 cursor-pointer">Clear</button>
+          <button onclick="closeSearch()" class="bare-icon shrink-0" aria-label="Close Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="search-suggest" class="hidden absolute left-0 right-0 top-full mt-2 z-20 g-card py-1.5" role="listbox" aria-label="Search suggestions"></div>
       </div>
       <div id="search-results" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 pb-8"></div>
     </div>
@@ -5097,7 +5119,7 @@
       return null;
     }
 
-    function renderCategoryResults(cats) {
+    function renderCategoryResults(cats, correctedLabel) {
       let sectionCard = "";
       if (cats.includes("Real Estate")) {
         sectionCard = `<div class="g-card p-4 cursor-pointer col-span-full" onclick="closeSearch(); navigateTo('housing')">
@@ -5116,11 +5138,445 @@
           </div>
         </div>`;
       }).join("");
-      document.getElementById("search-results").innerHTML = sectionCard + groups;
+      const kwNote = correctedLabel ? `<p class="col-span-full text-[13px] text-slate-500">Showing results for <span class="font-semibold text-slate-700">${escHtml(correctedLabel)}</span></p>` : "";
+      document.getElementById("search-results").innerHTML = kwNote + sectionCard + groups;
       // dirRow's own click opens the detail; from the search overlay the
       // overlay itself must close too, or it stays on top of the detail.
       // (The Website slot stops propagation, so it never triggers this.)
       document.querySelectorAll("#search-results .dir-row").forEach(r => r.addEventListener("click", () => closeSearch()));
+    }
+
+    /* ---- Home search upgrades (v2): grouped results for every search,
+       type-ahead suggestions, typo tolerance, did-you-mean help and
+       on-device recent searches. The category-intent logic above is
+       reused as-is; everything below only organizes what comes after. */
+
+    // Capped Levenshtein: we only ever care about distances up to 3.
+    function kwLev(a, b) {
+      if (a === b) return 0;
+      const la = a.length, lb = b.length;
+      if (!la) return lb;
+      if (!lb) return la;
+      if (Math.abs(la - lb) > 3) return 99;
+      let prev = [], cur = [];
+      for (let j = 0; j <= lb; j++) prev[j] = j;
+      for (let i = 1; i <= la; i++) {
+        cur[0] = i;
+        let best = i;
+        for (let j = 1; j <= lb; j++) {
+          const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+          cur[j] = v;
+          if (v < best) best = v;
+        }
+        if (best > 3) return 99;
+        const t = prev; prev = cur; cur = t;
+      }
+      return prev[lb];
+    }
+    function kwTol(len) { return len <= 3 ? 0 : len <= 6 ? 1 : 2; }
+
+    // Distinctive business-name words (4+ chars) -> the businesses using them.
+    const KW_BIZ_WORDS = (() => {
+      const m = {};
+      DIRECTORY.forEach(b => {
+        b.n.toLowerCase().split(/[^a-z0-9']+/).filter(w => w.length >= 4).forEach(w => {
+          (m[w] = m[w] || new Set()).add(b.num);
+        });
+      });
+      return m;
+    })();
+
+    // Category-shaped correction candidates within edit distance `tol`.
+    function kwCategoryCandidates(q, tol) {
+      const out = [];
+      DIR_CATEGORIES.forEach(c => { const d = kwLev(q, c.toLowerCase()); if (d <= tol) out.push({ d, cats: [c], label: c, setValue: c }); });
+      Object.keys(CAT_SYNONYMS).forEach(k => { const d = kwLev(q, k); if (d <= tol) out.push({ d, cats: CAT_SYNONYMS[k].slice(), label: k.charAt(0).toUpperCase() + k.slice(1), setValue: k }); });
+      Object.keys(CAT_TOKEN).forEach(k => { const d = kwLev(q, k); if (d <= tol) out.push({ d, cats: [CAT_TOKEN[k]], label: CAT_TOKEN[k], setValue: CAT_TOKEN[k] }); });
+      return out;
+    }
+
+    // A strong, unique correction for a query that matched nothing:
+    // a category (kind "cat") or a business name to re-search (kind "term").
+    // Returns null when the best correction is tied between two targets.
+    function findCorrection(q) {
+      const tol = kwTol(q.length);
+      if (!tol) return null;
+      const best = new Map();
+      const consider = (d, item) => {
+        const k = item.kind + "|" + (item.kind === "cat" ? item.label : item.term);
+        if (!best.has(k) || d < best.get(k).d) best.set(k, { d, ...item });
+      };
+      kwCategoryCandidates(q, tol).forEach(c => consider(c.d, { kind: "cat", cats: c.cats, label: c.label }));
+      if (!q.includes(" ")) {
+        Object.keys(KW_BIZ_WORDS).forEach(w => {
+          if (KW_BIZ_WORDS[w].size !== 1) return;
+          const d = kwLev(q, w);
+          if (d <= tol) { const b = dirByNum[[...KW_BIZ_WORDS[w]][0]]; consider(d, { kind: "term", term: b.n, label: b.n }); }
+        });
+      }
+      DIRECTORY.forEach(b => { const d = kwLev(q, b.n.toLowerCase()); if (d <= tol) consider(d, { kind: "term", term: b.n, label: b.n }); });
+      if (!best.size) return null;
+      const all = [...best.values()].sort((a, b) => a.d - b.d);
+      if (all.length > 1 && all[1].d === all[0].d) return null;
+      return all[0];
+    }
+
+    // Closest categories / businesses for the no-results "Did you mean" row.
+    function kwDidYouMean(q) {
+      const best = new Map();
+      const consider = (d, item) => {
+        const k = item.kind + "|" + item.label;
+        if (!best.has(k) || d < best.get(k).d) best.set(k, { d, ...item });
+      };
+      kwCategoryCandidates(q, 3).forEach(c => consider(c.d, { kind: "cat", label: c.label, cats: c.cats, setValue: c.setValue }));
+      if (!q.includes(" ")) {
+        Object.keys(KW_BIZ_WORDS).forEach(w => {
+          if (KW_BIZ_WORDS[w].size !== 1) return;
+          const d = kwLev(q, w);
+          if (d <= 3) { const b = dirByNum[[...KW_BIZ_WORDS[w]][0]]; consider(d, { kind: "biz", label: b.n, num: b.num }); }
+        });
+      }
+      DIRECTORY.forEach(b => { const d = kwLev(q, b.n.toLowerCase()); if (d <= 3) consider(d, { kind: "biz", label: b.n, num: b.num }); });
+      return [...best.values()]
+        .sort((a, b) => (a.d - b.d) || ((a.kind === "cat" ? 0 : 1) - (b.kind === "cat" ? 0 : 1)))
+        .slice(0, 4);
+    }
+
+    // The de-duplicated search pool (same de-dup rule as before).
+    function searchPool() {
+      const seen = new Set();
+      return getSearchIndex().filter(i => {
+        const k = (i.title + "|" + i.cat + "|" + i.sub).toLowerCase();
+        if (seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      });
+    }
+
+    // The ranked matcher, unchanged from the original runSearch scoring.
+    function scoreSearch(pool, q) {
+      // Small synonym map so brand/generic baby-care terms reach the baby section
+      const SYN = { pampers: "baby", diaper: "baby", diapers: "baby" };
+      const words = q.split(" ").map(w => ({ w, terms: SYN[w] ? [w, SYN[w]] : [w] }));
+      const scored = [];
+      pool.forEach((entry, order) => {
+        const title = entry.title.toLowerCase();
+        const meta = (entry.cat + " " + entry.sub).toLowerCase();
+        const all = title + " " + meta;
+        const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
+        let matched = 0, titleWordHits = 0;
+        words.forEach(({ terms }) => {
+          if (terms.some(t => all.includes(t))) matched++;
+          if (titleWords.some(tw => terms.some(t => tw.startsWith(t)))) titleWordHits++;
+        });
+        if (!matched) return;
+        let tier;
+        if (title === q) tier = 100;                                   // exact name
+        else if (title.startsWith(q)) tier = 95;                       // name prefix
+        else if (title.includes(q)) tier = 90;                         // phrase in name
+        else if (titleWordHits === words.length) tier = 80;            // every word in the name
+        else if (titleWordHits > 0) tier = 70;                         // some words in the name
+        else if (matched === words.length && words.some(({ terms }) => terms.some(t => meta.includes(t)))) tier = 60; // category / town / other fields
+        else if (matched === words.length) tier = 45;                  // all words, substring-only
+        else tier = 30;                                                // partial / substring noise, last
+        scored.push({ entry, order, tier, matched });
+      });
+      // AND-ish: when anything matches every query word, show only those;
+      // otherwise fall back to the entries matching the most words.
+      const full = scored.filter(s => s.matched === words.length);
+      const use = (words.length > 1 && full.length) ? full : scored;
+      use.sort((a, b) => (b.matched - a.matched) || (b.tier - a.tier) || (a.order - b.order));
+      return use.map(s => s.entry);
+    }
+
+    // The result card, byte-for-byte the markup the flat grid used.
+    function searchCard(h) {
+      return `<div class="g-card p-4 cursor-pointer" onclick="closeSearch(); ${h.biz ? `openDirDetail(${h.biz})` : (h.act ? h.act : `navigateTo('${h.nav}')`)}">
+          <p class="text-[11px] font-semibold text-blue-600">${h.cat}</p>
+          <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">${h.title}</p>
+          <p class="text-[12.5px] text-slate-500 truncate mt-0.5">${h.sub}</p>
+        </div>`;
+    }
+
+    const KW_RE_SECTION_CARD = `<div class="g-card p-4 cursor-pointer col-span-full" onclick="closeSearch(); navigateTo('housing')">
+          <p class="text-[11px] font-semibold text-blue-600">Real Estate Section</p>
+          <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">Homes for Sale &amp; Rent</p>
+          <p class="text-[12.5px] text-slate-500 truncate mt-0.5">Browse homes and listings in the Real Estate section</p>
+        </div>`;
+
+    // Every non-category search renders grouped by type — Businesses first
+    // (as directory rows), then Products, Websites, and Real Estate with
+    // its section entry — so types never look mixed up again.
+    function renderGroupedResults(hits, noteHtml) {
+      const g = { biz: [], prod: [], web: [], re: [] };
+      hits.forEach(h => {
+        if (h.biz) g.biz.push(h);
+        else if (h.cat === "Real Estate") g.re.push(h);
+        else if (h.cat === "Trades") g.web.push(h);
+        else g.prod.push(h);
+      });
+      let html = noteHtml || "";
+      if (g.biz.length) {
+        html += `<div class="dir-group col-span-full">
+          <h3 class="dir-group-title">Businesses <span class="dir-group-count">${g.biz.length} businesses</span></h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${g.biz.map(h => dirRow(dirByNum[h.biz])).join("")}
+          </div>
+        </div>`;
+      }
+      const cardGroup = (title, arr, countWord) => {
+        if (!arr.length) return "";
+        return `<div class="dir-group col-span-full">
+          <h3 class="dir-group-title">${title} <span class="dir-group-count">${arr.length} ${countWord}</span></h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${arr.map(searchCard).join("")}
+          </div>
+        </div>`;
+      };
+      html += cardGroup("Products", g.prod, "products");
+      html += cardGroup("Websites", g.web, "websites");
+      if (g.re.length) {
+        html += `<div class="dir-group col-span-full">
+          <h3 class="dir-group-title">Real Estate <span class="dir-group-count">${g.re.length} listings</span></h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${KW_RE_SECTION_CARD}
+            ${g.re.map(searchCard).join("")}
+          </div>
+        </div>`;
+      }
+      document.getElementById("search-results").innerHTML = html;
+      // Same overlay-close wiring the category results use.
+      document.querySelectorAll("#search-results .dir-row").forEach(r => r.addEventListener("click", () => closeSearch()));
+    }
+
+    let kwDym = [];
+    function renderNoResults(q) {
+      kwDym = kwDidYouMean(q);
+      const chips = kwDym.length ? `
+          <p class="text-[13px] text-slate-400 mt-5 mb-2.5">Did you mean:</p>
+          <div class="flex flex-wrap justify-center gap-2">${kwDym.map((s, i) => `<button type="button" class="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[13.5px] font-medium text-slate-700 cursor-pointer" onclick="kwPickDym(${i})">${escHtml(s.label)}</button>`).join("")}</div>` : "";
+      document.getElementById("search-results").innerHTML = `<div class="col-span-full text-center py-10">
+          <p class="text-[14.5px] text-slate-500">No matches for &ldquo;${escHtml(q)}&rdquo;</p>${chips}
+        </div>`;
+    }
+    window.kwPickDym = function(i) { const it = kwDym[i]; if (it) kwApplyPick(it); };
+
+    /* ---- Recent searches + category usage (this device only) ---- */
+    function kwLoadRecents() {
+      try {
+        const r = JSON.parse(localStorage.getItem("kwHomeRecentV1") || "[]");
+        return Array.isArray(r) ? r.filter(x => typeof x === "string" && x) : [];
+      } catch (e) { return []; }
+    }
+    function kwSaveRecent(q) {
+      q = (q || "").trim();
+      if (!q) return;
+      try {
+        const r = kwLoadRecents().filter(x => x.toLowerCase() !== q.toLowerCase());
+        r.unshift(q);
+        localStorage.setItem("kwHomeRecentV1", JSON.stringify(r.slice(0, 6)));
+      } catch (e) {}
+    }
+    function kwBumpCats(cats) {
+      try {
+        const u = JSON.parse(localStorage.getItem("kwHomeCatUseV1") || "{}");
+        (cats || []).forEach(c => { u[c] = (u[c] || 0) + 1; });
+        localStorage.setItem("kwHomeCatUseV1", JSON.stringify(u));
+      } catch (e) {}
+    }
+    function kwPopularCats() {
+      let use = {};
+      try { use = JSON.parse(localStorage.getItem("kwHomeCatUseV1") || "{}"); } catch (e) {}
+      const counts = {};
+      DIRECTORY.forEach(b => { counts[b.c] = (counts[b.c] || 0) + 1; });
+      return DIR_CATEGORIES.slice()
+        .sort((a, b) => ((use[b] || 0) - (use[a] || 0)) || ((counts[b] || 0) - (counts[a] || 0)))
+        .slice(0, 8);
+    }
+
+    /* ---- Type-ahead / recents dropdown ---- */
+    const suggestEl = document.getElementById("search-suggest");
+    let kwSugg = [];      // pickable items behind the visible .sg-row order
+    let kwPopCats = [];   // popular-category chips in the recents view
+    let kwSuggActive = -1;
+
+    function hideSuggest() {
+      if (suggestEl) { suggestEl.classList.add("hidden"); suggestEl.innerHTML = ""; }
+      kwSugg = [];
+      kwSuggActive = -1;
+    }
+
+    function kwCatCount(cats) {
+      return cats.reduce((n, c) => n + DIRECTORY.filter(b => b.c === c).length, 0);
+    }
+
+    function kwSuggestData(q) {
+      const cats = [], biz = [];
+      const seenCat = new Set();
+      const addCat = (label, catsArr, setValue) => {
+        if (seenCat.has(label)) return;
+        seenCat.add(label);
+        cats.push({ kind: "cat", label, cats: catsArr, setValue, count: kwCatCount(catsArr) });
+      };
+      DIR_CATEGORIES.forEach(c => {
+        const cl = c.toLowerCase();
+        if (cl.includes(q) || cl.split(/[^a-z0-9]+/).some(w => w && w.startsWith(q))) addCat(c, [c], c);
+      });
+      Object.keys(CAT_SYNONYMS).forEach(k => {
+        if (k.startsWith(q) || k.includes(q)) addCat(k.charAt(0).toUpperCase() + k.slice(1), CAT_SYNONYMS[k].slice(), k);
+      });
+      Object.keys(CAT_TOKEN).forEach(k => { if (k.startsWith(q)) addCat(CAT_TOKEN[k], [CAT_TOKEN[k]], CAT_TOKEN[k]); });
+      if (!cats.length && q.length >= 5) {
+        kwCategoryCandidates(q, kwTol(q.length)).slice(0, 2).forEach(c => addCat(c.label, c.cats, c.setValue));
+      }
+      const scored = [];
+      DIRECTORY.forEach((b, i) => {
+        const n = b.n.toLowerCase();
+        let s = -1;
+        if (n.startsWith(q)) s = 3;
+        else if (n.split(/[^a-z0-9']+/).some(w => w.startsWith(q))) s = 2;
+        else if (n.includes(q)) s = 1;
+        else if (q.length >= 4) {
+          const ws = n.split(/[^a-z0-9']+/).filter(w => w.length >= 4);
+          if (ws.length && Math.min(...ws.map(w => kwLev(q, w))) <= 1) s = 0;
+        }
+        if (s >= 0) scored.push({ s, i, b });
+      });
+      scored.sort((a, b) => (b.s - a.s) || (a.i - b.i));
+      scored.slice(0, 6).forEach(({ b }) => biz.push({ kind: "biz", label: b.n, sub: b.c, num: b.num }));
+      return { cats: cats.slice(0, 4), biz };
+    }
+
+    const KW_TAG_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5"/></svg>`;
+    const KW_CLOCK_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+
+    function renderSuggest() {
+      if (!suggestEl) return;
+      const q = searchInput.value.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!q) return renderRecentSuggest();
+      if (q.length < 2) return hideSuggest();
+      const { cats, biz } = kwSuggestData(q);
+      if (!cats.length && !biz.length) return hideSuggest();
+      kwSugg = [...cats, ...biz];
+      let html = "";
+      if (cats.length) {
+        html += `<p class="sg-head">Categories</p>` + cats.map((c, i) => `
+          <button type="button" class="sg-row" role="option" onclick="kwPickSuggest(${i})">
+            <span class="sg-clock">${KW_TAG_ICON}</span>
+            <span class="sg-name">${escHtml(c.label)}</span>
+            <span class="sg-count">${c.count} businesses</span>
+          </button>`).join("");
+      }
+      if (biz.length) {
+        const off = cats.length;
+        html += `<p class="sg-head">Businesses</p>` + biz.map((b, i) => `
+          <button type="button" class="sg-row" role="option" onclick="kwPickSuggest(${off + i})">
+            <span class="sg-tile" style="background: ${dirColor(b.label)}">${dirInitials(b.label)}</span>
+            <span class="sg-biz"><span class="sg-name">${escHtml(b.label)}</span><span class="sg-sub">${escHtml(b.sub)}</span></span>
+          </button>`).join("");
+      }
+      suggestEl.innerHTML = html;
+      kwSuggActive = -1;
+      suggestEl.classList.remove("hidden");
+    }
+
+    function renderRecentSuggest() {
+      const recents = kwLoadRecents();
+      kwPopCats = kwPopularCats();
+      if (!recents.length && !kwPopCats.length) return hideSuggest();
+      kwSugg = [];
+      let html = "";
+      if (recents.length) {
+        html += `<p class="sg-head"><span>Recent searches</span><button type="button" class="sg-clear" onclick="kwClearRecents()">Clear</button></p>` +
+          recents.map((r, i) => `
+          <button type="button" class="sg-row" role="option" onclick="kwPickRecent(${i})">
+            <span class="sg-clock">${KW_CLOCK_ICON}</span>
+            <span class="sg-name sg-name-lite">${escHtml(r)}</span>
+          </button>`).join("");
+      }
+      if (kwPopCats.length) {
+        html += `<p class="sg-head">Popular categories</p><div class="sg-chips">` +
+          kwPopCats.map((c, i) => `<button type="button" class="sg-chip" onclick="kwPickPopular(${i})">${escHtml(c)}</button>`).join("") +
+          `</div>`;
+      }
+      suggestEl.innerHTML = html;
+      kwSuggActive = -1;
+      suggestEl.classList.remove("hidden");
+    }
+
+    function kwApplyPick(it) {
+      if (!it) return;
+      if (it.kind === "cat") {
+        searchInput.value = it.setValue;
+        kwSaveRecent(it.setValue);
+        kwBumpCats(it.cats);
+        hideSuggest();
+        runSearch();
+        searchInput.focus();
+      } else if (it.kind === "biz") {
+        kwSaveRecent(it.label);
+        hideSuggest();
+        closeSearch();
+        openDirDetail(it.num);
+      }
+    }
+    window.kwPickSuggest = function(i) { kwApplyPick(kwSugg[i]); };
+    window.kwPickRecent = function(i) {
+      const r = kwLoadRecents()[i];
+      if (!r) return;
+      searchInput.value = r;
+      kwSaveRecent(r);
+      const cats = matchCategoryIntent(r.toLowerCase());
+      if (cats) kwBumpCats(cats);
+      hideSuggest();
+      runSearch();
+      searchInput.focus();
+    };
+    window.kwPickPopular = function(i) {
+      const c = kwPopCats[i];
+      if (!c) return;
+      searchInput.value = c;
+      kwSaveRecent(c);
+      kwBumpCats([c]);
+      hideSuggest();
+      runSearch();
+      searchInput.focus();
+    };
+    window.kwClearRecents = function() {
+      try { localStorage.removeItem("kwHomeRecentV1"); } catch (e) {}
+      renderSuggest();
+    };
+
+    function kwSearchKeys(e) {
+      const open = suggestEl && !suggestEl.classList.contains("hidden");
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!open) renderSuggest();
+        const rows = suggestEl ? [...suggestEl.querySelectorAll(".sg-row")] : [];
+        if (!rows.length) return;
+        e.preventDefault();
+        kwSuggActive = e.key === "ArrowDown"
+          ? Math.min(kwSuggActive + 1, rows.length - 1)
+          : Math.max(kwSuggActive - 1, 0);
+        rows.forEach((r, i) => r.classList.toggle("sg-active", i === kwSuggActive));
+        rows[kwSuggActive].scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter") {
+        const rows = suggestEl ? [...suggestEl.querySelectorAll(".sg-row")] : [];
+        if (open && kwSuggActive >= 0 && rows[kwSuggActive]) {
+          e.preventDefault();
+          rows[kwSuggActive].click();
+          return;
+        }
+        const q = searchInput.value.trim();
+        if (q) {
+          kwSaveRecent(q);
+          const cats = matchCategoryIntent(q.toLowerCase().replace(/\s+/g, " "));
+          if (cats) kwBumpCats(cats);
+        }
+        hideSuggest();
+      } else if (e.key === "Escape") {
+        if (open) hideSuggest();
+        else closeSearch();
+      }
     }
 
     function runSearch() {
@@ -5132,74 +5588,63 @@
         renderCategoryResults(intentCats);
         return;
       }
-      // De-duplicate identical entities so the same card never appears twice
-      const seen = new Set();
-      const pool = getSearchIndex().filter(i => {
-        const k = (i.title + "|" + i.cat + "|" + i.sub).toLowerCase();
-        if (seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
-      let hits = pool;
-      if (q) {
-        // Small synonym map so brand/generic baby-care terms reach the baby section
-        const SYN = { pampers: "baby", diaper: "baby", diapers: "baby" };
-        const words = q.split(" ").map(w => ({ w, terms: SYN[w] ? [w, SYN[w]] : [w] }));
-        const scored = [];
-        pool.forEach((entry, order) => {
-          const title = entry.title.toLowerCase();
-          const meta = (entry.cat + " " + entry.sub).toLowerCase();
-          const all = title + " " + meta;
-          const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
-          let matched = 0, titleWordHits = 0;
-          words.forEach(({ terms }) => {
-            if (terms.some(t => all.includes(t))) matched++;
-            if (titleWords.some(tw => terms.some(t => tw.startsWith(t)))) titleWordHits++;
-          });
-          if (!matched) return;
-          let tier;
-          if (title === q) tier = 100;                                   // exact name
-          else if (title.startsWith(q)) tier = 95;                       // name prefix
-          else if (title.includes(q)) tier = 90;                         // phrase in name
-          else if (titleWordHits === words.length) tier = 80;            // every word in the name
-          else if (titleWordHits > 0) tier = 70;                         // some words in the name
-          else if (matched === words.length && words.some(({ terms }) => terms.some(t => meta.includes(t)))) tier = 60; // category / town / other fields
-          else if (matched === words.length) tier = 45;                  // all words, substring-only
-          else tier = 30;                                                // partial / substring noise, last
-          scored.push({ entry, order, tier, matched });
-        });
-        // AND-ish: when anything matches every query word, show only those;
-        // otherwise fall back to the entries matching the most words.
-        const full = scored.filter(s => s.matched === words.length);
-        const use = (words.length > 1 && full.length) ? full : scored;
-        use.sort((a, b) => (b.matched - a.matched) || (b.tier - a.tier) || (a.order - b.order));
-        hits = use.map(s => s.entry);
+      const pool = searchPool();
+      if (!q) {
+        renderGroupedResults(pool, "");
+        return;
       }
-      document.getElementById("search-results").innerHTML = hits.map(h => `
-        <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); ${h.biz ? `openDirDetail(${h.biz})` : (h.act ? h.act : `navigateTo('${h.nav}')`)}">
-          <p class="text-[11px] font-semibold text-blue-600">${h.cat}</p>
-          <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">${h.title}</p>
-          <p class="text-[12.5px] text-slate-500 truncate mt-0.5">${h.sub}</p>
-        </div>
-      `).join("") || `<p class="col-span-full text-center text-slate-400 py-10 text-[14px]">No matching services found.</p>`;
+      let hits = scoreSearch(pool, q);
+      if (!hits.length) {
+        // Typo tolerance: a strong, unique near-match resolves to the
+        // correct results, with a small honest "Showing results for" line.
+        const corr = findCorrection(q);
+        if (corr) {
+          if (corr.kind === "cat") {
+            renderCategoryResults(corr.cats, corr.label);
+            return;
+          }
+          hits = scoreSearch(pool, corr.term.toLowerCase());
+          if (hits.length) {
+            renderGroupedResults(hits, `<p class="col-span-full text-[13px] text-slate-500">Showing results for <span class="font-semibold text-slate-700">${escHtml(corr.label)}</span></p>`);
+            return;
+          }
+        }
+        renderNoResults(q);
+        return;
+      }
+      renderGroupedResults(hits, "");
     }
 
     window.openSearch = function() {
       searchOverlay.classList.remove("hidden");
       searchOverlay.classList.add("flex");
       runSearch();
+      renderSuggest();
       setTimeout(() => searchInput.focus(), 40);
     };
     window.closeSearch = function() {
+      hideSuggest();
       searchOverlay.classList.add("hidden");
       searchOverlay.classList.remove("flex");
     };
     window.clearSearch = function() {
       searchInput.value = "";
       runSearch();
+      renderSuggest();
       searchInput.focus();
     };
-    searchInput.addEventListener("input", runSearch);
+    searchInput.addEventListener("input", () => { runSearch(); renderSuggest(); });
+    searchInput.addEventListener("focus", renderSuggest);
+    searchInput.addEventListener("blur", () => setTimeout(hideSuggest, 180));
+    searchInput.addEventListener("keydown", kwSearchKeys);
+    // A tap inside the dropdown must not blur the input before the click lands.
+    if (suggestEl) suggestEl.addEventListener("pointerdown", e => e.preventDefault());
+    // Committing to a result (card or directory row) records the search
+    // in the on-device recent list. (The Website slot stops propagation,
+    // so it never reaches this listener.)
+    document.getElementById("search-results").addEventListener("click", e => {
+      if (e.target.closest(".dir-row, .g-card")) kwSaveRecent(searchInput.value);
+    });
 
     // Rotating search placeholder — cycles every 2s with a soft fade.
     // Pauses while the field has text; never touches anything the user typed.
