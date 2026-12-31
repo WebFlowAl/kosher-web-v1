@@ -806,7 +806,7 @@
     return out;
   }
 
-  /* ---------- autocomplete (simulated, local) ---------- */
+  /* ---------- autocomplete: own Worker backend, local map as fallback ---------- */
   var SUGGESTIONS = {
     "t-shirt": ["blue t-shirt","men's t-shirt","cotton t-shirt","t-shirt under $20","white t-shirt"],
     "shirt": ["blue shirt","men's shirt","cotton shirt","dress shirt"],
@@ -835,15 +835,25 @@
     "socks": ["socks","socks under $20","wool socks"]
   };
   var input = $("searchInput"), suggestBox = $("suggestBox");
-  function showSuggestions(){
-    var q = input.value.trim().toLowerCase();
-    if(q.length < 2){ suggestBox.classList.remove("open"); suggestBox.innerHTML = ""; return; }
+  /* Per-device identity for back-end isolation: the kiosk app injects
+     window.__KW_CONFIG (its config carries deviceIdentity.deviceId,
+     replaced per tablet at provisioning). Anywhere else this is "web". */
+  function kwDeviceId(){
+    try{
+      var c = window.__KW_CONFIG;
+      if(c && c.deviceIdentity && c.deviceIdentity.deviceId) return String(c.deviceIdentity.deviceId);
+    }catch(e){}
+    return "web";
+  }
+  function localSuggestions(q){
     var list = [];
     Object.keys(SUGGESTIONS).forEach(function(k){
       if(q.indexOf(k) === 0 || k.indexOf(q) === 0) list = list.concat(SUGGESTIONS[k]);
     });
     if(!list.length) list = [q + " near me", q + " on sale", q + " under $50"];
-    list = list.filter(function(s, i){ return list.indexOf(s) === i; }).slice(0,5);
+    return list.filter(function(s, i){ return list.indexOf(s) === i; }).slice(0,5);
+  }
+  function renderSuggestList(list){
     suggestBox.innerHTML = "";
     list.forEach(function(s){
       var b = document.createElement("button"); b.type = "button";
@@ -858,6 +868,36 @@
       suggestBox.appendChild(b);
     });
     suggestBox.classList.add("open");
+  }
+  /* Type-ahead comes from OUR OWN Worker backend (/api/fs/suggest —
+     directory businesses + categories, live shop products, baked
+     terms). No Google Suggest or any external suggest service. The
+     local map above renders instantly as the fallback and stays on
+     screen whenever the Worker is slow, fails, or has no match. */
+  var FS_SUGGEST_URL = "https://kosherweb-fastsearch.kosherweb305.workers.dev/api/fs/suggest";
+  var suggestSeq = 0, suggestTimer = null;
+  function showSuggestions(){
+    var q = input.value.trim().toLowerCase();
+    if(q.length < 2){ suggestSeq++; suggestBox.classList.remove("open"); suggestBox.innerHTML = ""; return; }
+    renderSuggestList(localSuggestions(q));
+    var seq = ++suggestSeq;
+    clearTimeout(suggestTimer);
+    suggestTimer = setTimeout(function(){
+      var dev = kwDeviceId();
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var kill = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 2000);
+      fetch(FS_SUGGEST_URL + "?q=" + encodeURIComponent(q) + "&device_id=" + encodeURIComponent(dev) + "&source=" + (dev === "web" ? "web" : "kiosk"), ctrl ? { signal: ctrl.signal } : {})
+        .then(function(res){ if(!res.ok) throw new Error("suggest " + res.status); return res.json(); })
+        .then(function(data){
+          clearTimeout(kill);
+          if(seq !== suggestSeq) return;
+          if(input.value.trim().toLowerCase() !== q) return;
+          if(data && data.ok && Array.isArray(data.suggestions) && data.suggestions.length){
+            renderSuggestList(data.suggestions.slice(0, 8));
+          }
+        })
+        .catch(function(){ clearTimeout(kill); /* local fallback already on screen */ });
+    }, 250);
   }
   input.addEventListener("input", function(){
     showSuggestions();
@@ -1369,6 +1409,9 @@
     var killTimer = setTimeout(function(){ if(ctrl){ try{ ctrl.abort(); }catch(e){} } }, 75000);
     var params = new URLSearchParams();
     params.set("q", q);
+    var devId = kwDeviceId();
+    params.set("device_id", devId);
+    params.set("source", devId === "web" ? "web" : "kiosk");
     if(effColor) params.set("color", effColor);
     if(activeSize) params.set("size", activeSize);
     var caps = [];
