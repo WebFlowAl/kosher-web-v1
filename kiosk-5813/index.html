@@ -15,16 +15,24 @@
          - top: front-camera notch + silkscreen border — PLACEHOLDER 8mm.
          - left/right: silkscreen border — PLACEHOLDER 5mm each.
          - corners: rounded silkscreen border — PLACEHOLDER radius 6mm.
+         - camera notch (preview mask only): PLACEHOLDER width 30mm,
+           depth 11mm — unmeasured, like the top/side/radius values.
        Only the bottom value is a real measurement; the others are
        conservative placeholders until the sample is measured, and ALL of
        them can be replaced without a rebuild: the kiosk APK injects
        window.__KW_CONFIG = { safeAreaMm: {top,left,right,bottom},
        cornerRadiusMm } (or calls window.kwApplySafeArea(...)); a legacy
        bottomInsetMm field still works for the bottom edge. The mm unit
-       keeps every inset physical on any display density. */
+       keeps every inset physical on any display density.
+       Preview frame mask: opening this page with ?preview=frame adds an
+       inert top layer that paints everything the physical frame covers
+       (border bands, notch, bottom strip, corners) solid near-black, so
+       preview screenshots show the tablet truthfully. Without the flag
+       nothing is added and the page renders exactly as normal. */
     window.KW_SAFE_AREA_MM = { top: 8, left: 5, right: 5, bottom: 38.1 };
     window.KW_CORNER_RADIUS_MM = 6;
     window.KW_BOTTOM_INSET_MM = 38.1;
+    window.KW_NOTCH_MM = { width: 30, depth: 11 };
     function kwSetVar(name, mm) { document.documentElement.style.setProperty(name, Number(mm) + 'mm'); }
     window.kwApplySafeArea = function (partial) {
       if (!partial) return;
@@ -36,12 +44,18 @@
       }
       if (isFinite(partial.bottomInsetMm) && partial.bottomInsetMm >= 0) sa.bottom = Number(partial.bottomInsetMm);
       if (isFinite(partial.cornerRadiusMm) && partial.cornerRadiusMm >= 0) window.KW_CORNER_RADIUS_MM = Number(partial.cornerRadiusMm);
+      if (partial.notchMm) {
+        if (isFinite(partial.notchMm.width) && partial.notchMm.width >= 0) window.KW_NOTCH_MM.width = Number(partial.notchMm.width);
+        if (isFinite(partial.notchMm.depth) && partial.notchMm.depth >= 0) window.KW_NOTCH_MM.depth = Number(partial.notchMm.depth);
+      }
       window.KW_BOTTOM_INSET_MM = sa.bottom;
       kwSetVar('--kw-inset-top', sa.top);
       kwSetVar('--kw-inset-left', sa.left);
       kwSetVar('--kw-inset-right', sa.right);
       kwSetVar('--kw-bottom-inset', sa.bottom);
       kwSetVar('--kw-corner-radius', window.KW_CORNER_RADIUS_MM);
+      kwSetVar('--kw-notch-width', window.KW_NOTCH_MM.width);
+      kwSetVar('--kw-notch-depth', window.KW_NOTCH_MM.depth);
     };
     window.kwApplyBottomInset = function (mm) { window.kwApplySafeArea({ bottomInsetMm: mm }); };
     (function () {
@@ -51,6 +65,26 @@
       window.addEventListener('load', function () {
         try { if (window.__KW_CONFIG) window.kwApplySafeArea(window.__KW_CONFIG); } catch (e) {}
       });
+    })();
+    /* Preview-only hardware frame mask: with ?preview=frame, add an inert
+       top layer painting the frame-covered regions solid near-black (see
+       the #kw-frame-* CSS). Without the flag, nothing is added — the page
+       renders exactly as normal for the APK and for visitors. */
+    (function () {
+      if (!/[?&]preview=frame(?:&|$)/.test(location.search)) return;
+      var build = function () {
+        if (document.getElementById('kw-frame-mask')) return;
+        var wrap = document.createElement('div');
+        wrap.id = 'kw-frame-mask';
+        wrap.setAttribute('aria-hidden', 'true');
+        var hole = document.createElement('div'); hole.id = 'kw-frame-hole';
+        var notch = document.createElement('div'); notch.id = 'kw-frame-notch';
+        wrap.appendChild(hole);
+        wrap.appendChild(notch);
+        document.body.appendChild(wrap);
+      };
+      if (document.body) build();
+      else document.addEventListener('DOMContentLoaded', build);
     })();
   </script>
 
@@ -88,6 +122,9 @@
       --kw-inset-right: 5mm;
       --kw-bottom-inset: 38.1mm;
       --kw-corner-radius: 6mm;
+      /* Camera notch (preview frame mask only) — PLACEHOLDER, unmeasured. */
+      --kw-notch-width: 30mm;
+      --kw-notch-depth: 11mm;
     }
 
     * {
@@ -167,6 +204,42 @@
     @keyframes veilFadeIn {
       0%   { opacity: 0; }
       100% { opacity: 1; }
+    }
+
+    /* Preview-only hardware frame mask (?preview=frame; elements are added
+       by the head script only when the flag is present). Paints everything
+       the physical protector frame covers — the silkscreen border bands,
+       the camera notch and the 38.1mm bottom silver strip — solid
+       near-black, with the visible window cut to the safe-area rounded
+       rect, so preview screenshots show the tablet truthfully. Geometry
+       comes from the same CSS vars as the safe area itself. Inert:
+       pointer-events none, and absent entirely without the flag. */
+    #kw-frame-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      pointer-events: none;
+    }
+    #kw-frame-hole {
+      position: absolute;
+      top: var(--kw-inset-top);
+      left: var(--kw-inset-left);
+      right: var(--kw-inset-right);
+      bottom: var(--kw-bottom-inset);
+      border-radius: var(--kw-corner-radius);
+      box-shadow: 0 0 0 999vmax #08090b;
+      pointer-events: none;
+    }
+    #kw-frame-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: var(--kw-notch-width);
+      height: var(--kw-notch-depth);
+      background: #08090b;
+      border-radius: 0 0 3mm 3mm;
+      pointer-events: none;
     }
 
     #kiosk-shell {
@@ -1213,7 +1286,17 @@
     }
     .dir-home-btn:active { transform: translateX(-50%) scale(0.96); }
 
-    /* --- Mountain lock (owner-approved Dec 29, 2026): dawn-peak photo lock screen.
+    /* --- Glass-ribbon wallpapers (owner-approved Dec 31, 2026): backdrop A
+       (glass-ribbon-home.webp) is the home/launcher backdrop, full-bleed
+       cover, replacing the animated SVG waves; backdrop B
+       (glass-ribbon-lock.webp) is the lock-screen backdrop, replacing the
+       Dec 29 mountain photo (its asset stays in the repo, unused here).
+       Backdrop/visual changes only; all behaviour untouched. --- */
+    .home-backdrop-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    #wave-scene svg { display: none; }
+
+    /* --- Lock screen photo layer (was the Dec 29 mountain lock; since
+       Dec 31, 2026 the photo is glass-ribbon backdrop B).
        Lock-layer visuals only; unlock JS/handlers and home markup untouched. --- */
     #lock-screen { justify-content: flex-start; }
     .lock-photo { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -1249,6 +1332,7 @@
     <div class="light-wave wave-r2"></div>
     <div class="pearl-bloom"></div>
     <div id="wave-scene" aria-hidden="true">
+      <img class="home-backdrop-img" src="assets/glass-ribbon-home.webp" alt="">
       <svg viewBox="0 0 1440 1600" preserveAspectRatio="none" aria-hidden="true" style="transform: rotate(-7deg) scale(1.18); transform-origin: 50% 50%;">
         <defs>
           <linearGradient id="wg1" x1="0" y1="0" x2="1" y2="0.35">
@@ -1305,7 +1389,7 @@
 
     <section id="lock-screen" aria-label="Lock Screen">
       <div class="lock-photo" aria-hidden="true">
-        <img class="lock-photo-img" src="assets/kiosk-lock-mountain.jpg" alt="">
+        <img class="lock-photo-img" src="assets/glass-ribbon-lock.webp" alt="">
         <div class="lock-photo-shade-top"></div>
         <div class="lock-photo-shade-bottom"></div>
       </div>
