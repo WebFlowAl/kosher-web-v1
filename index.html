@@ -5546,6 +5546,13 @@
       let dirNoteTimer = null;
       let dirNoteFadeTimer = null;
       let dirNoteFor = null; // "tabId|url" the note was already shown for
+      // Directory load settlement, read by the spinner reaper below:
+      // startFrameLoad stamps each directory load and marks it
+      // unsettled; the frame load handler and declareFrameBlocked
+      // mark it settled. Independent of the shared loadTimer
+      // watchdog, which any frame load event can clear.
+      let dirLoadStamp = 0;
+      let dirLoadSettled = true;
 
       const $ = id => document.getElementById(id);
       const els = {};
@@ -5703,7 +5710,8 @@
         const dirLoad = !!(t0 && t0.dirSite && t0.dirUrl === url);
         // While a directory-opened site loads, the frame area is a
         // clean light background with the brand spinner — no card.
-        if (dirLoad) showDirLoading(); else hideDirLoading();
+        if (dirLoad) { showDirLoading(); dirLoadStamp = Date.now(); dirLoadSettled = false; }
+        else { hideDirLoading(); dirLoadSettled = true; }
         // Blocking is evidence-based: a site is declared blocked only
         // when its load resolves to an error/blank document (see the
         // frame load handler). This watchdog is just the no-signal
@@ -5823,6 +5831,7 @@
       let frameBlockedOpenedFor = null;
       function declareFrameBlocked(t) {
         if (!t) return;
+        dirLoadSettled = true;
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
         els.kwbLoading.classList.add("kwb-hidden");
         hideDirLoading();
@@ -6141,6 +6150,15 @@
         applyDirMode();
         if (!u) { showBlockedCard(rawUrl, null, "invalid"); return; }
         dirSessionHosts.add(u.hostname.toLowerCase());
+        // The business's own site may redirect between its two host
+        // spellings (www <-> bare — clovercanhelp.com sends www to
+        // the bare host): both spellings are the same business's own
+        // site, so the session approval covers the host the redirect
+        // lands on, not only the host that was tapped.
+        const twinHost = u.hostname.toLowerCase().startsWith("www.")
+          ? u.hostname.toLowerCase().slice(4)
+          : "www." + u.hostname.toLowerCase();
+        dirSessionHosts.add(twinHost);
         pendingDirLoad = { url: u.href, rawUrl: String(rawUrl), name: name || "" };
         loadUrl(u.href, true);
         pendingDirLoad = null;
@@ -6383,6 +6401,7 @@
         hideDirLoading();
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
         if (!t || t.state !== "page") return;
+        dirLoadSettled = true;
         try {
           const doc = els.kwbFrame.contentDocument;
           if (doc && doc.title) { t.title = doc.title; renderTabs(); }
@@ -6417,6 +6436,31 @@
           renderContent();
         }
       });
+
+      // ---------- directory spinner reaper ----------
+      // No infinite spinner, ever. The load watchdog in
+      // startFrameLoad is a single shared timer, and the frame load
+      // handler clears it on ANY load event — including a load that
+      // does not settle the directory navigation. If the navigation
+      // then stalls (a heavy page whose load event is held up by one
+      // hanging subresource, as with Clover Consulting — owner
+      // screenshot, Dec 30 20:10 EST), nothing was left that could
+      // ever resolve the state, and the spinner sat forever. This
+      // reaper is the independent second line: it watches the load's
+      // own settlement flag, and a directory load still unsettled
+      // past the same 10s backstop resolves to the small blocked
+      // note + the open attempt. A slow-but-real site is untouched —
+      // its load event settles the load long before the deadline.
+      setInterval(() => {
+        if (!dirMode || dirLoadSettled || !dirLoadStamp) return;
+        if (Date.now() - dirLoadStamp <= 10000) return;
+        const t = activeTab();
+        if (!t || t.state !== "page" || !t.dirSite) return;
+        dirLoadSettled = true;
+        t.state = "dirblocked";
+        declareFrameBlocked(t);
+        renderContent();
+      }, 1000);
 
       // First render (browser starts with one fresh tab ready).
       newTab(false);
