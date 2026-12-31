@@ -15,8 +15,11 @@
          - top: front-camera notch + silkscreen border — PLACEHOLDER 8mm.
          - left/right: silkscreen border — PLACEHOLDER 5mm each.
          - corners: rounded silkscreen border — PLACEHOLDER radius 6mm.
-         - camera notch (preview mask only): PLACEHOLDER width 30mm,
-           depth 11mm — unmeasured, like the top/side/radius values.
+         - camera notch (preview mask only): width 12mm, depth 5mm —
+           sized from the owner's concept drawing (Dec 31), pending
+           physical sample measurement; the drawing shows a small
+           semicircular dip of roughly 6mm x 3mm, so these values keep
+           margin. Still a placeholder, like the top/side/radius values.
        Only the bottom value is a real measurement; the others are
        conservative placeholders until the sample is measured, and ALL of
        them can be replaced without a rebuild: the kiosk APK injects
@@ -32,7 +35,7 @@
     window.KW_SAFE_AREA_MM = { top: 8, left: 5, right: 5, bottom: 38.1 };
     window.KW_CORNER_RADIUS_MM = 6;
     window.KW_BOTTOM_INSET_MM = 38.1;
-    window.KW_NOTCH_MM = { width: 30, depth: 11 };
+    window.KW_NOTCH_MM = { width: 12, depth: 5 };
     function kwSetVar(name, mm) { document.documentElement.style.setProperty(name, Number(mm) + 'mm'); }
     window.kwApplySafeArea = function (partial) {
       if (!partial) return;
