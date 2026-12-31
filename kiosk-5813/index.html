@@ -9,33 +9,47 @@
   <title>Kiosk Launcher — iPadOS Edition</title>
 
   <script>
-    /* KosherWeb kiosk bottom inset (owner measurement, Dec 31 2026): the
-       custom screen protector's brushed silver strip covers the bottom
-       38.1mm (1.5in) of the panel, so ALL kiosk UI must start above it.
-       Single configurable value: KW_BOTTOM_INSET_MM (default 38.1). The
-       kiosk APK may override it at runtime via window.__KW_CONFIG =
-       { bottomInsetMm: <mm> } (injected before load or by calling
-       window.kwApplyBottomInset(mm)); without the APK the default applies.
-       The mm unit keeps the inset physical on any display density. */
+    /* KosherWeb kiosk SAFE AREA (owner spec, Dec 31 2026). The custom screen
+       protector hides part of the panel on every edge:
+         - bottom: brushed silver strip, 38.1mm (1.5in) — MEASURED by owner.
+         - top: front-camera notch + silkscreen border — PLACEHOLDER 8mm.
+         - left/right: silkscreen border — PLACEHOLDER 5mm each.
+         - corners: rounded silkscreen border — PLACEHOLDER radius 6mm.
+       Only the bottom value is a real measurement; the others are
+       conservative placeholders until the sample is measured, and ALL of
+       them can be replaced without a rebuild: the kiosk APK injects
+       window.__KW_CONFIG = { safeAreaMm: {top,left,right,bottom},
+       cornerRadiusMm } (or calls window.kwApplySafeArea(...)); a legacy
+       bottomInsetMm field still works for the bottom edge. The mm unit
+       keeps every inset physical on any display density. */
+    window.KW_SAFE_AREA_MM = { top: 8, left: 5, right: 5, bottom: 38.1 };
+    window.KW_CORNER_RADIUS_MM = 6;
     window.KW_BOTTOM_INSET_MM = 38.1;
-    window.kwApplyBottomInset = function (mm) {
-      if (isFinite(mm) && mm >= 0) {
-        window.KW_BOTTOM_INSET_MM = Number(mm);
-        document.documentElement.style.setProperty('--kw-bottom-inset', Number(mm) + 'mm');
+    function kwSetVar(name, mm) { document.documentElement.style.setProperty(name, Number(mm) + 'mm'); }
+    window.kwApplySafeArea = function (partial) {
+      if (!partial) return;
+      var sa = window.KW_SAFE_AREA_MM;
+      if (partial.safeAreaMm) {
+        ['top', 'left', 'right', 'bottom'].forEach(function (k) {
+          if (isFinite(partial.safeAreaMm[k]) && partial.safeAreaMm[k] >= 0) sa[k] = Number(partial.safeAreaMm[k]);
+        });
       }
+      if (isFinite(partial.bottomInsetMm) && partial.bottomInsetMm >= 0) sa.bottom = Number(partial.bottomInsetMm);
+      if (isFinite(partial.cornerRadiusMm) && partial.cornerRadiusMm >= 0) window.KW_CORNER_RADIUS_MM = Number(partial.cornerRadiusMm);
+      window.KW_BOTTOM_INSET_MM = sa.bottom;
+      kwSetVar('--kw-inset-top', sa.top);
+      kwSetVar('--kw-inset-left', sa.left);
+      kwSetVar('--kw-inset-right', sa.right);
+      kwSetVar('--kw-bottom-inset', sa.bottom);
+      kwSetVar('--kw-corner-radius', window.KW_CORNER_RADIUS_MM);
     };
+    window.kwApplyBottomInset = function (mm) { window.kwApplySafeArea({ bottomInsetMm: mm }); };
     (function () {
-      try {
-        var cfg = window.__KW_CONFIG;
-        if (cfg && isFinite(cfg.bottomInsetMm)) window.kwApplyBottomInset(cfg.bottomInsetMm);
-        else document.documentElement.style.setProperty('--kw-bottom-inset', window.KW_BOTTOM_INSET_MM + 'mm');
-      } catch (e) {}
+      window.kwApplySafeArea({});
+      try { if (window.__KW_CONFIG) window.kwApplySafeArea(window.__KW_CONFIG); } catch (e) {}
       /* If the APK injects __KW_CONFIG after this script ran, pick it up. */
       window.addEventListener('load', function () {
-        try {
-          var c2 = window.__KW_CONFIG;
-          if (c2 && isFinite(c2.bottomInsetMm) && Number(c2.bottomInsetMm) !== window.KW_BOTTOM_INSET_MM) window.kwApplyBottomInset(c2.bottomInsetMm);
-        } catch (e) {}
+        try { if (window.__KW_CONFIG) window.kwApplySafeArea(window.__KW_CONFIG); } catch (e) {}
       });
     })();
   </script>
@@ -65,9 +79,15 @@
       --shadow-specular: inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 1px 0 0 rgba(255, 255, 255, 0.6), inset 0 -1px 2px rgba(148, 163, 184, 0.16);
       --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --bounce-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
-      /* Bottom silver-strip inset: driven by KW_BOTTOM_INSET_MM (see head
-         script); this default matches it if JS has not run yet. */
+      /* Protector safe area: driven by KW_SAFE_AREA_MM / KW_CORNER_RADIUS_MM
+         (see head script); these defaults match them if JS has not run yet.
+         Only --kw-bottom-inset (38.1mm) is owner-measured; top/left/right
+         and the corner radius are placeholders pending sample measurement. */
+      --kw-inset-top: 8mm;
+      --kw-inset-left: 5mm;
+      --kw-inset-right: 5mm;
       --kw-bottom-inset: 38.1mm;
+      --kw-corner-radius: 6mm;
     }
 
     * {
@@ -154,6 +174,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      /* Clip the whole kiosk surface to the protector's rounded border so
+         no square corner pokes under it. */
+      border-radius: var(--kw-corner-radius);
       background: linear-gradient(160deg, var(--silk-top) 0%, var(--silk-mid) 48%, var(--silk-bot) 100%);
       opacity: 0;
       transform: translate3d(0, 0, 0) scale(1.02);
@@ -412,7 +435,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: max(16px, env(safe-area-inset-top, 16px)) 24px 8px 24px;
+      padding: calc(max(16px, env(safe-area-inset-top, 16px)) + var(--kw-inset-top)) calc(24px + var(--kw-inset-right)) 8px calc(24px + var(--kw-inset-left));
     }
 
     .glass-pill {
@@ -486,7 +509,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0.5rem 2rem calc(8.2rem + var(--kw-bottom-inset)) 2rem;
+      padding: 0.5rem calc(2rem + var(--kw-inset-right)) calc(8.2rem + var(--kw-bottom-inset)) calc(2rem + var(--kw-inset-left));
     }
 
     .apps-grid {
@@ -505,7 +528,7 @@
         gap: 1.15rem 0.65rem;
       }
       .app-page {
-        padding: 0.5rem 1rem calc(8.5rem + var(--kw-bottom-inset)) 1rem;
+        padding: 0.5rem calc(1rem + var(--kw-inset-right)) calc(8.5rem + var(--kw-bottom-inset)) calc(1rem + var(--kw-inset-left));
       }
     }
 
@@ -647,7 +670,7 @@
       z-index: 40;
       display: flex;
       justify-content: center;
-      padding: 0 12px;
+      padding: 0 calc(12px + var(--kw-inset-right)) 0 calc(12px + var(--kw-inset-left));
       pointer-events: none;
     }
 
@@ -744,7 +767,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.25rem 1.25rem calc(1.25rem + var(--kw-bottom-inset));
+      padding: calc(1.25rem + var(--kw-inset-top)) calc(1.25rem + var(--kw-inset-right)) calc(1.25rem + var(--kw-bottom-inset)) calc(1.25rem + var(--kw-inset-left));
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.26s ease, visibility 0.26s ease;
@@ -758,7 +781,7 @@
     .modal-glass {
       width: 100%;
       max-width: 680px;
-      max-height: min(82vh, calc(100vh - var(--kw-bottom-inset) - 44px));
+      max-height: min(82vh, calc(100vh - var(--kw-inset-top) - var(--kw-bottom-inset) - 44px));
       overflow-y: auto;
       border-radius: 34px;
       padding: 1.75rem;
@@ -887,6 +910,11 @@
 
     /* --- Portal home --- */
     #home-screen { overflow: hidden; }
+    /* The home content column itself ends above the silver strip, so
+       scrolled content never renders inside the bottom band. (Bottom-fixed
+       chrome — dock, pager dots — is inset separately; abspos/fixed
+       offsets are measured from the padding/viewport edge, not this box.) */
+    #home-screen { padding-bottom: var(--kw-bottom-inset); }
     .kw-header {
       position: relative;
       z-index: 5;
@@ -894,7 +922,7 @@
       align-items: center;
       gap: 14px;
       flex-wrap: wrap;
-      margin: max(14px, env(safe-area-inset-top, 14px)) 18px 0;
+      margin: calc(max(14px, env(safe-area-inset-top, 14px)) + var(--kw-inset-top)) calc(18px + var(--kw-inset-right)) 0 calc(18px + var(--kw-inset-left));
       padding: 12px 16px;
       border-radius: 26px;
       background: rgba(208, 231, 250, 0.20);
@@ -943,7 +971,7 @@
     #home-scroll {
       position: relative; z-index: 2; flex: 1; width: 100%;
       overflow-y: auto; overflow-x: hidden;
-      padding: 18px 18px calc(132px + var(--kw-bottom-inset));
+      padding: 18px calc(18px + var(--kw-inset-right)) calc(132px + var(--kw-bottom-inset)) calc(18px + var(--kw-inset-left));
       -webkit-overflow-scrolling: touch;
       scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.35) transparent;
     }
@@ -1046,7 +1074,7 @@
     .kw-dock-wrap {
       position: absolute; left: 0; right: 0;
       bottom: calc(max(14px, env(safe-area-inset-bottom, 14px)) + var(--kw-bottom-inset));
-      z-index: 40; display: flex; justify-content: center; padding: 0 12px; pointer-events: none;
+      z-index: 40; display: flex; justify-content: center; padding: 0 calc(12px + var(--kw-inset-right)) 0 calc(12px + var(--kw-inset-left)); pointer-events: none;
     }
     .kw-dock {
       pointer-events: auto; display: flex; align-items: flex-start;
@@ -1135,7 +1163,7 @@
     .frame-backdrop.open { display: flex; }
     .frame-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: max(12px, env(safe-area-inset-top, 12px)) 16px 12px;
+      padding: calc(max(12px, env(safe-area-inset-top, 12px)) + var(--kw-inset-top)) calc(16px + var(--kw-inset-right)) 12px calc(16px + var(--kw-inset-left));
       background: rgba(208, 231, 250, 0.18);
       backdrop-filter: blur(20px) saturate(160%);
       -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -1192,12 +1220,12 @@
     .lock-photo-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; }
     .lock-photo-shade-top { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(8,12,28,.42) 0%, rgba(8,12,28,.14) 22%, rgba(8,12,28,0) 42%); }
     .lock-photo-shade-bottom { position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,12,28,.30) 0%, rgba(8,12,28,0) 20%); }
-    .lock-hero { position: relative; z-index: 1; margin-top: calc(env(safe-area-inset-top, 0px) + 7vh); }
+    .lock-hero { position: relative; z-index: 1; margin-top: calc(env(safe-area-inset-top, 0px) + var(--kw-inset-top) + 7vh); }
     .lock-date { font-size: clamp(17px, 4.6vw, 30px); font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.92); text-shadow: 0 1px 12px rgba(10,16,38,0.35); margin-bottom: 0.4vh; }
     .lock-clock { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 26vw; font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; background: none; -webkit-background-clip: initial; background-clip: initial; -webkit-text-fill-color: rgba(255,255,255,0.82); color: rgba(255,255,255,0.82); -webkit-text-stroke: 0; filter: drop-shadow(0 2px 34px rgba(10,16,38,0.22)); animation: none; }
     @media (orientation: landscape) {
       .lock-clock { font-size: 34vh; }
-      .lock-hero { margin-top: calc(env(safe-area-inset-top, 0px) + 4vh); }
+      .lock-hero { margin-top: calc(env(safe-area-inset-top, 0px) + var(--kw-inset-top) + 4vh); }
       .lock-date { font-size: 3.4vh; }
     }
     .lock-colon { animation: none; opacity: 1; }
