@@ -5036,12 +5036,98 @@
       SAMEACH_ITEMS.forEach(s => idx.push({ cat: "Sameach", title: s.name, sub: s.cat, nav: "sameach" }));
       APPLIANCES.forEach(a => idx.push({ cat: "Appliances", title: a.name, sub: a.price, nav: "appliances" }));
       TRADES.forEach(t => idx.push({ cat: "Trades", title: t.name, sub: t.cat, nav: "trades" }));
-      DIRECTORY.forEach(b => idx.push({ cat: "Business Directory", title: b.n, sub: b.t ? `${b.c} \u2022 ${b.t}` : b.c, nav: "directory" }));
+      DIRECTORY.forEach(b => idx.push({ cat: "Business Directory", title: b.n, sub: b.t ? `${b.c} \u2022 ${b.t}` : b.c, nav: "directory", biz: b.num, bcat: b.c }));
       return idx;
+    }
+
+    /* ---- Home search: category intent ----
+       A query that IS a directory category (or a plain synonym of one)
+       shows exactly that category's businesses — the same set the
+       directory's own category filter shows — and nothing else: no
+       products, no listings, no other business types mixed in. The
+       synonym map and the word map are built from the real category
+       names in DIRECTORY. */
+    const DIR_CATEGORIES = [...new Set(DIRECTORY.map(b => b.c))];
+    const CAT_SYNONYMS = {
+      "food": ["Grocery & Food", "Restaurant", "Bakery", "Catering"],
+      "grocery": ["Grocery & Food"],
+      "groceries": ["Grocery & Food"],
+      "restaurants": ["Restaurant"],
+      "bakeries": ["Bakery"],
+      "caterers": ["Catering"],
+      "realtor": ["Real Estate"],
+      "realtors": ["Real Estate"]
+    };
+    // Distinctive single words taken from the real category names: a word
+    // that appears in exactly one category name points at that category.
+    const CAT_TOKEN = (() => {
+      const generic = new Set(["services", "service", "sales", "and"]);
+      const counts = {};
+      DIR_CATEGORIES.forEach(c => {
+        new Set(c.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)).forEach(w => { counts[w] = (counts[w] || 0) + 1; });
+      });
+      const map = {};
+      DIR_CATEGORIES.forEach(c => {
+        c.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).forEach(w => {
+          if (counts[w] === 1 && !generic.has(w)) map[w] = c;
+        });
+      });
+      return map;
+    })();
+
+    function matchCategoryIntent(q) {
+      if (!q) return null;
+      if (CAT_SYNONYMS[q]) return CAT_SYNONYMS[q].slice();
+      const exact = DIR_CATEGORIES.find(c => c.toLowerCase() === q);
+      if (exact) return [exact];
+      const singular = q.endsWith("s") ? q.slice(0, -1) : null;
+      if (singular) {
+        if (CAT_SYNONYMS[singular]) return CAT_SYNONYMS[singular].slice();
+        const ex2 = DIR_CATEGORIES.find(c => c.toLowerCase() === singular);
+        if (ex2) return [ex2];
+      }
+      if (!q.includes(" ")) {
+        if (CAT_TOKEN[q]) return [CAT_TOKEN[q]];
+        if (singular && CAT_TOKEN[singular]) return [CAT_TOKEN[singular]];
+        return null;
+      }
+      // Multi-word: every word points at the same one category ("fire safety").
+      const cats = q.split(" ").map(w => CAT_TOKEN[w] || (w.endsWith("s") ? CAT_TOKEN[w.slice(0, -1)] : null));
+      if (cats.every(Boolean) && new Set(cats).size === 1) return [cats[0]];
+      return null;
+    }
+
+    function renderCategoryResults(cats) {
+      let sectionCard = "";
+      if (cats.includes("Real Estate")) {
+        sectionCard = `<div class="g-card p-4 cursor-pointer col-span-full" onclick="closeSearch(); navigateTo('housing')">
+          <p class="text-[11px] font-semibold text-blue-600">Real Estate Section</p>
+          <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">Homes for Sale &amp; Rent</p>
+          <p class="text-[12.5px] text-slate-500 truncate mt-0.5">Browse homes and listings in the Real Estate section</p>
+        </div>`;
+      }
+      const groups = cats.map(cat => {
+        const rows = DIRECTORY.filter(b => b.c === cat);
+        if (!rows.length) return "";
+        return `<div class="dir-group col-span-full" data-cat="${escHtml(cat)}">
+          <h3 class="dir-group-title">${escHtml(cat)} <span class="dir-group-count">${rows.length} businesses</span></h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${rows.map(dirRow).join("")}
+          </div>
+        </div>`;
+      }).join("");
+      document.getElementById("search-results").innerHTML = sectionCard + groups;
     }
 
     function runSearch() {
       const q = searchInput.value.trim().toLowerCase().replace(/\s+/g, " ");
+      // Category intent wins: a category word shows exactly that
+      // category's businesses, organized — never a mixed fuzzy list.
+      const intentCats = q ? matchCategoryIntent(q) : null;
+      if (intentCats) {
+        renderCategoryResults(intentCats);
+        return;
+      }
       // De-duplicate identical entities so the same card never appears twice
       const seen = new Set();
       const pool = getSearchIndex().filter(i => {
@@ -5086,7 +5172,7 @@
         hits = use.map(s => s.entry);
       }
       document.getElementById("search-results").innerHTML = hits.map(h => `
-        <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); ${h.act ? h.act : `navigateTo('${h.nav}')`}">
+        <div class="g-card p-4 cursor-pointer" onclick="closeSearch(); ${h.biz ? `openDirDetail(${h.biz})` : (h.act ? h.act : `navigateTo('${h.nav}')`)}">
           <p class="text-[11px] font-semibold text-blue-600">${h.cat}</p>
           <p class="text-[14.5px] font-semibold text-slate-900 truncate mt-0.5">${h.title}</p>
           <p class="text-[12.5px] text-slate-500 truncate mt-0.5">${h.sub}</p>
