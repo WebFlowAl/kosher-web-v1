@@ -5117,6 +5117,10 @@
         </div>`;
       }).join("");
       document.getElementById("search-results").innerHTML = sectionCard + groups;
+      // dirRow's own click opens the detail; from the search overlay the
+      // overlay itself must close too, or it stays on top of the detail.
+      // (The Website slot stops propagation, so it never triggers this.)
+      document.querySelectorAll("#search-results .dir-row").forEach(r => r.addEventListener("click", () => closeSearch()));
     }
 
     function runSearch() {
