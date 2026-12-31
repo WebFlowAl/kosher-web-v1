@@ -2,7 +2,7 @@
   "apkUrl": "https://kosherweb.app/kiosk-5813/kosherweb-kiosk-production.apk",
   "minVersionCode": 2,
   "notes": "OTA descriptor for the v2.1 kiosk build. The app treats a 404 from this file or from apkUrl as 'up to date', never as an error. The APK binary itself is uploaded next to this file at factory time.",
-  "sha256": "fa969bfab3b7f97b0407098c8c133a11da9320a3f8e0f35288d49c3e82a76310",
+  "sha256": "b5b46adb052794961497edc3c5fd5a98931dce18857dd3ad9d5cc10f4087ca67",
   "versionCode": 3,
   "versionName": "2.1-production"
 }
