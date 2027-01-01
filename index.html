@@ -6574,7 +6574,10 @@
         if (hostRefusesFraming(t, host)) {
           // Proven frame-blocker: no frame attempt — the site opens
           // in the visitor's browser right away and only the small
-          // note shows here.
+          // note shows here. Our placeholder still paints for the
+          // handoff moment (icon + name + "opening in your browser
+          // app…"), then clears to the small note (phSyncRender).
+          phShowForLoad(url);
           t.state = t.dirSite ? "dirblocked" : "embedblocked";
           declareFrameBlocked(t);
           renderContent();
