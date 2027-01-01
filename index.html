@@ -331,6 +331,22 @@
     .shop-cat { font-size: 12.5px; color: #5f6368; margin: 0 0 2px; }
     .shop-price { font-size: 16px; font-weight: 600; color: #137333; margin: 0; }
     #shop-nomatch { display: none; text-align: center; color: #5f6368; font-size: 16px; padding: 26px 10px; }
+    /* Lazy shop grid (2027-01-01) — skeleton shimmer until the photo decodes, fade-in, error fallback */
+    @keyframes kwShimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+    .shop-card .shop-ph { position: relative; }
+    .shop-card .shop-ph img { opacity: 0; transition: opacity .35s ease; }
+    .shop-card.kw-img-ready .shop-ph img { opacity: 1; }
+    .shop-card:not(.kw-img-ready) .shop-ph { background-color: #eceff1; background-image: linear-gradient(100deg, #eceff1 40%, #f8f9fa 50%, #eceff1 60%); background-size: 800px 100%; animation: kwShimmer 1.3s linear infinite; }
+    .shop-card:not(.kw-img-ready) h3, .shop-card:not(.kw-img-ready) .shop-cat, .shop-card:not(.kw-img-ready) .shop-price { color: transparent; background-color: #eceff1; background-image: linear-gradient(100deg, #eceff1 40%, #f8f9fa 50%, #eceff1 60%); background-size: 800px 100%; animation: kwShimmer 1.3s linear infinite; border-radius: 6px; }
+    .shop-ph.shop-ph-fallback { background: #eef1f4 !important; animation: none !important; display: flex; align-items: center; justify-content: center; }
+    .shop-ph-fallback svg { width: 34%; height: 34%; max-width: 52px; max-height: 52px; }
+    /* Real Estate list — same skeleton / fade-in / fallback treatment */
+    .kw-re-ph { background-color: #eceff1; background-image: linear-gradient(100deg, #eceff1 40%, #f8f9fa 50%, #eceff1 60%); background-size: 800px 100%; animation: kwShimmer 1.3s linear infinite; }
+    .kw-re-ph img { opacity: 0; transition: opacity .35s ease; }
+    .kw-re-ph.kw-done { background: #f1f5f9; animation: none; }
+    .kw-re-ph.kw-done img { opacity: 1; }
+    .kw-re-ph.kw-fallback { background: #eef1f4; animation: none; display: flex; align-items: center; justify-content: center; }
+    .kw-re-ph.kw-fallback svg { width: 44px; height: 44px; }
 
     /* Business Directory — letter tiles + clean rows */
     .dir-tile { width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #ffffff; font-weight: 700; font-size: 17px; letter-spacing: 0.01em; overflow: hidden; }
@@ -2244,6 +2260,7 @@
       </script>
       <p class="shop-count" id="shop-count"></p>
       <div class="shop-grid" id="shop-grid"></div>
+      <div id="shop-sentinel" aria-hidden="true" style="height: 2px;"></div>
       <div id="shop-nomatch">No products match your search.</div>
     </section>
 
@@ -4094,9 +4111,12 @@
     // Navigation
     const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser", "profile", "inbox"];
     let currentView = "home";
+    const kwScrollSave = {};
     function navigateTo(view) {
       const kwPrevView = currentView;
       const kwFromDetail = currentView === "baby-item" || currentView === "furniture-item";
+      if ((currentView === "baby" || currentView === "furniture") && (view === "baby-item" || view === "furniture-item")) kwScrollSave.baby = window.scrollY;
+      if (currentView === "housing" && view === "listing") kwScrollSave.housing = window.scrollY;
       if (DIRCAT_BY_ID[view]) { openDirCat(DIRCAT_BY_ID[view]); return; }
       if (view === "furniture" || view === "baby") {
         const fromDetail = currentView === "baby-item" || currentView === "furniture-item";
@@ -4126,7 +4146,13 @@
       if (view === "fastsearch") { const fsf = document.getElementById("fsFrame"); if (fsf && !fsf.getAttribute("src")) { fsf.setAttribute("src", "/fastsearch/"); if (window.kwFsPhShow) window.kwFsPhShow(); } }
       if (view === "chat" && window.kwChatSplashShow) window.kwChatSplashShow();
       if (view === "inbox" && window.kwInboxOpen) window.kwInboxOpen();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const kwRestoreKey = kwFromDetail ? "baby" : (kwPrevView === "listing" && view === "housing") ? "housing" : null;
+      if (kwRestoreKey && typeof kwScrollSave[kwRestoreKey] === "number") {
+        const kwY = kwScrollSave[kwRestoreKey];
+        requestAnimationFrame(() => { window.scrollTo(0, kwY); setTimeout(() => window.scrollTo(0, kwY), 80); });
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     document.getElementById("btn-back").addEventListener("click", () => {
@@ -4436,8 +4462,15 @@
 
     // ===== Unified Shop (KosherWeb Shop) — one search over Baby & Gear + Furniture =====
     const SHOP_PRODUCTS = [];
-    BABY_ITEMS.forEach((it, i) => SHOP_PRODUCTS.push({ cat: "baby", idx: i, name: it.name, price: it.price || "$10.00", img: it.img, catLabel: "Baby & Gear" }));
-    FURN_ITEMS.forEach((it, i) => SHOP_PRODUCTS.push({ cat: "furn", idx: i, name: it.name, price: it.price, img: it.img, catLabel: "Furniture" }));
+    // Grid thumbnails: WebP, max 600px wide, under assets/kosher-shop/thumbs/ (detail pages keep the full-size img).
+    // clothing-8.webp is already a small WebP — its thumb is the original file.
+    const SHOP_THUMB_SKIP = { "assets/kosher-shop/clothing-8.webp": 1 };
+    function shopThumbOf(img) {
+      if (!img || SHOP_THUMB_SKIP[img] || img.indexOf("assets/kosher-shop/") !== 0) return img;
+      return img.replace("assets/kosher-shop/", "assets/kosher-shop/thumbs/").replace(/\.(jpe?g|png|webp)$/i, ".webp");
+    }
+    BABY_ITEMS.forEach((it, i) => SHOP_PRODUCTS.push({ cat: "baby", idx: i, name: it.name, price: it.price || "$10.00", img: it.img, thumb: shopThumbOf(it.img), catLabel: "Baby & Gear" }));
+    FURN_ITEMS.forEach((it, i) => SHOP_PRODUCTS.push({ cat: "furn", idx: i, name: it.name, price: it.price, img: it.img, thumb: shopThumbOf(it.img), catLabel: "Furniture" }));
     let shopChip = "all";
     let shopHealToken = 0;
     function healShopImages(grid) {
@@ -4466,21 +4499,118 @@
       setTimeout(scan, 1600);
       setTimeout(scan, 4500);
     }
+    // ===== Lazy shop grid (2027-01-01): 20 cards per batch, skeleton shimmer until
+    // each photo decodes, placeholder icon on failure, batches stay rendered for
+    // the session so Back from a product returns to the exact same grid. =====
+    const SHOP_PAGE = 20;
+    const KW_PH_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="#b6bec7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="1.6" fill="#b6bec7" stroke="none"/><path d="M4.5 18.5l4.7-4.9 3.2 3.3 2.8-2.9 4.3 4.5"/></svg>';
+    let shopShownList = [];
+    let shopRenderedCount = 0;
+    let shopSentinelObs = null;
+    let shopArmAt = 0;
+    function kwShopImgReady(img) {
+      const card = img.closest(".shop-card");
+      if (card) card.classList.add("kw-img-ready");
+    }
+    function kwShopImgFail(img) {
+      const ph = img.closest(".shop-ph");
+      const card = img.closest(".shop-card");
+      if (ph && !ph.classList.contains("shop-ph-fallback")) {
+        ph.classList.add("shop-ph-fallback");
+        img.style.display = "none";
+        ph.insertAdjacentHTML("beforeend", KW_PH_GLYPH);
+      }
+      if (card) card.classList.add("kw-img-ready");
+    }
+    function kwWireShopImg(img) {
+      const card = img.closest(".shop-card");
+      if (img.complete && img.naturalWidth > 0) { kwShopImgReady(img); return; }
+      img.addEventListener("load", () => {
+        if (img.decode) img.decode().then(() => kwShopImgReady(img)).catch(() => kwShopImgReady(img));
+        else kwShopImgReady(img);
+      });
+      img.addEventListener("error", () => {
+        // If the thumbnail itself is missing, fall back to the full-size photo once.
+        const full = img.getAttribute("data-fullsrc");
+        if (full && !img.dataset.tf && img.getAttribute("src") !== full) {
+          img.dataset.tf = "1";
+          img.src = full;
+          return;
+        }
+        // healShopImages retries twice (dataset.heal 1, then 2); only after that is it a real failure.
+        if (+(img.dataset.heal || 0) >= 2) kwShopImgFail(img);
+      });
+      setTimeout(() => {
+        if (card && !card.classList.contains("kw-img-ready")) {
+          if (img.naturalWidth > 0) kwShopImgReady(img);
+          else if (img.complete) kwShopImgFail(img);
+        }
+      }, 9000);
+    }
+    function shopCardHtml(p) {
+      const fn = p.cat === "baby" ? `openBabyItem(${p.idx})` : `openFurnItem(${p.idx})`;
+      const nm = p.name.replace(/"/g, "&quot;");
+      return `<button class="shop-card" onclick="${fn}" aria-label="${nm}"><span class="shop-ph"><img loading="lazy" src="${p.thumb || p.img}" data-fullsrc="${p.img}" alt="${nm}"></span><h3>${p.name}</h3><p class="shop-cat">${p.catLabel}</p><p class="shop-price">${p.price}</p></button>`;
+    }
+    function appendShopBatch() {
+      const grid = document.getElementById("shop-grid");
+      if (!grid) return;
+      const next = shopShownList.slice(shopRenderedCount, shopRenderedCount + SHOP_PAGE);
+      if (!next.length) return;
+      grid.insertAdjacentHTML("beforeend", next.map(shopCardHtml).join(""));
+      shopRenderedCount += next.length;
+      grid.querySelectorAll(".shop-card:not(.kw-wired)").forEach(card => {
+        card.classList.add("kw-wired");
+        const img = card.querySelector("img");
+        if (img) kwWireShopImg(img);
+      });
+      healShopImages(grid);
+      kwShopSentinelSync();
+    }
+    function kwShopMaybeAppend() {
+      if (shopRenderedCount >= shopShownList.length) return;
+      if (currentView !== "baby" && currentView !== "furniture") return;
+      const sentinel = document.getElementById("shop-sentinel");
+      if (!sentinel) return;
+      const r = sentinel.getBoundingClientRect();
+      if (r.top < window.innerHeight + 800 && r.bottom > -800) appendShopBatch();
+    }
+    function kwShopSentinelSync() {
+      const sentinel = document.getElementById("shop-sentinel");
+      if (!sentinel) return;
+      if (shopSentinelObs) { shopSentinelObs.disconnect(); shopSentinelObs = null; }
+      if (shopRenderedCount >= shopShownList.length) return;
+      if ("IntersectionObserver" in window) {
+        shopSentinelObs = new IntersectionObserver(entries => {
+          if (!entries[0].isIntersecting) return;
+          if (Date.now() < shopArmAt) return; // view-switch scroll animation passing by — the arm recheck below handles a genuine rest at the bottom
+          appendShopBatch();
+        }, { rootMargin: "0px 0px 800px 0px" });
+        shopSentinelObs.observe(sentinel);
+      }
+      const wait = Math.max(0, shopArmAt - Date.now()) + 60;
+      setTimeout(kwShopMaybeAppend, wait);
+    }
     function renderShopGrid() {
       const grid = document.getElementById("shop-grid");
       if (!grid) return;
       const searchEl = document.getElementById("shop-search");
       const q = ((searchEl && searchEl.value) || "").trim().toLowerCase();
-      const shown = SHOP_PRODUCTS.filter(p => (shopChip === "all" || p.cat === shopChip) && (!q || p.name.toLowerCase().indexOf(q) !== -1));
-      grid.innerHTML = shown.map(p => {
-        const fn = p.cat === "baby" ? `openBabyItem(${p.idx})` : `openFurnItem(${p.idx})`;
-        const nm = p.name.replace(/"/g, "&quot;");
-        return `<button class="shop-card" onclick="${fn}" aria-label="${nm}"><span class="shop-ph"><img loading="lazy" src="${p.img}" alt="${nm}"></span><h3>${p.name}</h3><p class="shop-cat">${p.catLabel}</p><p class="shop-price">${p.price}</p></button>`;
-      }).join("");
-      healShopImages(grid);
-      document.getElementById("shop-count").textContent = shown.length + (shown.length === 1 ? " product" : " products");
-      document.getElementById("shop-nomatch").style.display = shown.length ? "none" : "block";
+      shopShownList = SHOP_PRODUCTS.filter(p => (shopChip === "all" || p.cat === shopChip) && (!q || p.name.toLowerCase().indexOf(q) !== -1));
+      shopRenderedCount = 0;
+      shopArmAt = Date.now() + 1600;
+      grid.innerHTML = "";
+      appendShopBatch();
+      kwShopSentinelSync();
+      document.getElementById("shop-count").textContent = shopShownList.length + (shopShownList.length === 1 ? " product" : " products");
+      document.getElementById("shop-nomatch").style.display = shopShownList.length ? "none" : "block";
     }
+    // Scroll fallback for the next batch (in case IntersectionObserver is unavailable)
+    window.addEventListener("scroll", () => {
+      if (shopSentinelObs || shopRenderedCount >= shopShownList.length) return;
+      if (Date.now() < shopArmAt) return;
+      kwShopMaybeAppend();
+    }, { passive: true });
     function setShopChip(cat, btn) {
       shopChip = cat;
       document.querySelectorAll(".shop-chip").forEach(c => c.classList.toggle("active", c.dataset.shopCat === cat));
@@ -4641,14 +4771,40 @@
       renderHousingList();
     };
 
+    // Real Estate list photos: skeleton shimmer until decode, placeholder icon on failure (2027-01-01)
+    function kwWireReImgs() {
+      document.querySelectorAll("#housing-list .kw-re-ph:not(.kw-wired)").forEach(ph => {
+        ph.classList.add("kw-wired");
+        const img = ph.querySelector("img");
+        if (!img) { ph.classList.add("kw-done"); return; }
+        const ready = () => ph.classList.add("kw-done");
+        const fail = () => {
+          ph.classList.add("kw-done", "kw-fallback");
+          img.style.display = "none";
+          ph.insertAdjacentHTML("beforeend", KW_PH_GLYPH);
+        };
+        if (img.complete && img.naturalWidth > 0) { ready(); return; }
+        img.addEventListener("load", () => {
+          if (img.decode) img.decode().then(ready).catch(ready);
+          else ready();
+        });
+        img.addEventListener("error", fail);
+        setTimeout(() => {
+          if (!ph.classList.contains("kw-done")) {
+            if (img.naturalWidth > 0) ready();
+            else if (img.complete) fail();
+          }
+        }, 9000);
+      });
+    }
     function renderHousingList() {
       let items = activeHousingArea === "All Areas" ? LISTINGS : LISTINGS.filter(l => l.area === activeHousingArea);
       if (housingZip) items = items.filter(l => l.zip === housingZip);
       document.getElementById("housing-list").innerHTML = items.length ? items.map(l => `
         <div class="g-card p-4 sm:p-5 flex flex-col sm:flex-row gap-4 items-stretch justify-between cursor-pointer" onclick="openListing(${LISTINGS.indexOf(l)})">
           <div class="flex flex-col sm:flex-row gap-4 flex-1">
-            <div class="w-full sm:w-64 aspect-video rounded-2xl overflow-hidden bg-slate-100 shrink-0">
-              <img src="${l.img}" alt="${l.title}" loading="lazy" class="w-full h-full object-cover" />
+            <div class="kw-re-ph w-full sm:w-64 aspect-video rounded-2xl overflow-hidden bg-slate-100 shrink-0">
+              <img src="${l.img.replace("w=800", "w=600")}" alt="${l.title}" loading="lazy" class="w-full h-full object-cover" />
             </div>
             <div class="flex flex-col justify-center">
               <span class="text-[11.5px] font-semibold uppercase tracking-wider text-emerald-700">${l.area} • ${l.zip}</span>
@@ -4664,6 +4820,7 @@
           </div>
         </div>
       `).join("") : `<p class="text-center text-slate-400 py-10 text-[14px]">No verified listings found for ZIP ${housingZip}.</p>`;
+      kwWireReImgs();
     }
 
     // Broker Modal
