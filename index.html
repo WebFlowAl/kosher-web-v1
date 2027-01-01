@@ -1674,6 +1674,45 @@
 #kwEntryIntro.fade-b .kwi-logo { transition: opacity .45s ease; opacity: 0; }
 #kwEntryIntro.fade-c { transition: opacity .3s ease; opacity: 0; }
 </style>
+
+  <style>
+  /* ===== Instant placeholders (owner order, Jan 1 2027): nothing blank, ever ===== */
+  .kw-ph-spin{width:34px;height:34px;border-radius:50%;border:4px solid #E8EAED;border-top-color:#4285F4;border-right-color:#EA4335;border-bottom-color:#FBBC04;border-left-color:#34A853;animation:kwPhSpin .8s linear infinite;flex:none}
+  @keyframes kwPhSpin{to{transform:rotate(360deg)}}
+  #kwbFrame{transition:opacity .38s ease}
+  .kwb-content.kwb-ph-loading #kwbFrame{opacity:0}
+  #kwbPh{position:absolute;inset:0;z-index:7;background:#F7F9FC;display:flex;align-items:center;justify-content:center;transition:opacity .3s ease}
+  #kwbPh[hidden]{display:none}
+  #kwbPh.kwb-ph-out{opacity:0;pointer-events:none}
+  #kwbPhCap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center}
+  #kwbPhCap[hidden]{display:none}
+  .kwb-ph-veil{position:absolute;inset:0;background:rgba(247,249,252,.58)}
+  .kwb-ph-card{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px;max-width:330px}
+  .kwb-ph-iconwrap{width:80px;height:80px;border-radius:22px;background:#fff;box-shadow:0 10px 30px rgba(15,23,42,.16);display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:14px}
+  .kwb-ph-iconwrap img{width:100%;height:100%;object-fit:contain;padding:10px}
+  .kwb-ph-iconwrap svg{width:52px;height:52px}
+  .kwb-ph-name{font-size:20px;font-weight:600;color:#202124;line-height:1.25}
+  .kwb-ph-host{font-size:13px;color:#5F6368;margin-top:3px}
+  .kwb-ph-card .kw-ph-spin{margin-top:20px}
+  .kwb-ph-line{font-size:13px;color:#5F6368;margin-top:12px}
+  /* Fast Search pane placeholder */
+  #kwFsPh{position:absolute;inset:0;z-index:5;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s ease}
+  #kwFsPh[hidden]{display:none}
+  #kwFsPh.kwb-ph-out{opacity:0;pointer-events:none}
+  .kw-fs-skel{width:min(300px,70%);height:14px;border-radius:7px;background:linear-gradient(90deg,#ECEFF3 25%,#F7F9FC 50%,#ECEFF3 75%);background-size:200% 100%;animation:kwFsShimmer 1.1s linear infinite}
+  @keyframes kwFsShimmer{to{background-position:-200% 0}}
+  /* Profile loading state (paints before the sign-in library resolves) */
+  #kwProfLoading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 10px;color:#5F6368;font-size:13.5px}
+  /* Combined Chat: launcher tile, opening splash, side icon */
+  .kwl-tile.kwl-tile-chat{background:#050505}
+  .kwl-tile.kwl-tile-chat img{padding:5px;border-radius:16px}
+  #view-chat{position:relative}
+  #kwChatSplash{position:absolute;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .28s ease}
+  #kwChatSplash[hidden]{display:none}
+  #kwChatSplash.kwb-ph-out{opacity:0;pointer-events:none}
+  #kwChatSplash img{width:124px;height:124px;object-fit:contain;background:#050505;border-radius:30px;padding:8px;box-shadow:0 14px 36px rgba(15,23,42,.20)}
+  .kwc-sideicon{width:42px;height:42px;border-radius:13px;background:#050505;object-fit:contain;padding:3px;flex:none}
+  </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 <div id="kwEntryIntro" aria-hidden="true">
@@ -2288,11 +2327,15 @@
 
       <!-- VIEW: KOSHER CHAT (ported from v1 build — white Gemini-style, live back-end wiring, honest unreachable state) -->
     <section id="view-chat" class="hidden pt-4 spring-in">
+      <div id="kwChatSplash" hidden><img src="assets/icons/combined-chat.jpg" alt=""><div class="kw-ph-spin"></div></div>
       <div class="flex flex-col gap-4">
       <div class="flex items-start justify-between gap-3">
-        <div>
+        <div class="flex items-start gap-3">
+          <img class="kwc-sideicon" src="assets/icons/combined-chat.jpg" alt="" aria-hidden="true">
+          <div>
           <h2 class="text-lg sm:text-xl font-bold text-slate-900">Kosher Chat</h2>
           <p class="text-xs text-slate-500">Live assistant — ask about deals, zmanim, cards, stores. <span id="chatVaultState" class="font-semibold text-slate-600"></span></p>
+          </div>
         </div>
         <button onclick="startNewChat()" class="kwc-new-btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>New Chat</button>
       </div>
@@ -2328,6 +2371,7 @@
       </div>
       <div class="kwfs-frame">
         <iframe id="fsFrame" title="Fast Search" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe>
+        <div id="kwFsPh" hidden><div class="kw-fs-skel"></div><div class="kw-ph-spin"></div></div>
       </div>
     </section>
 
@@ -2337,6 +2381,7 @@
         <h2 class="text-lg sm:text-xl font-bold text-slate-900">Profile</h2>
         <p class="text-xs text-slate-500 pb-3">Your account</p>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div id="kwProfLoading"><div class="kw-ph-spin"></div><p>Loading your account\u2026</p></div>
           <div id="kwProfSetup" hidden>
             <p class="text-[16px] font-bold text-slate-900">Google sign-in is being set up</p>
             <p class="text-[13.5px] text-slate-500 mt-1" id="kwProfSetupMsg">One last step is still needed before real Google sign-in works here. Nothing here is faked — once it is switched on, the button will take you to Google.</p>
@@ -2812,6 +2857,10 @@
         <span class="kwl-label">Chase</span>
       </div>
       <div class="kwl-item">
+        <button type="button" class="kwl-tile kwl-tile-chat" onclick="kwlChat()" aria-label="Combined Chat"><img src="assets/icons/combined-chat.jpg" alt="" aria-hidden="true"></button>
+        <span class="kwl-label">Combined Chat</span>
+      </div>
+      <div class="kwl-item">
         <button type="button" class="kwl-tile" onclick="kwlBrowser()" aria-label="Browser"><svg viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/><path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/><path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/><path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/><path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/></svg></button>
         <span class="kwl-label">Browser</span>
       </div>
@@ -2987,6 +3036,17 @@
         </div>
         <!-- Page frame -->
         <iframe id="kwbFrame" class="kwb-frame kwb-hidden" title="Browser page" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div id="kwbPh" hidden>
+          <img id="kwbPhCap" alt="" hidden>
+          <div class="kwb-ph-veil"></div>
+          <div class="kwb-ph-card">
+            <div class="kwb-ph-iconwrap" id="kwbPhIconWrap"></div>
+            <div class="kwb-ph-name" id="kwbPhName"></div>
+            <div class="kwb-ph-host" id="kwbPhHost"></div>
+            <div class="kw-ph-spin" id="kwbPhSpin"></div>
+            <div class="kwb-ph-line" id="kwbPhLine">Opening in your browser\u2026</div>
+          </div>
+        </div>
         <!-- Not-approved card (whitelist gatekeeper) -->
         <div id="kwbBlocked" class="kwb-blocked-wrap kwb-hidden"></div>
         <!-- Info panels -->
@@ -4008,7 +4068,8 @@
       if (view === "cars") showCarsGrid();
       if (view === "messages") kwGmailOpen();
       kwUnfinishedNav(view, kwPrevView);
-      if (view === "fastsearch") { const fsf = document.getElementById("fsFrame"); if (fsf && !fsf.getAttribute("src")) fsf.setAttribute("src", "/fastsearch/"); }
+      if (view === "fastsearch") { const fsf = document.getElementById("fsFrame"); if (fsf && !fsf.getAttribute("src")) { fsf.setAttribute("src", "/fastsearch/"); if (window.kwFsPhShow) window.kwFsPhShow(); } }
+      if (view === "chat" && window.kwChatSplashShow) window.kwChatSplashShow();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -4814,7 +4875,7 @@
       if (evt) { evt.preventDefault(); evt.stopPropagation(); }
       const b = dirByNum[num];
       if (!b || !b.website) return false;
-      if (window.kwbOpenDirectorySite) window.kwbOpenDirectorySite(b.website, b.n, { view: currentView, num: b.num });
+      if (window.kwbOpenDirectorySite) window.kwbOpenDirectorySite(b.website, b.n, { view: currentView, num: b.num }, b.logo);
       else window.open(b.website, "_blank", "noopener");
       return false;
     };
@@ -6527,6 +6588,7 @@
       }
       function startFrameLoad(url) {
         const f = els.kwbFrame;
+        phShowForLoad(url); kwPreconnect(url); els.kwbContent.classList.add("kwb-ph-loading");
         els.kwbLoading.classList.remove("kwb-hidden");
         if (loadTimer) clearTimeout(loadTimer);
         const t0 = activeTab();
@@ -6736,6 +6798,7 @@
         else hideBlockedNote();
         els.kwbPrivateNote.classList.toggle("show", showStart && !!t.priv);
         if (!t || t.state !== "page") { els.kwbLoading.classList.add("kwb-hidden"); hideDirLoading(); }
+        phSyncRender();
       }
       function renderAll() { renderTabs(); renderToolbar(); renderContent(); }
 
@@ -6957,7 +7020,111 @@
       // set (dirSessionHosts) and the tab is marked directory-opened;
       // a site that refuses framing opens in the visitor's browser
       // right away, with only the small note shown here.
-      window.kwbOpenDirectorySite = function (rawUrl, name, ret) {
+
+      // ---------- instant placeholders (owner order, Jan 1 2027) ----------
+      // The moment any site starts loading in this browser, our own
+      // placeholder paints in the same frame: the destination's real
+      // icon/logo + name + our spinner on our light background — plus,
+      // where we hold a genuine saved capture of the site's public
+      // loaded look, that capture under the card (the Street View
+      // pattern). The live frame crossfades in only on a genuine load.
+      const PH_CAPTURES = {
+        "schonfeldjewelers.com": "assets/browser-captures/schonfeldjewelers.com.jpg",
+        "shipallways.com": "assets/browser-captures/shipallways.com.jpg",
+        "kashrut.com": "assets/browser-captures/kashrut.com.jpg"
+      };
+      const PH_GLOBE = '<svg viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>';
+      const phEls = {
+        root: document.getElementById("kwbPh"),
+        cap: document.getElementById("kwbPhCap"),
+        icon: document.getElementById("kwbPhIconWrap"),
+        name: document.getElementById("kwbPhName"),
+        host: document.getElementById("kwbPhHost"),
+        spin: document.getElementById("kwbPhSpin"),
+        line: document.getElementById("kwbPhLine")
+      };
+      let phHideTimer = null;
+      function kwPreconnect(url) {
+        try {
+          const o = new URL(url).origin;
+          if (!kwPreconnect._s) kwPreconnect._s = {};
+          if (kwPreconnect._s[o]) return;
+          kwPreconnect._s[o] = 1;
+          const l = document.createElement("link"); l.rel = "preconnect"; l.href = o; document.head.appendChild(l);
+          const d = document.createElement("link"); d.rel = "dns-prefetch"; d.href = o; document.head.appendChild(d);
+        } catch (e) {}
+      }
+      function phSetIcon(logo, glyph, host) {
+        phEls.icon.innerHTML = "";
+        if (logo) { const im = document.createElement("img"); im.alt = ""; im.src = logo; phEls.icon.appendChild(im); return; }
+        if (glyph) { phEls.icon.innerHTML = glyph; return; }
+        const im2 = document.createElement("img"); im2.alt = "";
+        im2.onerror = () => { phEls.icon.innerHTML = PH_GLOBE; };
+        im2.src = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(host) + "&sz=128";
+        phEls.icon.appendChild(im2);
+      }
+      function phShowForLoad(url) {
+        if (!phEls.root) return;
+        let host = ""; try { host = new URL(url).hostname || ""; } catch (e) {}
+        const hostKey = host.replace(/^www\./, "");
+        const t = activeTab();
+        let logo = null;
+        if (pendingDirLoad && pendingDirLoad.url === url && pendingDirLoad.logo) logo = pendingDirLoad.logo;
+        let glyph = null;
+        if (host === "mail.google.com" || host === "gmail.com") glyph = GLYPH_GMAIL;
+        else if (host === "drive.google.com") glyph = GLYPH_DRIVE;
+        else if (url.indexOf("google.com/maps") > -1 || host === "maps.google.com") glyph = GLYPH_MAPS;
+        else if (hostKey === "schonfeldjewelers.com") glyph = GLYPH_SCHONFELD;
+        phEls.name.textContent = (t && t.title) || KNOWN_TITLES[host] || KNOWN_TITLES[hostKey] || hostKey || host;
+        phEls.host.textContent = hostKey || host;
+        phSetIcon(logo, glyph, hostKey || host);
+        const cap = PH_CAPTURES[hostKey];
+        if (cap) { phEls.cap.src = cap; phEls.cap.hidden = false; } else { phEls.cap.hidden = true; phEls.cap.removeAttribute("src"); }
+        phEls.spin.style.display = "";
+        phEls.line.textContent = "Opening in your browser\u2026";
+        if (phHideTimer) { clearTimeout(phHideTimer); phHideTimer = null; }
+        phEls.root.classList.remove("kwb-ph-out");
+        phEls.root.hidden = false;
+      }
+      function phHide() {
+        if (!phEls.root) return;
+        if (phHideTimer) { clearTimeout(phHideTimer); phHideTimer = null; }
+        phEls.root.hidden = true;
+        phEls.root.classList.remove("kwb-ph-out");
+      }
+      function phCrossfade() {
+        if (!phEls.root) return;
+        els.kwbContent.classList.remove("kwb-ph-loading");
+        if (phEls.root.hidden) return;
+        phEls.root.classList.add("kwb-ph-out");
+        if (phHideTimer) clearTimeout(phHideTimer);
+        phHideTimer = setTimeout(phHide, 340);
+      }
+      function phBlocked() {
+        if (!phEls.root || phEls.root.hidden) return;
+        phEls.spin.style.display = "none";
+        phEls.line.textContent = "This site can\u2019t open inside the browser \u2014 opening it in your browser app\u2026";
+      }
+      function phOnFrameLoad() {
+        const t = activeTab();
+        if (t && t.state === "page") phCrossfade();
+        else if (t && (t.state === "dirblocked" || t.state === "embedblocked")) phBlocked();
+        else phHide();
+      }
+      function phSyncRender() {
+        const t = activeTab();
+        if (!t || t.state === "page") return;
+        if ((t.state === "dirblocked" || t.state === "embedblocked") && phEls.root && !phEls.root.hidden) {
+          phBlocked();
+          if (phHideTimer) clearTimeout(phHideTimer);
+          phHideTimer = setTimeout(() => { phHide(); els.kwbContent.classList.remove("kwb-ph-loading"); }, 1800);
+        } else {
+          phHide();
+          els.kwbContent.classList.remove("kwb-ph-loading");
+        }
+      }
+
+      window.kwbOpenDirectorySite = function (rawUrl, name, ret, logo) {
         openBrowser();
         const t = activeTab();
         if (!t) return;
@@ -6982,7 +7149,7 @@
           ? u.hostname.toLowerCase().slice(4)
           : "www." + u.hostname.toLowerCase();
         dirSessionHosts.add(twinHost);
-        pendingDirLoad = { url: u.href, rawUrl: String(rawUrl), name: name || "" };
+        pendingDirLoad = { url: u.href, rawUrl: String(rawUrl), name: name || "", logo: logo || null };
         loadUrl(u.href, true);
         pendingDirLoad = null;
       };
@@ -7223,7 +7390,7 @@
         els.kwbLoading.classList.add("kwb-hidden");
         hideDirLoading();
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
-        if (!t || t.state !== "page") return;
+        if (!t || t.state !== "page") { phHide(); return; }
         dirLoadSettled = true;
         try {
           const doc = els.kwbFrame.contentDocument;
@@ -7246,6 +7413,7 @@
         // 5-second note (never on the frame-block notice — that state
         // was set above and fails this check).
         if (t && t.state === "page" && t.dirSite && dirMode) showDirNote();
+        phOnFrameLoad();
       });
 
       els.kwbFrame.addEventListener("error", () => {
@@ -7979,6 +8147,7 @@ var KW_PROFILE_REDIRECT = "https://kosherweb.app/";
   var setupBox = $("kwProfSetup"), outBox = $("kwProfOut"), inBox = $("kwProfIn");
   if (!setupBox || !outBox || !inBox) return;
   function show(which, msg) {
+    var pl = document.getElementById("kwProfLoading"); if (pl) pl.style.display = "none";
     setupBox.hidden = which !== "setup";
     outBox.hidden = which !== "out";
     inBox.hidden = which !== "in";
@@ -8028,5 +8197,39 @@ var KW_PROFILE_REDIRECT = "https://kosherweb.app/";
 })();
 </script>
 
+
+  <script>
+  // Instant placeholders: Fast Search pane overlay + Combined Chat
+  // opening splash (owner order, Jan 1 2027).
+  (function () {
+    var fsPh = document.getElementById("kwFsPh");
+    var fsFrame = document.getElementById("fsFrame");
+    var fsTimer = null;
+    window.kwFsPhShow = function () {
+      if (!fsPh) return;
+      if (fsTimer) { clearTimeout(fsTimer); fsTimer = null; }
+      fsPh.classList.remove("kwb-ph-out");
+      fsPh.hidden = false;
+    };
+    if (fsFrame) fsFrame.addEventListener("load", function () {
+      if (!fsPh || fsPh.hidden) return;
+      fsPh.classList.add("kwb-ph-out");
+      fsTimer = setTimeout(function () { fsPh.hidden = true; }, 320);
+    });
+    var splash = document.getElementById("kwChatSplash");
+    var splashTimer = null, splashHide = null;
+    window.kwChatSplashShow = function () {
+      if (!splash) return;
+      if (splashTimer) clearTimeout(splashTimer);
+      if (splashHide) clearTimeout(splashHide);
+      splash.classList.remove("kwb-ph-out");
+      splash.hidden = false;
+      splashTimer = setTimeout(function () {
+        splash.classList.add("kwb-ph-out");
+        splashHide = setTimeout(function () { splash.hidden = true; }, 300);
+      }, 550);
+    };
+  })();
+  </script>
 </body>
 </html>
