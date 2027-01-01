@@ -1712,6 +1712,31 @@
   #kwChatSplash.kwb-ph-out{opacity:0;pointer-events:none}
   #kwChatSplash img{width:124px;height:124px;object-fit:contain;background:#050505;border-radius:30px;padding:8px;box-shadow:0 14px 36px rgba(15,23,42,.20)}
   .kwc-sideicon{width:42px;height:42px;border-radius:13px;background:#050505;object-fit:contain;padding:3px;flex:none}
+  /* Combined Chat — Unified Inbox in-site view (owner order, Jan 1 2027):
+     the altogether chat opens inside our own site, framed in this view,
+     PREVIEW badge and sample labels intact. Glass icon = opening splash
+     + the side icon in the header. */
+  .kwib-frame{position:relative;width:100%;height:min(900px,calc(100dvh - 195px));min-height:560px;border-radius:24px;overflow:hidden;border:1px solid #E3E7EC;box-shadow:0 12px 40px rgba(15,23,42,.12);background:#fff}
+  .kwib-frame iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+  #kwInboxSplash{position:absolute;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .28s ease}
+  #kwInboxSplash[hidden]{display:none}
+  #kwInboxSplash.kwb-ph-out{opacity:0;pointer-events:none}
+  #kwInboxSplash img{width:124px;height:124px;object-fit:contain;background:#050505;border-radius:30px;padding:8px;box-shadow:0 14px 36px rgba(15,23,42,.20)}
+  #kwInboxSplashNote{font-size:13.5px;color:#5F6368;max-width:320px;text-align:center;line-height:1.5}
+  .kwib-retry{margin-top:10px;border:1px solid #DADCE0;background:#fff;color:#1A73E8;font-family:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:8px 16px;cursor:pointer}
+  .kwib-retry:hover{background:#F0F4F9}
+  /* Frame-blocked in-place card: the visitor STAYS inside our browser
+     (owner order, Jan 1 2027 — nothing auto-opens in the real browser).
+     One clearly-labelled button is the only way out, by choice. */
+  #kwbBlockedCard{position:absolute;inset:0;z-index:4;background:#F7F9FC;display:flex;align-items:center;justify-content:center}
+  #kwbBlockedCard.kwb-hidden{display:none}
+  .kwb-bc-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 20px;max-width:370px}
+  .kwb-bc-line{font-size:13.5px;color:#5F6368;line-height:1.55;margin-top:14px}
+  .kwb-bc-btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center}
+  .kwb-bc-open{border:none;background:#1A73E8;color:#fff;font-family:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer}
+  .kwb-bc-open:hover{background:#1765CC}
+  .kwb-bc-back{border:1px solid #DADCE0;background:#fff;color:#1A73E8;font-family:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer}
+  .kwb-bc-back:hover{background:#F0F4F9}
   </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
@@ -2361,6 +2386,21 @@
       </div>
     </section>
 
+    <!-- ======================= VIEW: COMBINED CHAT — UNIFIED INBOX (preview: sample conversations, channels not connected yet) ======================= -->
+    <section id="view-inbox" class="hidden pt-4 spring-in">
+      <div class="flex items-start gap-3 pb-3">
+        <img class="kwc-sideicon" src="assets/icons/combined-chat.jpg" alt="" aria-hidden="true">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Combined Chat</h2>
+          <p class="text-xs text-slate-500">Unified Inbox — preview with sample conversations. Email, WhatsApp and SMS will connect here; nothing in this view is live yet.</p>
+        </div>
+      </div>
+      <div class="kwib-frame">
+        <iframe id="inboxFrame" title="Combined Chat — Unified Inbox preview"></iframe>
+        <div id="kwInboxSplash" hidden><img src="assets/icons/combined-chat.jpg" alt=""><div class="kw-ph-spin" id="kwInboxSpin"></div><p id="kwInboxSplashNote" hidden>The preview couldn't load here.<br><button type="button" class="kwib-retry" id="kwInboxRetry">Try again</button></p></div>
+      </div>
+    </section>
+
     <!-- ======================= VIEW: FAST SEARCH (v2 — served from this site at /fastsearch/, framed in-site like the other app views) ======================= -->
     <section id="view-fastsearch" class="hidden pt-4 spring-in">
       <div class="flex items-start justify-between gap-3 pb-3">
@@ -2786,11 +2826,11 @@
         <span class="kwl-label">Gmail</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://keep.google.com" target="_blank" rel="noopener" aria-label="Google Notes (Keep)"><svg viewBox="0 0 64 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 42,22 54.065,24.28 64,22 42,0 38.965,10.43 Z" fill="#f29900"/><path d="M 42,22 V 0 H 6 C 2.685,0 0,2.685 0,6 v 76 c 0,3.315 2.685,6 6,6 h 52 c 3.315,0 6,-2.685 6,-6 V 22 Z" fill="#fbbc04"/><path d="M 39,64 H 25 V 59 H 39 Z M 38.92501,54 H 25.075 C 21.425,51.7 19,47.635 19,43 c 0,-7.18 5.82,-13 13,-13 7.18,0 13,5.82 13,13 0,4.635 -2.425,8.7 -6.075,11 z" fill="#fff"/></svg></a>
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://keep.google.com')" aria-label="Google Notes (Keep)"><svg viewBox="0 0 64 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M 42,22 54.065,24.28 64,22 42,0 38.965,10.43 Z" fill="#f29900"/><path d="M 42,22 V 0 H 6 C 2.685,0 0,2.685 0,6 v 76 c 0,3.315 2.685,6 6,6 h 52 c 3.315,0 6,-2.685 6,-6 V 22 Z" fill="#fbbc04"/><path d="M 39,64 H 25 V 59 H 39 Z M 38.92501,54 H 25.075 C 21.425,51.7 19,47.635 19,43 c 0,-7.18 5.82,-13 13,-13 7.18,0 13,5.82 13,13 0,4.635 -2.425,8.7 -6.075,11 z" fill="#fff"/></svg></button>
         <span class="kwl-label">Notes</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://drive.google.com" target="_blank" rel="noopener" aria-label="Google Drive"><svg viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg></a>
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://drive.google.com')" aria-label="Google Drive"><svg viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg></button>
         <span class="kwl-label">Drive</span>
       </div>
       <div class="kwl-item">
@@ -2798,15 +2838,15 @@
         <span class="kwl-label">Weather</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://www.google.com/maps" target="_blank" rel="noopener" aria-label="Google Maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92.3 132.3"><path fill="#1a73e8" d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"/><path fill="#ea4335" d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"/><path fill="#4285f4" d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"/><path fill="#fbbc04" d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"/><path fill="#34a853" d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"/></svg></a>
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://www.google.com/maps')" aria-label="Google Maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92.3 132.3"><path fill="#1a73e8" d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"/><path fill="#ea4335" d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"/><path fill="#4285f4" d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"/><path fill="#fbbc04" d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"/><path fill="#34a853" d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"/></svg></button>
         <span class="kwl-label">Maps</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://home.google.com" target="_blank" rel="noopener" aria-label="Google Home"><svg viewBox="0 0 154 155" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="a" cx="-118.17" cy="280.42" r="1" gradientTransform="matrix(4.2185 35.138 43.765 -5.2543 -11436 6610)" gradientUnits="userSpaceOnUse"><stop stop-color="#facd0c" offset="0"/><stop stop-color="#facd0c" stop-opacity="0" offset="1"/></radialGradient><radialGradient id="b" cx="-117.19" cy="278.63" r="1" gradientTransform="matrix(20.699 28.705 35.753 -25.781 -7188.5 11567)" gradientUnits="userSpaceOnUse"><stop stop-color="#a5ce3d" offset="0"/><stop stop-color="#a5ce3d" stop-opacity="0" offset="1"/></radialGradient><linearGradient id="i" x1="118.38" x2="152.38" y1="151.08" y2="144.71" gradientTransform="matrix(.97602 .2177 .2177 -.97602 266.35 1023.8)" gradientUnits="userSpaceOnUse"><stop stop-color="#d669a8" offset="0"/><stop stop-color="#577dbe" offset="1"/></linearGradient><linearGradient id="j" x1="108.62" x2="108.62" y1="71.278" y2="32.087" gradientTransform="matrix(.98847 -.1514 -.1514 -.98847 359.52 1016.8)" gradientUnits="userSpaceOnUse"><stop stop-color="#547dbf" offset="0"/><stop stop-color="#18a1ce" offset="1"/></linearGradient><linearGradient id="c" x1="21.62" x2="50.082" y1="38.375" y2="5.439" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#fcc010" offset="0"/><stop stop-color="#32b55e" offset="1"/></linearGradient><linearGradient id="d" x1="62.695" x2="62.695" y1="154.54" y2="110.29" gradientTransform="matrix(.94765 .31932 .31932 -.94765 247.31 1054.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#ef4b5a" offset="0"/><stop stop-color="#fabe0f" offset="1"/></linearGradient><linearGradient id="e" x1="82.325" x2="66.325" y1="137.09" y2="136.59" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#d769a9" offset="0"/><stop stop-color="#ef4b5a" offset="1"/></linearGradient><linearGradient id="f" x1="135.62" x2="137.12" y1="76.153" y2="65.153" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#537dbf" offset="0"/><stop stop-color="#18a1ce" offset="1"/></linearGradient><linearGradient id="g" x1="136.14" x2="120.64" y1="39.516" y2="17.516" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#18a1ce" offset="0"/><stop stop-color="#32b55e" offset="1"/></linearGradient><linearGradient id="h" x1="24.141" x2="45.641" y1="30.047" y2="13.547" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#fcc010" offset="0"/><stop stop-color="#32b55e" offset="1"/></linearGradient></defs><g transform="translate(-328 -868)"><path d="m480.37 934.89-34.021 12.688 0.37696 0.36719v38.18h-4.2774l35.572 29.43c2.468-3.1985 3.9356-7.2083 3.9356-11.561v-60.949c0-2.8217-0.54965-5.5868-1.5859-8.1543z" fill="#18a1ce"/><path d="m363.28 962.93-35.23 2.0723v24.629l35.23-13.566z" fill="#fcc010"/><path d="m391.24 986.13-17.053 36.811h88.832c8.0041 0 14.848-4.9659 17.621-11.984l-37.238-24.826z" fill="#32b55e"/><path d="m388 874.01c-0.6081 0.50613-1.1995 1.0446-1.7695 1.6152l-46.359 46.441 33.438 15.912 25.751-25.572z" fill="#ef4b5a"/><path d="m454.22 906.61-22.916 26.285 15.42 15.055v2.4004l35.23-5.2207v-2.0801c0-5.84-2.3498-11.441-6.5098-15.541z" fill="#537dbf"/><path d="m363.27 986.13h27.961l-17.053 36.809h-27.198c-10.46 0-18.94-8.48-18.94-18.94v-14.368l35.23-13.566z" fill="url(#h)"/><path d="m481.95 989.49v14.513c0 10.46-8.48 18.94-18.94 18.94h-2.661l-32.995-36.809h19.366v-11.116z" fill="url(#g)"/><path d="m481.95 960.56h-35.23v-10.212l35.23-5.22z" fill="url(#f)"/><path d="m405.16 868.07c-5.1332-0.13064-10.292 1.2738-14.75 4.1836-0.64321 0.49084-1.6472 1.1372-2.1699 1.5664-0.081 0.0659-0.15395 0.14591-0.23437 0.21289l9.1367 40.285h2e-3l7.5-7.4473 6.8378 6.6758 10.348-38.801c-4.736-4.3-10.682-6.5234-16.67-6.6758z" fill="url(#e)"/><path d="m339.8 922.15-5.373 5.3809c-4.08 4.09-6.3809 9.6302-6.3809 15.41v21.947l35.23 11.871v-28.809l13.451-13.357z" fill="url(#d)"/><path d="m363.28 973.86-35.213 30.984c3e-5 6e-4 -3e-5 0 0 0 0.44241 10.068 8.7453 18.096 18.922 18.096h27.443l34.553-36.811h-45.705z" fill="url(#c)"/><path d="m474.93 927-42.93 6.5742 14.721 14.371-1e-5 23.023 35.23-5.3965 1e-5 -22.527c0-5.84-2.3498-11.441-6.5098-15.541z" fill="url(#j)" fill-opacity=".5"/><path d="m418.96 872.49-8.8574 39.713 35.225 34.387 8.9121-39.957-31.639-31.154c-1.1407-1.1238-2.3608-2.12-3.6406-2.9883z" fill="url(#i)"/><path d="m358.35 981.03a35.39 44.079 54.205 0 0-30.307 8.9375v14.029c0 10.46 8.4794 18.941 18.939 18.941h40.041a35.39 44.079 54.205 0 0-3.7754-29.174 35.39 44.079 54.205 0 0-8.1934-7.6367h-11.781l1e-5 -4.5078a35.39 44.079 54.205 0 0-4.9238-0.58985z" fill="url(#b)"/><path d="m338.57 949.03a35.39 44.079 83.154 0 0-5.2891 0.37695 35.39 44.079 83.154 0 0-5.2324 0.88672v53.703c0 6.7628 3.5441 12.698 8.877 16.049a35.39 44.079 83.154 0 0 4.793-0.3633 35.39 44.079 83.154 0 0 39.543-33.555h-17.982v-31.414a35.39 44.079 83.154 0 0-24.709-5.6836z" fill="url(#a)"/></g></svg></a>
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://home.google.com')" aria-label="Google Home"><svg viewBox="0 0 154 155" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><radialGradient id="a" cx="-118.17" cy="280.42" r="1" gradientTransform="matrix(4.2185 35.138 43.765 -5.2543 -11436 6610)" gradientUnits="userSpaceOnUse"><stop stop-color="#facd0c" offset="0"/><stop stop-color="#facd0c" stop-opacity="0" offset="1"/></radialGradient><radialGradient id="b" cx="-117.19" cy="278.63" r="1" gradientTransform="matrix(20.699 28.705 35.753 -25.781 -7188.5 11567)" gradientUnits="userSpaceOnUse"><stop stop-color="#a5ce3d" offset="0"/><stop stop-color="#a5ce3d" stop-opacity="0" offset="1"/></radialGradient><linearGradient id="i" x1="118.38" x2="152.38" y1="151.08" y2="144.71" gradientTransform="matrix(.97602 .2177 .2177 -.97602 266.35 1023.8)" gradientUnits="userSpaceOnUse"><stop stop-color="#d669a8" offset="0"/><stop stop-color="#577dbe" offset="1"/></linearGradient><linearGradient id="j" x1="108.62" x2="108.62" y1="71.278" y2="32.087" gradientTransform="matrix(.98847 -.1514 -.1514 -.98847 359.52 1016.8)" gradientUnits="userSpaceOnUse"><stop stop-color="#547dbf" offset="0"/><stop stop-color="#18a1ce" offset="1"/></linearGradient><linearGradient id="c" x1="21.62" x2="50.082" y1="38.375" y2="5.439" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#fcc010" offset="0"/><stop stop-color="#32b55e" offset="1"/></linearGradient><linearGradient id="d" x1="62.695" x2="62.695" y1="154.54" y2="110.29" gradientTransform="matrix(.94765 .31932 .31932 -.94765 247.31 1054.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#ef4b5a" offset="0"/><stop stop-color="#fabe0f" offset="1"/></linearGradient><linearGradient id="e" x1="82.325" x2="66.325" y1="137.09" y2="136.59" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#d769a9" offset="0"/><stop stop-color="#ef4b5a" offset="1"/></linearGradient><linearGradient id="f" x1="135.62" x2="137.12" y1="76.153" y2="65.153" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#537dbf" offset="0"/><stop stop-color="#18a1ce" offset="1"/></linearGradient><linearGradient id="g" x1="136.14" x2="120.64" y1="39.516" y2="17.516" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#18a1ce" offset="0"/><stop stop-color="#32b55e" offset="1"/></linearGradient><linearGradient id="h" x1="24.141" x2="45.641" y1="30.047" y2="13.547" gradientTransform="matrix(1 0 0 -1 328.04 1024.1)" gradientUnits="userSpaceOnUse"><stop stop-color="#fcc010" offset="0"/><stop stop-color="#32b55e" offset="1"/></linearGradient></defs><g transform="translate(-328 -868)"><path d="m480.37 934.89-34.021 12.688 0.37696 0.36719v38.18h-4.2774l35.572 29.43c2.468-3.1985 3.9356-7.2083 3.9356-11.561v-60.949c0-2.8217-0.54965-5.5868-1.5859-8.1543z" fill="#18a1ce"/><path d="m363.28 962.93-35.23 2.0723v24.629l35.23-13.566z" fill="#fcc010"/><path d="m391.24 986.13-17.053 36.811h88.832c8.0041 0 14.848-4.9659 17.621-11.984l-37.238-24.826z" fill="#32b55e"/><path d="m388 874.01c-0.6081 0.50613-1.1995 1.0446-1.7695 1.6152l-46.359 46.441 33.438 15.912 25.751-25.572z" fill="#ef4b5a"/><path d="m454.22 906.61-22.916 26.285 15.42 15.055v2.4004l35.23-5.2207v-2.0801c0-5.84-2.3498-11.441-6.5098-15.541z" fill="#537dbf"/><path d="m363.27 986.13h27.961l-17.053 36.809h-27.198c-10.46 0-18.94-8.48-18.94-18.94v-14.368l35.23-13.566z" fill="url(#h)"/><path d="m481.95 989.49v14.513c0 10.46-8.48 18.94-18.94 18.94h-2.661l-32.995-36.809h19.366v-11.116z" fill="url(#g)"/><path d="m481.95 960.56h-35.23v-10.212l35.23-5.22z" fill="url(#f)"/><path d="m405.16 868.07c-5.1332-0.13064-10.292 1.2738-14.75 4.1836-0.64321 0.49084-1.6472 1.1372-2.1699 1.5664-0.081 0.0659-0.15395 0.14591-0.23437 0.21289l9.1367 40.285h2e-3l7.5-7.4473 6.8378 6.6758 10.348-38.801c-4.736-4.3-10.682-6.5234-16.67-6.6758z" fill="url(#e)"/><path d="m339.8 922.15-5.373 5.3809c-4.08 4.09-6.3809 9.6302-6.3809 15.41v21.947l35.23 11.871v-28.809l13.451-13.357z" fill="url(#d)"/><path d="m363.28 973.86-35.213 30.984c3e-5 6e-4 -3e-5 0 0 0 0.44241 10.068 8.7453 18.096 18.922 18.096h27.443l34.553-36.811h-45.705z" fill="url(#c)"/><path d="m474.93 927-42.93 6.5742 14.721 14.371-1e-5 23.023 35.23-5.3965 1e-5 -22.527c0-5.84-2.3498-11.441-6.5098-15.541z" fill="url(#j)" fill-opacity=".5"/><path d="m418.96 872.49-8.8574 39.713 35.225 34.387 8.9121-39.957-31.639-31.154c-1.1407-1.1238-2.3608-2.12-3.6406-2.9883z" fill="url(#i)"/><path d="m358.35 981.03a35.39 44.079 54.205 0 0-30.307 8.9375v14.029c0 10.46 8.4794 18.941 18.939 18.941h40.041a35.39 44.079 54.205 0 0-3.7754-29.174 35.39 44.079 54.205 0 0-8.1934-7.6367h-11.781l1e-5 -4.5078a35.39 44.079 54.205 0 0-4.9238-0.58985z" fill="url(#b)"/><path d="m338.57 949.03a35.39 44.079 83.154 0 0-5.2891 0.37695 35.39 44.079 83.154 0 0-5.2324 0.88672v53.703c0 6.7628 3.5441 12.698 8.877 16.049a35.39 44.079 83.154 0 0 4.793-0.3633 35.39 44.079 83.154 0 0 39.543-33.555h-17.982v-31.414a35.39 44.079 83.154 0 0-24.709-5.6836z" fill="url(#a)"/></g></svg></button>
         <span class="kwl-label">Home</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://docs.google.com" target="_blank" rel="noopener" aria-label="Google Docs"><svg aria-hidden="true" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://docs.google.com')" aria-label="Google Docs"><svg aria-hidden="true" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
 	 viewBox="0 0 64 88" style="enable-background:new 0 0 64 88;" xml:space="preserve">
 <style type="text/css">
 	.st0{fill:#3086F6;}
@@ -2818,11 +2858,11 @@
 	<path class="st1" d="M42,0l22,22H42V0z"/>
 	<path class="st2" d="M50,39H14v-5h36V39z M50,46H14v5h36V46z M40,58H14v5h26V58z"/>
 </g>
-</svg></a>
+</svg></button>
         <span class="kwl-label">Docs</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://voice.google.com" target="_blank" rel="noopener" aria-label="Google Voice"><svg aria-hidden="true" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246.7 250">
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://voice.google.com')" aria-label="Google Voice"><svg aria-hidden="true" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246.7 250">
 <g fill="#00832D">
 <path d="M130,50v60c0,3.7,3,6.7,6.7,6.7h60c0-18.4-4.1-38.4-16.2-50.5C168.4,54.1,148.4,50,130,50z"/>
 <path d="M195.4,248.8c-28,4.6-61.9-3.7-94.4-23.1l10.9-24.3l24.7-11.4l38.7,22.1L195.4,248.8z"/>
@@ -2834,18 +2874,18 @@
 <path d="M24.4,149c8.8,14.6,20.5,29.3,33.8,42.6c13.3,13.3,28.3,25.2,42.9,34l35.7-35.6L60,113.3"/>
 <path d="M85.7,88.4L85.7,88.4l5.5-5.3c6.5-6.5,6.5-17.2,0-23.7L45.9,14.1c-6.5-6.5-17.2-6.5-23.7,0l-1.6,1.1 C10.1,25.7,3.8,39.3,1.2,54.6L60,113.3L85.7,88.4z"/>
 </g>
-</svg></a>
+</svg></button>
         <span class="kwl-label">Voice</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://meet.google.com" target="_blank" rel="noopener" aria-label="Google Meet"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 87.5 72">
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://meet.google.com')" aria-label="Google Meet"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 87.5 72">
 	<path fill="#00832d" d="M49.5 36l8.53 9.75 11.47 7.33 2-17.02-2-16.64-11.69 6.44z"/>
 	<path fill="#0066da" d="M0 51.5V66c0 3.315 2.685 6 6 6h14.5l3-10.96-3-9.54-9.95-3z"/>
 	<path fill="#e94235" d="M20.5 0L0 20.5l10.55 3 9.95-3 2.95-9.41z"/>
 	<path fill="#2684fc" d="M20.5 20.5H0v31h20.5z"/>
 	<path fill="#00ac47" d="M82.6 8.68L69.5 19.42v33.66l13.16 10.79c1.97 1.54 4.85.135 4.85-2.37V11c0-2.535-2.945-3.925-4.91-2.32zM49.5 36v15.5h-29V72h43c3.315 0 6-2.685 6-6V53.08z"/>
 	<path fill="#ffba00" d="M63.5 0h-43v20.5h29V36l20-16.57V6c0-3.315-2.685-6-6-6z"/>
-</svg></a>
+</svg></button>
         <span class="kwl-label">Meet</span>
       </div>
       <div class="kwl-item">
@@ -2853,11 +2893,11 @@
         <span class="kwl-label">Files</span>
       </div>
       <div class="kwl-item">
-        <a class="kwl-tile" href="https://www.chase.com" target="_blank" rel="noopener" aria-label="Chase"><svg aria-hidden="true" fill="#117ACA" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 15.415c0 .468.38.85.848.85h5.937V.575L0 7.72v7.695m15.416 8.582c.467 0 .846-.38.846-.849v-5.937H.573l7.146 6.785h7.697M24 8.587a.844.844 0 0 0-.847-.846h-5.938V23.43l6.782-7.148L24 8.586M8.585.003a.847.847 0 0 0-.847.847v5.94h15.688L16.282.003H8.585Z"/></svg></a>
+        <button type="button" class="kwl-tile" onclick="kwlApp('https://www.chase.com')" aria-label="Chase"><svg aria-hidden="true" fill="#117ACA" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M0 15.415c0 .468.38.85.848.85h5.937V.575L0 7.72v7.695m15.416 8.582c.467 0 .846-.38.846-.849v-5.937H.573l7.146 6.785h7.697M24 8.587a.844.844 0 0 0-.847-.846h-5.938V23.43l6.782-7.148L24 8.586M8.585.003a.847.847 0 0 0-.847.847v5.94h15.688L16.282.003H8.585Z"/></svg></button>
         <span class="kwl-label">Chase</span>
       </div>
       <div class="kwl-item">
-        <button type="button" class="kwl-tile kwl-tile-chat" onclick="kwlChat()" aria-label="Combined Chat"><img src="assets/icons/combined-chat.jpg" alt="" aria-hidden="true"></button>
+        <button type="button" class="kwl-tile kwl-tile-chat" onclick="kwlCombinedChat()" aria-label="Combined Chat"><img src="assets/icons/combined-chat.jpg" alt="" aria-hidden="true"></button>
         <span class="kwl-label">Combined Chat</span>
       </div>
       <div class="kwl-item">
@@ -2884,9 +2924,9 @@
           <span class="kwb-dirname" id="kwbDirName"></span>
           <span class="kwb-dirhost" id="kwbDirHost"></span>
         </div>
-        <button type="button" class="kwb-dirchrome" id="kwbDirChromeBtn" aria-label="Open this site in Chrome">
+        <button type="button" class="kwb-dirchrome" id="kwbDirChromeBtn" aria-label="Open this site in your browser app">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L11 13"/><path d="M20 14v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6a1.5 1.5 0 0 1 1.5-1.5H10"/></svg>
-          <span>Open in Chrome</span>
+          <span>Open in browser app</span>
         </button>
       </div>
       <!-- Tab strip -->
@@ -2911,7 +2951,7 @@
           </button>
         </div>
         <div class="kwb-tb-right">
-          <button type="button" class="kwb-tbtn kwb-hidden" id="kwbExtBtn" aria-label="Open in your browser" title="Open in your browser">
+          <button type="button" class="kwb-tbtn kwb-hidden" id="kwbExtBtn" aria-label="Open in browser app" title="Open in browser app">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4L11 13"/><path d="M20 14v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V6a1.5 1.5 0 0 1 1.5-1.5H10"/></svg>
           </button>
           <button type="button" class="kwb-tbtn" id="kwbAiBtn" aria-label="Kosher Chat — AI assistant">
@@ -2945,13 +2985,13 @@
         <!-- Directory note: tiny, non-blocking, drains away in 5 seconds -->
         <div class="kwb-dirnote kwb-hidden" id="kwbDirNote" role="status">
           <span class="kwb-dirnote-text">You're viewing inside KosherWeb</span>
-          <button type="button" class="kwb-dirnote-open" id="kwbDirNoteOpen">Open in your browser</button>
+          <button type="button" class="kwb-dirnote-open" id="kwbDirNoteOpen">Open in browser app</button>
           <span class="kwb-dirnote-line" id="kwbDirNoteLine"></span>
         </div>
         <!-- Frame-blocked note: small and persistent — the site opens in the visitor's own browser -->
         <div class="kwb-dirnote kwb-blockednote kwb-hidden" id="kwbBlockedNote" role="status">
-          <span class="kwb-dirnote-text">This site opens in your browser</span>
-          <button type="button" class="kwb-dirnote-open" id="kwbBlockedNoteOpen">Open</button>
+          <span class="kwb-dirnote-text">This site can't be shown inside a website</span>
+          <button type="button" class="kwb-dirnote-open" id="kwbBlockedNoteOpen">Open in browser app</button>
         </div>
         <!-- Start page -->
         <div class="kwb-start" id="kwbStart">
@@ -3044,7 +3084,22 @@
             <div class="kwb-ph-name" id="kwbPhName"></div>
             <div class="kwb-ph-host" id="kwbPhHost"></div>
             <div class="kw-ph-spin" id="kwbPhSpin"></div>
-            <div class="kwb-ph-line" id="kwbPhLine">Opening in your browser\u2026</div>
+            <div class="kwb-ph-line" id="kwbPhLine">Opening in the KosherWeb Browser…</div>
+          </div>
+        </div>
+        <!-- Frame-blocked in-place card: the visitor stays inside our
+             browser (owner order, Jan 1 2027). The placeholder clears
+             to this card; its button is the only way out, by choice. -->
+        <div id="kwbBlockedCard" class="kwb-hidden">
+          <div class="kwb-bc-card">
+            <div class="kwb-ph-iconwrap" id="kwbBcIcon"></div>
+            <div class="kwb-ph-name" id="kwbBcName"></div>
+            <div class="kwb-ph-host" id="kwbBcHost"></div>
+            <p class="kwb-bc-line">This service can't be shown inside a website — it only opens in its own app. You're staying right here in the KosherWeb Browser.</p>
+            <div class="kwb-bc-btns">
+              <button type="button" class="kwb-bc-open" id="kwbBcOpen">Open in browser app</button>
+              <button type="button" class="kwb-bc-back" id="kwbBcBack">Back</button>
+            </div>
           </div>
         </div>
         <!-- Not-approved card (whitelist gatekeeper) -->
@@ -4037,7 +4092,7 @@
     }
 
     // Navigation
-    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser", "profile"];
+    const ALL_VIEWS = ["home", "cars", "baby", "baby-item", "housing", "sameach", "appliances", "trades", "listing", "directory", "directory-detail", "chat", "messages", "furniture", "furniture-item", "fastsearch", "browser", "profile", "inbox"];
     let currentView = "home";
     function navigateTo(view) {
       const kwPrevView = currentView;
@@ -4070,6 +4125,7 @@
       kwUnfinishedNav(view, kwPrevView);
       if (view === "fastsearch") { const fsf = document.getElementById("fsFrame"); if (fsf && !fsf.getAttribute("src")) { fsf.setAttribute("src", "/fastsearch/"); if (window.kwFsPhShow) window.kwFsPhShow(); } }
       if (view === "chat" && window.kwChatSplashShow) window.kwChatSplashShow();
+      if (view === "inbox" && window.kwInboxOpen) window.kwInboxOpen();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -4876,7 +4932,6 @@
       const b = dirByNum[num];
       if (!b || !b.website) return false;
       if (window.kwbOpenDirectorySite) window.kwbOpenDirectorySite(b.website, b.n, { view: currentView, num: b.num }, b.logo);
-      else window.open(b.website, "_blank", "noopener");
       return false;
     };
 
@@ -6246,6 +6301,22 @@
         closeAppLauncher();
         navigateTo("chat");
       };
+      // App tiles (Notes, Drive, Maps, Home, Docs, Voice, Meet, Chase)
+      // open inside OUR KosherWeb Browser — never the real browser
+      // (owner order, Jan 1 2027). A service that refuses framing
+      // lands on the browser's in-place note card, whose "Open in
+      // browser app" button is the visitor's own choice to tap.
+      window.kwlApp = function (url) {
+        closeAppLauncher();
+        if (window.kwbOpenSite) window.kwbOpenSite(url);
+      };
+      // Combined Chat tile opens the NEW altogether chat — the Unified
+      // Inbox — inside our own site (in-site view; PREVIEW badge and
+      // sample-conversation labels stay fully visible).
+      window.kwlCombinedChat = function () {
+        closeAppLauncher();
+        navigateTo("inbox");
+      };
       // Gmail tile opens OUR Messages view — the real platform mailbox through
       // our own back end (2026-12-31); until it is connected it shows the honest
       // "still working on it" notice — not mail.google.com, no demo inbox.
@@ -6343,10 +6414,13 @@
       // (window.kwbOpenDirectorySite) — never from a typed address.
       const dirSessionHosts = new Set();
       // Hosts that refuse to be framed by ANY site (X-Frame-Options /
-      // CSP frame-ancestors). They get the small "opens in your
-      // browser" note instead of a silent white frame.
+      // CSP frame-ancestors). They never open outside on their own:
+      // the visitor stays in our browser on the in-place note card,
+      // with an "Open in browser app" button they may tap by choice
+      // (owner order, Jan 1 2027).
       function frameBlockedHost(host) {
-        return host === "chase.com" || host === "google.com" || host.endsWith(".google.com");
+        const h = String(host || "").toLowerCase().replace(/^www\./, "");
+        return h === "chase.com" || h === "google.com" || h.endsWith(".google.com");
       }
       // Directory businesses whose sites PROVED they refuse framing —
       // response headers checked 2026-12-30: X-Frame-Options:
@@ -6447,7 +6521,8 @@
        "kwbDiscoverBody", "kwbPrivateNote",
        "kwbDirBar", "kwbDirBackBtn", "kwbDirName", "kwbDirHost", "kwbDirChromeBtn",
        "kwbDirNote", "kwbDirNoteOpen", "kwbDirNoteLine",
-       "kwbDirLoading", "kwbBlockedNote", "kwbBlockedNoteOpen"].forEach(id => { els[id] = $(id); });
+       "kwbDirLoading", "kwbBlockedNote", "kwbBlockedNoteOpen",
+       "kwbBlockedCard", "kwbBcIcon", "kwbBcName", "kwbBcHost", "kwbBcOpen", "kwbBcBack"].forEach(id => { els[id] = $(id); });
 
       function activeTab() { return tabs.find(t => t.id === activeTabId) || null; }
       function esc(s) { return window.escHtml ? escHtml(String(s == null ? "" : s)) : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -6572,11 +6647,12 @@
           lsSet("kwb-history", historyLog);
         }
         if (hostRefusesFraming(t, host)) {
-          // Proven frame-blocker: no frame attempt — the site opens
-          // in the visitor's browser right away and only the small
-          // note shows here. Our placeholder still paints for the
-          // handoff moment (icon + name + "opening in your browser
-          // app…"), then clears to the small note (phSyncRender).
+          // Proven frame-blocker: no frame attempt, and NO automatic
+          // opening outside (owner order, Jan 1 2027). Our instant
+          // placeholder paints first (icon + name + spinner), then
+          // clears to the in-place note card (phSyncRender) — its
+          // "Open in browser app" button is the only way out, and
+          // only when the visitor taps it.
           phShowForLoad(url);
           t.state = t.dirSite ? "dirblocked" : "embedblocked";
           declareFrameBlocked(t);
@@ -6708,27 +6784,33 @@
         const back = $("kwbBlockedBack");
         if (back) back.addEventListener("click", () => { if (dirMode) exitDirBrowser(); else goBack(); });
       }
-      // ---------- frame-blocked: small note, site opens outside ----------
-      // A site that refuses to be framed is never a big blocking card.
-      // At detection time we make ONE attempt to open it in the
-      // visitor's real browser (per tab+address; mobile popup blockers
-      // may refuse it — expected, the note then carries the same way
-      // out), the frame area stays clean and empty, and only a small
-      // note at the top-right says the site opens in their browser,
-      // with an Open button. The note does not auto-hide.
-      let frameBlockedOpenedFor = null;
+      // ---------- frame-blocked: in-place note card, visitor stays ----------
+      // A site that refuses to be framed NEVER opens in the visitor's
+      // real browser on its own (owner order, Jan 1 2027). Detection
+      // only settles the load state; renderContent then shows the
+      // in-place note card — the service's icon + name, a short line
+      // that it can't be shown inside a website, and ONE clearly
+      // labelled "Open in browser app" button the visitor may tap
+      // by choice. Back works exactly as before.
       function declareFrameBlocked(t) {
         if (!t) return;
         dirLoadSettled = true;
         if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
         els.kwbLoading.classList.add("kwb-hidden");
         hideDirLoading();
-        const url = t.dirSite ? (t.dirRawUrl || currentUrl(t)) : currentUrl(t);
-        const key = t.id + "|" + (url || "");
-        if (url && frameBlockedOpenedFor !== key) {
-          frameBlockedOpenedFor = key;
-          try { window.open(url, "_blank", "noopener"); } catch (e) {}
-        }
+      }
+      // ---------- frame-blocked in-place card ----------
+      function renderBlockedCard() {
+        const t = activeTab();
+        if (!t || !els.kwbBlockedCard) return;
+        const url = currentUrl(t) || t.dirRawUrl || "";
+        let host = "";
+        try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {}
+        els.kwbBcName.textContent = t.title || KNOWN_TITLES[host] || host;
+        els.kwbBcHost.textContent = host;
+        if (t._phIconHTML) els.kwbBcIcon.innerHTML = t._phIconHTML;
+        else if (host) els.kwbBcIcon.innerHTML = '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=128" alt="" onerror="this.remove()" />';
+        else els.kwbBcIcon.innerHTML = "";
       }
       function showBlockedNote() {
         if (els.kwbBlockedNote) els.kwbBlockedNote.classList.remove("kwb-hidden");
@@ -6791,14 +6873,17 @@
         const showStart = !!t && t.state === "start";
         els.kwbStart.classList.toggle("kwb-hidden", !showStart);
         els.kwbFrame.classList.toggle("kwb-hidden", !(t && t.state === "page"));
-        // The big card belongs to the whitelist gatekeeper alone.
-        // Frame-blocked states keep the frame area clean and empty
-        // and show only the small blocked note.
+        // The big whitelist card belongs to the gatekeeper alone.
+        // Frame-blocked states show the in-place note card instead —
+        // the visitor stays inside our browser (owner order,
+        // Jan 1 2027: no automatic opening in the real browser).
         const showBlocked = !!t && t.state === "blocked";
         els.kwbBlocked.classList.toggle("kwb-hidden", !showBlocked);
         if (t && t.state === "blocked") renderBlocked();
-        if (t && (t.state === "dirblocked" || t.state === "embedblocked")) showBlockedNote();
-        else hideBlockedNote();
+        const showBc = !!t && (t.state === "dirblocked" || t.state === "embedblocked");
+        els.kwbBlockedCard.classList.toggle("kwb-hidden", !showBc);
+        if (showBc) renderBlockedCard();
+        hideBlockedNote();
         els.kwbPrivateNote.classList.toggle("show", showStart && !!t.priv);
         if (!t || t.state !== "page") { els.kwbLoading.classList.add("kwb-hidden"); hideDirLoading(); }
         phSyncRender();
@@ -7016,13 +7101,18 @@
         openBrowser();
       };
       window.kwbOpenBrowser = openBrowser;
+      // Launcher app tiles enter here: the browser view opens and the
+      // app/site loads inside it (whitelist gate + frame rules apply
+      // exactly as for any other in-browser navigation).
+      window.kwbOpenSite = function (url) { openBrowser(); navigateApproved(url); };
       window.kwbCloseBrowser = exitBrowser;
       // Directory entry point: a business's own website, tapped from its
       // Directory listing, opens HERE inside the portal so the visitor
       // stays on kosherweb.app. The host joins the session's approved
       // set (dirSessionHosts) and the tab is marked directory-opened;
-      // a site that refuses framing opens in the visitor's browser
-      // right away, with only the small note shown here.
+      // a site that refuses framing stays inside too — the in-place
+      // note card with an "Open in browser app" button (owner order,
+      // Jan 1 2027: nothing auto-opens in the real browser).
 
       // ---------- instant placeholders (owner order, Jan 1 2027) ----------
       // The moment any site starts loading in this browser, our own
@@ -7081,10 +7171,11 @@
         phEls.name.textContent = (t && t.title) || KNOWN_TITLES[host] || KNOWN_TITLES[hostKey] || hostKey || host;
         phEls.host.textContent = hostKey || host;
         phSetIcon(logo, glyph, hostKey || host);
+        if (t) t._phIconHTML = phEls.icon.innerHTML;
         const cap = PH_CAPTURES[hostKey];
         if (cap) { phEls.cap.src = cap; phEls.cap.hidden = false; } else { phEls.cap.hidden = true; phEls.cap.removeAttribute("src"); }
         phEls.spin.style.display = "";
-        phEls.line.textContent = "Opening in your browser\u2026";
+        phEls.line.textContent = "Opening in the KosherWeb Browser\u2026";
         if (phHideTimer) { clearTimeout(phHideTimer); phHideTimer = null; }
         phEls.root.classList.remove("kwb-ph-out");
         phEls.root.hidden = false;
@@ -7109,7 +7200,7 @@
       function phBlocked() {
         if (!phEls.root || phEls.root.hidden) return;
         phEls.spin.style.display = "none";
-        phEls.line.textContent = "This site can\u2019t open inside the browser \u2014 opening it in your browser app\u2026";
+        phEls.line.textContent = "This site can\u2019t be shown inside a website\u2026";
       }
       function phOnFrameLoad() {
         const t = activeTab();
@@ -7272,6 +7363,16 @@
         const url = currentUrl(t) || t.dirRawUrl;
         if (url) window.open(url, "_blank", "noopener");
       });
+      // In-place blocked card: the ONLY exits are the visitor's own
+      // tap on "Open in browser app", or Back (to the business page
+      // in directory mode, else the previous browser state).
+      els.kwbBcOpen.addEventListener("click", () => {
+        const t = activeTab();
+        if (!t) return;
+        const url = t.dirSite ? (t.dirRawUrl || currentUrl(t)) : currentUrl(t);
+        if (url) window.open(url, "_blank", "noopener");
+      });
+      els.kwbBcBack.addEventListener("click", () => { if (dirMode) exitDirBrowser(); else goBack(); });
       // Slim bar (directory mode): Back returns to the business page;
       // "Open in Chrome" and the note's action open the listed site in
       // the visitor's own browser (the original listed address).
@@ -7404,7 +7505,8 @@
           if (doc && doc.URL === "about:blank") {
             // Positive evidence the frame was refused (X-Frame-Options
             // / CSP frame-ancestors): the load resolved to a blank
-            // document. Blocked — small note, site opens outside.
+            // document. Blocked — the in-place note card shows and
+            // the visitor stays inside our browser.
             t.state = t.dirSite ? "dirblocked" : "embedblocked";
             declareFrameBlocked(t); renderContent();
           } else if (doc && t.dirSite && doc.URL.indexOf("chrome-error:") === 0) {
@@ -7445,8 +7547,9 @@
       // ever resolve the state, and the spinner sat forever. This
       // reaper is the independent second line: it watches the load's
       // own settlement flag, and a directory load still unsettled
-      // past the same 10s backstop resolves to the small blocked
-      // note + the open attempt. A slow-but-real site is untouched —
+      // past the same 10s backstop resolves to the in-place blocked
+      // note card. Nothing opens outside on its own (Jan 1 2027).
+      // A slow-but-real site is untouched —
       // its load event settles the load long before the deadline.
       setInterval(() => {
         if (!dirMode || dirLoadSettled || !dirLoadStamp) return;
@@ -8235,6 +8338,60 @@ var KW_PROFILE_REDIRECT = "https://kosherweb.app/";
         splashHide = setTimeout(function () { splash.hidden = true; }, 300);
       }, 550);
     };
+    // ---------- Combined Chat: the Unified Inbox, in-site ----------
+    // The altogether chat opens HERE, inside our own site: the Unified
+    // Inbox page framed in the inbox view, its PREVIEW badge and
+    // sample-conversation labels exactly as built — a front-end
+    // preview until the real channels connect, never shown as live.
+    // The owner's glass icon is the first-second opening splash and
+    // stays at the side of the view's header.
+    var KW_INBOX_URL = "https://webflowal.github.io/kosher-web-new-version-3/unified-inbox-preview.html";
+    var inboxFrame = document.getElementById("inboxFrame");
+    var inboxSplash = document.getElementById("kwInboxSplash");
+    var inboxSpin = document.getElementById("kwInboxSpin");
+    var inboxNote = document.getElementById("kwInboxSplashNote");
+    var inboxLoaded = false, inboxSlowTimer = null, inboxHideTimer = null;
+    function kwInboxSplashShow() {
+      if (!inboxSplash) return;
+      if (inboxSlowTimer) { clearTimeout(inboxSlowTimer); inboxSlowTimer = null; }
+      if (inboxHideTimer) { clearTimeout(inboxHideTimer); inboxHideTimer = null; }
+      inboxSplash.classList.remove("kwb-ph-out");
+      inboxSplash.hidden = false;
+      if (inboxSpin) inboxSpin.style.display = "";
+      if (inboxNote) inboxNote.hidden = true;
+      if (!inboxLoaded) {
+        inboxSlowTimer = setTimeout(function () {
+          if (inboxLoaded) return;
+          if (inboxSpin) inboxSpin.style.display = "none";
+          if (inboxNote) inboxNote.hidden = false;
+        }, 7000);
+      }
+    }
+    function kwInboxSplashHide() {
+      if (!inboxSplash || inboxSplash.hidden) return;
+      if (inboxSlowTimer) { clearTimeout(inboxSlowTimer); inboxSlowTimer = null; }
+      inboxSplash.classList.add("kwb-ph-out");
+      inboxHideTimer = setTimeout(function () { inboxSplash.hidden = true; }, 300);
+    }
+    window.kwInboxOpen = function () {
+      kwInboxSplashShow();
+      if (inboxFrame && !inboxFrame.getAttribute("src")) {
+        inboxFrame.setAttribute("src", KW_INBOX_URL);
+      } else if (inboxLoaded) {
+        inboxHideTimer = setTimeout(kwInboxSplashHide, 550);
+      }
+    };
+    if (inboxFrame) inboxFrame.addEventListener("load", function () {
+      if (!inboxFrame.getAttribute("src")) return;
+      inboxLoaded = true;
+      kwInboxSplashHide();
+    });
+    var inboxRetry = document.getElementById("kwInboxRetry");
+    if (inboxRetry) inboxRetry.addEventListener("click", function () {
+      inboxLoaded = false;
+      kwInboxSplashShow();
+      if (inboxFrame) inboxFrame.setAttribute("src", KW_INBOX_URL + "?r=" + Date.now());
+    });
   })();
   </script>
 </body>
