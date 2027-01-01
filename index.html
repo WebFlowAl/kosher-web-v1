@@ -732,6 +732,7 @@
     }
     .kwl-tile:active { transform: scale(0.96); }
     .kwl-tile svg { width: 100%; height: 100%; display: block; }
+    .kwl-tile img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .kwl-tile.kwl-fill { padding: 0; overflow: hidden; }
     .kwl-label {
       margin-top: 12px; font-size: 14px; font-weight: 500;
@@ -1025,6 +1026,7 @@
     }
     .kwb-freq-btn:hover { background: #E8EAED; }
     .kwb-freq-btn svg { width: 28px; height: 28px; display: block; }
+    .kwb-freq-btn img { width: 28px; height: 28px; object-fit: contain; display: block; }
     .kwb-freq-label {
       margin-top: 8px; font-size: 12px; color: #3C4043; text-align: center; line-height: 1.3;
       max-height: 2.6em; overflow: hidden; max-width: 100%;
@@ -1194,7 +1196,7 @@
 #kwGmail{position:absolute;inset:0;z-index:80;background:#fff;display:flex;flex-direction:column;font-family:Roboto,-apple-system,'Segoe UI',Arial,sans-serif;color:#202124}
 #kwGmailBar{flex:0 0 auto;min-height:64px;display:flex;align-items:center;gap:10px;padding:6px 12px 6px 16px;background:#fff}
 #kwGmailLogo{flex:0 0 auto;display:flex;align-items:center}
-#kwGmailLogo svg{width:36px;height:28px;display:block}
+#kwGmailLogo img{width:36px;height:27px;display:block}
 #kwGmailTitle{font-size:21px;font-weight:400;color:#5f6368;flex:0 0 auto}
 #kwGmailSearch{flex:1 1 auto;min-width:0;max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#eaf1fb;border-radius:999px;height:48px;padding:0 16px}
 #kwGmailSearch svg{width:20px;height:20px;fill:#444746;flex:0 0 auto}
@@ -1203,7 +1205,7 @@
 #kwGmailRefresh{flex:0 0 auto;width:40px;height:40px;border:none;background:transparent;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#5F6368;cursor:pointer}
 #kwGmailRefresh:active{background:rgba(0,0,0,.06)}
 #kwGmailRefresh svg{width:22px;height:22px;fill:currentColor}
-@media (max-width:560px){#kwGmailTitle{display:none}#kwGmailLogo svg{width:30px;height:23px}#kwGmailBar{gap:8px;padding-left:12px}}
+@media (max-width:560px){#kwGmailTitle{display:none}#kwGmailLogo img{width:30px;height:auto}#kwGmailBar{gap:8px;padding-left:12px}}
 #kwGmailMain{flex:1;display:flex;min-height:0}
 #kwGmailRail{flex:0 0 256px;width:256px;padding:8px 12px 16px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;background:#fff}
 @media (max-width:899px){#kwGmailRail{display:none}}
@@ -2548,7 +2550,7 @@
         </div>
         <div id="kwGmail" role="region" aria-label="Mail">
           <div id="kwGmailBar">
-            <span id="kwGmailLogo"><svg viewBox="0 0 52 40" aria-hidden="true"><path fill="#4285F4" d="M6 2h6v36H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z"/><path fill="#34A853" d="M46 2h-6v36h6a4 4 0 0 0 4-4V6a4 4 0 0 0-4-4z"/><path fill="#EA4335" d="M2 6l24 17L50 6v8L26 31 2 14z"/><path fill="#FBBC04" d="M12 10.2v8.3L2.6 12z"/><path fill="#FBBC04" d="M40 10.2v8.3l9.4-6.5z"/></svg></span>
+            <span id="kwGmailLogo"><img src="assets/icons/gmail.svg" alt="Gmail" width="36" height="27"></span>
             <span id="kwGmailTitle">Mail</span>
             <div id="kwGmailSearch"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg><input id="kwGmailSearchInput" type="text" placeholder="Search mail" aria-label="Search mail" autocomplete="off"></div>
             <button id="kwGmailRefresh" aria-label="Refresh mail"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4l-2.35 2.35z"/></svg></button>
@@ -2735,7 +2737,7 @@
         <span class="kwl-label">Kosher Chat</span>
       </div>
       <div class="kwl-item">
-        <button type="button" class="kwl-tile" onclick="kwlGmail()" aria-label="Gmail"><svg viewBox="52 42 88 66" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></button>
+        <button type="button" class="kwl-tile" onclick="kwlGmail()" aria-label="Gmail"><img src="assets/icons/gmail.svg" alt="" aria-hidden="true"></button>
         <span class="kwl-label">Gmail</span>
       </div>
       <div class="kwl-item">
@@ -6322,7 +6324,7 @@
       // Glyphs for Frequent Sites — same artwork as the launcher tiles.
       const GLYPH_KLOGO = '<svg viewBox="0 0 260 260" fill="none" aria-hidden="true"><path d="M40 72 C40 66, 44 60, 50 56 L108 24 C115 20, 122 25, 119 33 L82 146 C79 154, 70 156, 62 152 L44 143 C41 141, 40 138, 40 134 Z" fill="#4285F4"/><path d="M137 25 C142 18, 152 18, 159 23 L214 60 C222 65, 222 76, 215 82 L162 122 C156 126, 148 127, 141 127 L102 127 C94 127, 90 118, 94 111 Z" fill="#EA4335"/><path d="M44 188 C42 183, 44 176, 48 171 L74 142 C80 136, 90 139, 93 147 L114 224 C116 232, 108 238, 100 234 L50 202 C46 199, 45 193, 44 188 Z" fill="#FBBC04"/><path d="M100 152 C97 145, 102 138, 110 138 L153 138 C160 138, 166 141, 171 146 L216 184 C223 190, 222 201, 214 205 L147 236 C139 240, 129 236, 126 228 Z" fill="#34A853"/><path d="M188 128 C182 124, 182 115, 188 111 L219 94 C226 90, 234 95, 234 103 L234 150 C234 158, 225 163, 218 158 Z" fill="#FBBC04"/></svg>';
       const GLYPH_SEARCH = '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M21 9.5A11.5 11.5 0 0 1 32.5 21" stroke="#4285F4" stroke-width="5"/><path d="M32.5 21A11.5 11.5 0 0 1 21 32.5" stroke="#FBBC04" stroke-width="5"/><path d="M21 32.5A11.5 11.5 0 0 1 9.5 21" stroke="#34A853" stroke-width="5"/><path d="M9.5 21A11.5 11.5 0 0 1 21 9.5" stroke="#EA4335" stroke-width="5"/><path d="M29.6 29.6L39.4 39.4" stroke="#4285F4" stroke-width="6.5" stroke-linecap="round"/></svg>';
-      const GLYPH_GMAIL = '<svg viewBox="52 42 88 66" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg>';
+      const GLYPH_GMAIL = '<img src="assets/icons/gmail.svg" alt="" aria-hidden="true">';
       const GLYPH_DRIVE = '<svg viewBox="0 0 87.3 78" aria-hidden="true"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></svg>';
       const GLYPH_MAPS = '<svg viewBox="0 0 92.3 132.3" aria-hidden="true"><path fill="#1a73e8" d="M60.2 2.2C55.8.8 51 0 46.1 0 32 0 19.3 6.4 10.8 16.5l21.8 18.3L60.2 2.2z"/><path fill="#ea4335" d="M10.8 16.5C4.1 24.5 0 34.9 0 46.1c0 8.7 1.7 15.7 4.6 22l28-33.3-21.8-18.3z"/><path fill="#4285f4" d="M46.2 28.5c9.8 0 17.7 7.9 17.7 17.7 0 4.3-1.6 8.3-4.2 11.4 0 0 13.9-16.6 27.5-32.7-5.6-10.8-15.3-19-27-22.7L32.6 34.8c3.3-3.8 8.1-6.3 13.6-6.3"/><path fill="#fbbc04" d="M46.2 63.8c-9.8 0-17.7-7.9-17.7-17.7 0-4.3 1.5-8.3 4.1-11.3l-28 33.3c4.8 10.6 12.8 19.2 21 29.9l34.1-40.5c-3.3 3.9-8.1 6.3-13.5 6.3"/><path fill="#34a853" d="M59.1 109.2c15.4-24.1 33.3-35 33.3-63 0-7.7-1.9-14.9-5.2-21.3L25.6 98c2.6 3.4 5.3 7.3 7.9 11.3 9.4 14.5 6.8 23.1 12.8 23.1s3.4-8.7 12.8-23.2"/></svg>';
       const GLYPH_SCHONFELD = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="13" fill="#0B0B0C"/><path fill="#D9B978" stroke="#D9B978" stroke-width="3.4" stroke-linejoin="round" d="M33.65 13.55Q28.19 11.45 23.36 11.45Q18.53 11.45 15.83 13.49Q13.13 15.53 13.13 19.13Q13.13 23.51 17.69 25.91Q19.73 26.93 22.16 27.80Q24.59 28.67 27.05 29.75Q29.51 30.83 31.55 32.21Q33.59 33.59 34.85 36.02Q36.11 38.45 36.11 42.20Q36.11 45.95 34.01 48.59Q31.91 51.23 28.94 52.16Q25.97 53.09 22.01 53.09Q14.63 53.09 9.41 49.43L9.71 48.95Q11.69 50.51 14.84 51.50Q17.99 52.49 21.29 52.49Q26.15 52.49 29.60 50.24Q33.05 47.99 33.05 43.61Q33.05 38.81 28.49 36.11Q26.45 34.91 24.02 33.89Q21.59 32.87 19.13 31.76Q16.67 30.65 14.63 29.27Q10.07 26.27 10.07 20.75Q10.07 16.37 13.01 13.64Q15.95 10.91 21.86 10.91Q27.77 10.91 33.89 12.95ZM43.91 11.63V11.03H54.59V45.11Q54.59 49.85 52.67 51.44Q50.75 53.03 46.88 53.03Q43.01 53.03 40.01 51.89L40.19 51.41Q43.07 52.55 46.13 52.55Q48.17 52.55 48.86 50.81Q49.55 49.07 49.55 45.17V11.63Z"/></svg>';
