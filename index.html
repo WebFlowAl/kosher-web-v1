@@ -7094,6 +7094,9 @@
         if (phHideTimer) { clearTimeout(phHideTimer); phHideTimer = null; }
         phEls.root.hidden = true;
         phEls.root.classList.remove("kwb-ph-out");
+        // The frame must never be left faded out by a load that was
+        // resolved another way (watchdog, history restore, tab switch).
+        els.kwbContent.classList.remove("kwb-ph-loading");
       }
       function phCrossfade() {
         if (!phEls.root) return;
