@@ -1754,6 +1754,195 @@
   .kwb-bc-back{border:1px solid #DADCE0;background:#fff;color:#1A73E8;font-family:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:10px 18px;cursor:pointer}
   .kwb-bc-back:hover{background:#F0F4F9}
   </style>
+    /* =========================================================
+       EMAIL SECTION — frosted capture card (additive, 2026-12-15)
+       Spec: Apple-caliber frosted glass shell, hairline input track,
+       floating micro-label, rotating idle hints, domain autocomplete
+       pill, magnetic submit arrow, micro-shake on invalid, spinner →
+       checkmark morph, cross-dissolve confirmation, preference chips,
+       follow-up composer with attachment strip + optimistic log.
+       Zero layout shift: the two states share one CSS grid cell.
+       Bot companion sits beside the card (owner pick 2026-12-15:
+       add the bot), driven by window.kwEmailBotHook in the script.
+       ========================================================= */
+    #kwEmailSection { margin: 4px 0 20px; }
+    .kwe-card { position: relative; border-radius: 24px; padding: 22px 20px 20px;
+      background: rgba(250,250,252,0.78);
+      backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.65);
+      box-shadow: inset 0 0.5px 0 rgba(255,255,255,0.9), inset 0.5px 0 0 rgba(255,255,255,0.9),
+        0 18px 40px -12px rgba(15,23,42,0.06); }
+    .kwe-title { font-size: 19px; font-weight: 800; color: #111827; letter-spacing: -0.01em; line-height: 1.2; }
+    .kwe-sub { font-size: 12.5px; color: #6B7280; margin-top: 2px; }
+    .kwe-states { display: grid; margin-top: 6px; }
+    .kwe-state { grid-area: 1 / 1; min-height: 196px; opacity: 0; visibility: hidden; transition: opacity 240ms ease, visibility 0s linear 240ms; }
+    .kwe-state.active { opacity: 1; visibility: visible; transition: opacity 240ms ease; }
+    .kwe-greet { font-size: 13px; font-weight: 600; color: #1D4ED8; margin: 8px 2px 0; }
+    .kwe-field { position: relative; margin-top: 24px; }
+    .kwe-field.shake { animation: kweShake 320ms cubic-bezier(.36,.07,.19,.97); }
+    @keyframes kweShake {
+      10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(2px); }
+      30%, 50%, 70% { transform: translateX(-4px); } 40%, 60% { transform: translateX(4px); } }
+    .kwe-label { position: absolute; left: 16px; top: 17px; z-index: 2; font-size: 14.5px; color: #8A94A6;
+      pointer-events: none; transform-origin: left center; white-space: nowrap;
+      transition: transform 160ms ease, color 160ms ease; }
+    .kwe-field.floated .kwe-label { transform: translateY(-11px) scale(0.78); font-weight: 500; color: #5B6472; }
+    .kwe-label-text { display: inline-block; }
+    .kwe-label-text.kwe-hint-in { animation: kweHintIn 180ms ease; }
+    @keyframes kweHintIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .kwe-input { width: 100%; height: 54px; border-radius: 16px; font-size: 15px; color: #111827;
+      border: 1px solid rgba(15,23,42,0.08); background: rgba(255,255,255,0.88);
+      padding: 19px 100px 3px 16px; outline: none; -webkit-appearance: none; appearance: none;
+      transition: border-color 180ms cubic-bezier(0.22,1,0.36,1), box-shadow 180ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-input::placeholder { color: transparent; }
+    .kwe-field.focused .kwe-input { border: 1.5px solid rgba(59,130,246,0.55); box-shadow: 0 0 0 4px rgba(59,130,246,0.12); }
+    .kwe-field.invalid .kwe-input { border: 1.5px solid rgba(217,164,65,0.8); box-shadow: 0 0 0 4px rgba(217,164,65,0.10); }
+    .kwe-ac { position: absolute; right: 54px; top: 50%; transform: translateY(-50%); z-index: 2;
+      padding: 5px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; color: #334155;
+      background: rgba(255,255,255,0.65); backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%);
+      border: 1px solid rgba(15,23,42,0.06); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+    .kwe-ac.show { opacity: 1; pointer-events: auto; }
+    .kwe-submit { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 2;
+      width: 38px; height: 38px; border-radius: 9999px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(15,23,42,0.07); color: #9AA3B2;
+      transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+    .kwe-submit.ready { background: #2563EB; color: #fff; box-shadow: 0 4px 12px rgba(37,99,235,0.35); }
+    .kwe-submit svg { transition: transform 140ms ease; }
+    .kwe-submit.ready:hover svg { transform: translateX(2px); }
+    .kwe-submit:disabled { cursor: default; }
+    .kwe-spinner { width: 16px; height: 16px; border-radius: 50%; flex: none;
+      border: 2px solid rgba(255,255,255,0.35); border-top-color: #fff; animation: kweSpin 700ms linear infinite; }
+    @keyframes kweSpin { to { transform: rotate(360deg); } }
+    .kwe-tip { min-height: 18px; font-size: 12px; line-height: 1.45; color: #92600A; margin: 8px 2px 0; }
+    .kwe-fine { font-size: 11.5px; color: #9AA3B2; margin: 6px 2px 0; }
+    .kwe-done-head { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+    .kwe-done-head.pop { animation: kwePop 320ms cubic-bezier(.34,1.56,.64,1); }
+    @keyframes kwePop { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+    .kwe-check { width: 44px; height: 44px; flex: none; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.25);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.7); }
+    .kwe-check svg path { stroke: #059669; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 26; stroke-dashoffset: 26; }
+    .kwe-check.draw svg path { animation: kweDraw 260ms ease forwards; }
+    @keyframes kweDraw { to { stroke-dashoffset: 0; } }
+    .kwe-done-title { font-size: 16.5px; font-weight: 800; color: #111827; line-height: 1.2; }
+    .kwe-done-email { font-size: 13px; color: #374151; margin-top: 1px; word-break: break-all; }
+    .kwe-link { background: none; border: none; padding: 0; font-size: 12.5px; font-weight: 700; color: #2563EB; cursor: pointer; }
+    .kwe-link:hover { text-decoration: underline; }
+    .kwe-ts { margin-left: auto; flex: none; font-size: 10.5px; font-weight: 700; color: #047857;
+      background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.22);
+      padding: 4px 9px; border-radius: 9999px; white-space: nowrap; }
+    .kwe-done-note { font-size: 12.5px; color: #6B7280; margin: 12px 2px 0; line-height: 1.5; }
+    .kwe-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .kwe-chip { padding: 7px 13px; border-radius: 9999px; font-size: 12.5px; font-weight: 600; color: #475569;
+      background: rgba(255,255,255,0.55); backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%);
+      border: 1px solid rgba(15,23,42,0.08); cursor: pointer; opacity: 0; transform: translateY(6px);
+      transition: opacity 200ms ease, transform 200ms ease, background 160ms ease, color 160ms ease, border-color 160ms ease; }
+    .kwe-chips.reveal .kwe-chip { opacity: 1; transform: translateY(0); }
+    .kwe-chips.reveal .kwe-chip:nth-child(2) { transition-delay: 50ms; }
+    .kwe-chips.reveal .kwe-chip:nth-child(3) { transition-delay: 100ms; }
+    .kwe-chip.on { background: rgba(37,99,235,0.12); border-color: rgba(37,99,235,0.35); color: #1D4ED8; }
+    .kwe-chip-status { min-height: 16px; font-size: 11px; color: #6B7280; margin: 8px 2px 0; }
+    .kwe-follow { margin-top: 16px; border-top: 1px solid rgba(15,23,42,0.06); padding-top: 14px; }
+    .kwe-log { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .kwe-log:empty { margin-bottom: 0; }
+    .kwe-bubble { align-self: flex-start; max-width: 88%; padding: 8px 12px; border-radius: 14px; font-size: 13px; color: #1F2937;
+      background: rgba(255,255,255,0.62); backdrop-filter: blur(10px) saturate(160%); -webkit-backdrop-filter: blur(10px) saturate(160%);
+      border: 1px solid rgba(15,23,42,0.06); animation: kweBubbleIn 200ms ease; word-break: break-word; }
+    @keyframes kweBubbleIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .kwe-bubble .kwe-status { display: block; font-size: 10.5px; color: #6B7280; margin-top: 3px; }
+    .kwe-bubble.failed .kwe-status { color: #B45309; }
+    .kwe-composer { overflow: hidden; max-height: 0; transition: max-height 280ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-composer.open { max-height: 320px; }
+    .kwe-drop { border: 1px dashed rgba(15,23,42,0.16); border-radius: 14px; padding: 10px 12px; margin-top: 10px;
+      background: rgba(255,255,255,0.45); transition: padding 220ms ease; }
+    .kwe-thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
+    .kwe-thumbs:empty { display: none; }
+    .kwe-thumb { position: relative; width: 36px; height: 36px; flex: none; margin-top: 4px; }
+    .kwe-thumb img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(15,23,42,0.08); display: block; }
+    .kwe-thumb-x { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; border-radius: 50%;
+      background: #111827; color: #fff; border: none; font-size: 10px; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0; }
+    .kwe-thumb-bar { position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, #3B82F6, #22C55E); transform-origin: left; transform: scaleX(0); transition: transform 600ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-thumb-badge { position: absolute; bottom: -4px; right: -4px; width: 15px; height: 15px; border-radius: 50%;
+      background: #059669; color: #fff; font-size: 9px; display: none; align-items: center; justify-content: center; border: 1.5px solid #fff; }
+    .kwe-thumb.verified .kwe-thumb-badge { display: flex; }
+    .kwe-thumb.verified .kwe-thumb-bar { display: none; }
+    .kwe-attach { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; }
+    .kwe-thumbs:not(:empty) + .kwe-attach { margin-top: 12px; }
+    .kwe-note-row { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
+    .kwe-note { flex: 1; min-width: 0; border-radius: 14px; border: 1px solid rgba(15,23,42,0.08); background: rgba(255,255,255,0.88);
+      font-size: 13.5px; color: #111827; padding: 10px 12px; outline: none; resize: none; font-family: inherit;
+      transition: border-color 180ms cubic-bezier(0.22,1,0.36,1), box-shadow 180ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-note:focus { border: 1.5px solid rgba(59,130,246,0.55); box-shadow: 0 0 0 4px rgba(59,130,246,0.12); }
+    .kwe-count { font-size: 10.5px; color: #9AA3B2; flex: none; padding-bottom: 4px; }
+    .kwe-send { width: 38px; height: 38px; flex: none; border-radius: 9999px; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; background: #2563EB; color: #fff;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.30); }
+    .kwe-send:disabled { background: rgba(15,23,42,0.07); color: #9AA3B2; box-shadow: none; cursor: default; }
+    @media (prefers-reduced-motion: reduce) {
+      .kwe-field.shake, .kwe-bubble, .kwe-done-head.pop, .kwe-label-text.kwe-hint-in { animation: none; }
+    }
+    /* ----- Bot companion (owner pick 2026-12-15: option 1 — add the bot) -----
+       A small frosted-glass robot seated beside the card, in the site's
+       pastel glass style (inline SVG only — a robot mascot, no people).
+       State classes are driven exclusively by window.kwEmailBotHook
+       (focus / typing / error / submit / success / welcomeback). All
+       motion is transform/opacity only, and the bot lives in its own
+       flex column, so the card itself never shifts. */
+    .kwe-wrap { display: flex; align-items: flex-end; gap: 12px; }
+    .kwe-wrap .kwe-card { flex: 1 1 auto; min-width: 0; }
+    .kwe-bot { --kwe-aura: 0; position: relative; flex: none; width: 98px; padding-bottom: 6px; }
+    .kwe-bot-aura { position: absolute; inset: -16px -10px 0; border-radius: 50%; pointer-events: none;
+      /* Multi-color aura — the owner's demo palette (purple / cyan / green / pink / gold), applied 2026-12-16 */
+      background:
+        radial-gradient(circle at 30% 28%, rgba(168,85,247,0.52), rgba(168,85,247,0) 55%),
+        radial-gradient(circle at 72% 24%, rgba(34,211,238,0.55), rgba(34,211,238,0) 55%),
+        radial-gradient(circle at 50% 58%, rgba(52,211,153,0.55), rgba(52,211,153,0) 62%),
+        radial-gradient(circle at 24% 74%, rgba(244,114,182,0.52), rgba(244,114,182,0) 55%),
+        radial-gradient(circle at 78% 76%, rgba(251,191,36,0.45), rgba(251,191,36,0) 55%);
+      opacity: var(--kwe-aura); transform: scale(calc(0.82 + 0.30 * var(--kwe-aura)));
+      filter: blur(7px); transition: opacity 500ms ease, transform 500ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-bot.is-typing .kwe-bot-aura { animation: kweAuraShift 2.8s ease-in-out infinite alternate; }
+    @keyframes kweAuraShift { from { filter: blur(7px) hue-rotate(-24deg); } to { filter: blur(7px) hue-rotate(52deg); } }
+    .kwe-bot-svg { position: relative; display: block; width: 100%; height: auto; animation: kweBotBob 3.8s ease-in-out infinite; }
+    @keyframes kweBotBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    .kwe-bot-head { transform-box: fill-box; transform-origin: 50% 88%; transition: transform 260ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-bot.is-focused .kwe-bot-head { transform: rotate(-5deg) translateX(-2px); }
+    .kwe-bot.is-error .kwe-bot-head { animation: kweBotTilt 640ms cubic-bezier(0.22,1,0.36,1); }
+    @keyframes kweBotTilt { 0% { transform: rotate(0deg); } 25% { transform: rotate(7deg); } 55% { transform: rotate(4deg); } 100% { transform: rotate(0deg); } }
+    .kwe-bot.is-welcomeback .kwe-bot-head { animation: kweBotNod 760ms ease-in-out; }
+    @keyframes kweBotNod { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(2.5px) rotate(3deg); } 55% { transform: translateY(0) rotate(0deg); } 78% { transform: translateY(2px) rotate(2.5deg); } }
+    .kwe-bot-pupils { transition: transform 190ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-bot-arm { transform-box: fill-box; transform-origin: 50% 10%; transition: transform 300ms cubic-bezier(0.34,1.56,0.64,1); }
+    .kwe-bot.is-submit .kwe-bot-arm { transform: rotate(-128deg); }
+    .kwe-bot.is-celebrate .kwe-bot-svg { animation: kweBotHop 640ms cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes kweBotHop { 0% { transform: translateY(0); } 35% { transform: translateY(-11px); } 62% { transform: translateY(0); } 80% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+    .kwe-bot-spark { opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .kwe-bot.is-celebrate .kwe-bot-spark { animation: kweBotSpark 700ms ease-out; }
+    @keyframes kweBotSpark { 0% { opacity: 0; transform: scale(0.3) rotate(0deg); } 35% { opacity: 1; transform: scale(1.15) rotate(20deg); } 100% { opacity: 0; transform: scale(0.9) rotate(35deg); } }
+    .kwe-bot-bubble { position: absolute; bottom: calc(100% + 4px); right: 0; z-index: 3; max-width: 190px;
+      padding: 8px 12px; border-radius: 14px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #1F2937;
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%);
+      border: 1px solid rgba(15,23,42,0.07); box-shadow: 0 10px 24px -10px rgba(15,23,42,0.18);
+      opacity: 0; transform: translateY(5px) scale(0.96); transform-origin: bottom right; pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22,1,0.36,1); }
+    .kwe-bot-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
+    .kwe-bot-bubble::after { content: ''; position: absolute; right: 26px; bottom: -5px; width: 10px; height: 10px;
+      background: rgba(255,255,255,0.85); border-right: 1px solid rgba(15,23,42,0.07); border-bottom: 1px solid rgba(15,23,42,0.07);
+      transform: rotate(45deg); border-bottom-right-radius: 3px; }
+    @media (max-width: 560px) {
+      .kwe-wrap { flex-direction: column; align-items: stretch; gap: 0; }
+      .kwe-bot { order: -1; align-self: flex-end; width: 62px; padding-bottom: 0; margin-bottom: 2px; }
+      .kwe-bot-bubble { bottom: auto; top: 4px; right: calc(100% + 8px); max-width: 168px; transform-origin: right center; }
+      .kwe-bot-bubble::after { right: -5px; bottom: auto; top: 14px; transform: rotate(-45deg); border-bottom-right-radius: 0; border-top-right-radius: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kwe-bot-svg, .kwe-bot-aura, .kwe-bot-spark, .kwe-bot-head, .kwe-bot-pupils, .kwe-bot-arm { animation: none !important; transition: none !important; }
+    }
+  </style>
 </head>
 <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
 <div id="kwEntryIntro" aria-hidden="true">
@@ -2105,6 +2294,133 @@
 
       <!-- LEAD 2x2 ELEVATED WHITE CARD GRID (NO Grocery, Pantry, or Bakery) -->
       <div id="home-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    <!-- =======================================================
+         EMAIL SECTION — frosted capture card (additive, 2026-12-15)
+         Real capture: signups POST to the chat back end's /subscribe.
+         Shows on the home (Real Estate) view only, like the Star
+         Section above. The bot companion sits beside the card and is
+         driven by window.kwEmailBotHook (owner pick: add the bot).
+    ======================================================= -->
+    <section id="kwEmailSection" aria-label="Email updates">
+      <div class="kwe-wrap">
+      <div class="kwe-card">
+        <h2 class="kwe-title">Stay in the loop</h2>
+        <p class="kwe-sub">The best of Kosher Web, in your inbox — never more than one email a week.</p>
+        <div class="kwe-states">
+          <div class="kwe-state active" id="kweStateForm">
+            <p class="kwe-greet hidden" id="kweGreet"></p>
+            <form id="kweForm" novalidate>
+              <div class="kwe-field" id="kweField">
+                <label class="kwe-label" for="kweEmail"><span class="kwe-label-text" id="kweLabelText">Email address</span></label>
+                <input id="kweEmail" class="kwe-input" type="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="kweTip" />
+                <button type="button" class="kwe-ac" id="kweAc" tabindex="-1" aria-label="Complete email domain"></button>
+                <button type="submit" class="kwe-submit" id="kweSubmit" aria-label="Sign up for email updates">
+                  <svg id="kweArrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+                  <span class="kwe-spinner hidden" id="kweSpinner"></span>
+                </button>
+              </div>
+              <p class="kwe-tip" id="kweTip" role="status"></p>
+            </form>
+            <p class="kwe-fine">Join the list for price-drop alerts, early-access deals and new arrivals. Unsubscribe any time.</p>
+          </div>
+          <div class="kwe-state" id="kweStateDone">
+            <div class="kwe-done-head" id="kweDoneHead">
+              <div class="kwe-check" id="kweCheck" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 12.5l5.2 5L20 6.8"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p class="kwe-done-title" id="kweDoneTitle">You're on the list</p>
+                <p class="kwe-done-email"><span id="kweDoneEmail"></span> · <button type="button" class="kwe-link" id="kweEdit">Edit email</button></p>
+              </div>
+              <span class="kwe-ts" id="kweTs"></span>
+            </div>
+            <p class="kwe-done-note" id="kweDoneNote">You're signed up with this email. Choose what you'd like to hear about — tap to change any time:</p>
+            <div class="kwe-chips" id="kweChips">
+              <button type="button" class="kwe-chip" data-pref="Price Drops">Price Drops</button>
+              <button type="button" class="kwe-chip" data-pref="New Arrivals">New Arrivals</button>
+              <button type="button" class="kwe-chip" data-pref="Weekly Digest">Weekly Digest</button>
+            </div>
+            <p class="kwe-chip-status" id="kweChipStatus"></p>
+          </div>
+        </div>
+        <div class="kwe-follow hidden" id="kweFollow">
+          <div class="kwe-log" id="kweLog" aria-live="polite"></div>
+          <button type="button" class="kwe-link" id="kweAddNote">+ Add a note or question</button>
+          <div class="kwe-composer" id="kweComposer">
+            <div class="kwe-drop">
+              <div class="kwe-thumbs" id="kweThumbs"></div>
+              <label class="kwe-attach" for="kweFile">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.5l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8L13 4.9a3.7 3.7 0 0 1 5.2 5.2l-8.2 8.2a1.85 1.85 0 0 1-2.6-2.6l7.4-7.4"/></svg>
+                Attach an image
+              </label>
+              <input type="file" id="kweFile" accept="image/*" multiple class="hidden" />
+            </div>
+            <div class="kwe-note-row">
+              <textarea id="kweNote" class="kwe-note" rows="2" maxlength="500" placeholder="Write your note…"></textarea>
+              <span class="kwe-count" id="kweCount">0/500</span>
+              <button type="button" class="kwe-send" id="kweSend" aria-label="Send note" disabled>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Bot companion: a frosted-glass robot mascot seated beside the
+           card (inline SVG only — no people). Decorative; its states are
+           driven by window.kwEmailBotHook in the email script below. -->
+      <div class="kwe-bot" id="kweBot" aria-hidden="true">
+        <div class="kwe-bot-aura"></div>
+        <div class="kwe-bot-bubble" id="kweBotBubble"></div>
+        <svg class="kwe-bot-svg" viewBox="0 0 120 138" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="kweBotGlass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/>
+              <stop offset="1" stop-color="#DCE9FB"/>
+            </linearGradient>
+            <linearGradient id="kweBotVisor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2B3A55"/>
+              <stop offset="1" stop-color="#101A2E"/>
+            </linearGradient>
+            <linearGradient id="kweBotBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/>
+              <stop offset="1" stop-color="#D8E6FA"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="60" cy="130" rx="30" ry="5" fill="rgba(15,23,42,0.10)"/>
+          <line x1="60" y1="16" x2="60" y2="27" stroke="#7FB2F0" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="60" cy="12" r="5" fill="#38BDF8"/>
+          <circle cx="58.4" cy="10.4" r="1.7" fill="#E0F2FE"/>
+          <g class="kwe-bot-arm">
+            <rect x="90" y="90" width="12" height="32" rx="6" fill="url(#kweBotBody)" stroke="rgba(120,160,220,0.55)"/>
+            <circle cx="96" cy="122" r="6.5" fill="#BFD9FA" stroke="rgba(120,160,220,0.55)"/>
+          </g>
+          <rect x="18" y="90" width="12" height="30" rx="6" fill="url(#kweBotBody)" stroke="rgba(120,160,220,0.55)"/>
+          <circle cx="24" cy="120" r="6.5" fill="#BFD9FA" stroke="rgba(120,160,220,0.55)"/>
+          <rect x="33" y="84" width="54" height="38" rx="15" fill="url(#kweBotBody)" stroke="rgba(120,160,220,0.55)"/>
+          <circle cx="60" cy="103" r="6" fill="#4285F4"/>
+          <circle cx="58" cy="101" r="2" fill="#BFDBFE"/>
+          <g class="kwe-bot-head">
+            <rect x="17" y="24" width="86" height="64" rx="22" fill="url(#kweBotGlass)" stroke="rgba(120,160,220,0.55)"/>
+            <rect x="27" y="35" width="66" height="40" rx="18" fill="url(#kweBotVisor)"/>
+            <ellipse cx="46" cy="43" rx="14" ry="5" fill="rgba(255,255,255,0.14)"/>
+            <g class="kwe-bot-pupils" id="kweBotPupils">
+              <circle cx="48" cy="55" r="8.5" fill="rgba(56,189,248,0.30)"/>
+              <circle cx="72" cy="55" r="8.5" fill="rgba(56,189,248,0.30)"/>
+              <circle cx="48" cy="55" r="4.6" fill="#7DD3FC"/>
+              <circle cx="72" cy="55" r="4.6" fill="#7DD3FC"/>
+              <circle cx="49.6" cy="53.4" r="1.5" fill="#F0F9FF"/>
+              <circle cx="73.6" cy="53.4" r="1.5" fill="#F0F9FF"/>
+            </g>
+            <path d="M53 66q7 5 14 0" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+          <path class="kwe-bot-spark" d="M14 22l1.8 4.2L20 28l-4.2 1.8L14 34l-1.8-4.2L8 28l4.2-1.8z" fill="#FACC15"/>
+          <path class="kwe-bot-spark" style="animation-delay:.08s" d="M104 14l1.5 3.5L109 19l-3.5 1.5L104 24l-1.5-3.5L99 19l3.5-1.5z" fill="#38BDF8"/>
+          <path class="kwe-bot-spark" style="animation-delay:.16s" d="M108 44l1.2 2.8L112 48l-2.8 1.2L108 52l-1.2-2.8L104 48l2.8-1.2z" fill="#F472B6"/>
+        </svg>
+      </div>
+      </div>
+    </section>
+
     </section>
 
     <!-- ======================= VIEW: CAR LEASES ======================= -->
@@ -8550,6 +8866,463 @@ var KW_PROFILE_REDIRECT = "https://kosherweb.app/";
       if (inboxFrame) inboxFrame.setAttribute("src", KW_INBOX_URL + "?r=" + Date.now());
     });
   })();
+  </script>
+  <script>
+    // =========================================================
+    // EMAIL SECTION — frosted capture card (additive, 2026-12-15)
+    // Real capture via the chat back end: POST /subscribe,
+    // GET /subscriber, POST /subscribe/note on the KW_CHAT host.
+    // Google connection: a stored Google user (GIS) pre-fills the
+    // field and greets by first name; a signup the back end already
+    // knows returns the warm "Welcome back" state, never an error.
+    // Bot companion (owner pick 2026-12-15: option 1 — add the bot):
+    // window.kwEmailBotHook is the single integration point; the
+    // module below turns its events (focus / typing / error / submit /
+    // success / welcomeback) into the bot's states. All motion is
+    // transform/opacity, and the bot's copy stays honest — it never
+    // claims an email was sent.
+    // =========================================================
+    (function () {
+      'use strict';
+      var bot = document.getElementById('kweBot');
+      if (!bot) { window.kwEmailBotHook = function () {}; return; }
+      var bubble = document.getElementById('kweBotBubble');
+      var pupils = document.getElementById('kweBotPupils');
+      var input = document.getElementById('kweEmail');
+      var keyTimes = [];
+      var auraTimer = null, bubbleTimer = null;
+      var stateTimers = {};
+
+      function setPupils(x, y) {
+        if (pupils) pupils.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+      }
+      function pulse(cls, ms) {
+        bot.classList.remove(cls);
+        void bot.offsetWidth;
+        bot.classList.add(cls);
+        if (stateTimers[cls]) clearTimeout(stateTimers[cls]);
+        stateTimers[cls] = setTimeout(function () { bot.classList.remove(cls); }, ms);
+      }
+      function showBubble(text, ms) {
+        if (!bubble) return;
+        bubble.textContent = text;
+        bubble.classList.add('show');
+        if (bubbleTimer) clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, ms || 3600);
+      }
+      function onTyping() {
+        var now = Date.now();
+        keyTimes.push(now);
+        while (keyTimes.length && now - keyTimes[0] > 1500) keyTimes.shift();
+        var intensity = Math.min(1, keyTimes.length / 5);
+        bot.style.setProperty('--kwe-aura', intensity.toFixed(2));
+        bot.classList.add('is-typing');
+        /* Pupils track the caret along the field. The caret API throws
+           on type=email inputs in some browsers, so it is read behind a
+           guard and falls back to the end of the typed text (where the
+           caret sits while typing); on touch it simply follows the
+           typing activity. */
+        if (input) {
+          var len = input.value.length;
+          var pos = len;
+          try {
+            if (typeof input.selectionStart === 'number' && input.selectionStart !== null) pos = input.selectionStart;
+          } catch (e) { /* caret API unavailable — end-of-text proxy */ }
+          var ratio = len > 0 ? pos / len : 0;
+          setPupils(((ratio - 0.5) * 7).toFixed(1), 1);
+        }
+        if (auraTimer) clearTimeout(auraTimer);
+        auraTimer = setTimeout(function () {
+          bot.classList.remove('is-typing');
+          bot.style.setProperty('--kwe-aura', '0');
+          keyTimes = [];
+        }, 1700);
+      }
+
+      window.kwEmailBotHook = function (eventName, detail) {
+        if (eventName === 'focus') {
+          bot.classList.add('is-focused');
+          setPupils(-3, 1);
+        } else if (eventName === 'typing') {
+          onTyping();
+        } else if (eventName === 'error') {
+          pulse('is-error', 720);
+        } else if (eventName === 'submit') {
+          pulse('is-submit', 1050);
+        } else if (eventName === 'success') {
+          bot.classList.remove('is-submit');
+          pulse('is-celebrate', 950);
+          showBubble("You're on the list!");
+        } else if (eventName === 'welcomeback') {
+          bot.classList.remove('is-celebrate');
+          pulse('is-welcomeback', 950);
+          showBubble('Welcome back!');
+        }
+      };
+
+      if (input) input.addEventListener('blur', function () {
+        bot.classList.remove('is-focused');
+        setPupils(0, 0);
+      });
+    })();
+
+    (function () {
+      'use strict';
+      const API = (typeof KW_CHAT !== 'undefined' && KW_CHAT ? KW_CHAT : 'https://kosher-chat-backend.onrender.com').replace(/\/+$/, '');
+      const HINTS = ['Get instant price-drop alerts', 'Unlock early-access deals', 'New arrivals, straight to your inbox', 'The weekly digest — every Thursday'];
+      const DOMAINS = ['gmail.com', 'icloud.com', 'yahoo.com'];
+      const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      const READY_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      const $ = (id) => document.getElementById(id);
+      const section = $('kwEmailSection');
+      if (!section) return;
+      const form = $('kweForm'), field = $('kweField'), input = $('kweEmail'), labelText = $('kweLabelText'),
+        ac = $('kweAc'), submitBtn = $('kweSubmit'), arrow = $('kweArrow'), spinner = $('kweSpinner'),
+        tip = $('kweTip'), greet = $('kweGreet'),
+        stateForm = $('kweStateForm'), stateDone = $('kweStateDone'),
+        doneHead = $('kweDoneHead'), check = $('kweCheck'), doneTitle = $('kweDoneTitle'),
+        doneEmail = $('kweDoneEmail'), doneNote = $('kweDoneNote'), ts = $('kweTs'),
+        chipsBox = $('kweChips'), chipStatus = $('kweChipStatus'), editBtn = $('kweEdit'),
+        follow = $('kweFollow'), log = $('kweLog'), addNoteBtn = $('kweAddNote'),
+        composer = $('kweComposer'), noteEl = $('kweNote'), countEl = $('kweCount'),
+        sendBtn = $('kweSend'), fileInput = $('kweFile'), thumbs = $('kweThumbs');
+
+      let busy = false;
+      let confirmedEmail = '';
+      let prefs = [];
+      let savedAt = null;
+      let tsTimer = null;
+      let hintTimer = null, hintIdx = 0;
+      let userTyped = false;
+      let googleEmail = '';
+      let suggestion = '';
+      let attachments = []; // { name, type, dataUrl }
+
+      function raf(fn) { if (window.requestAnimationFrame) requestAnimationFrame(fn); else fn(); }
+
+      /* ----- rotating idle hints + floating micro-label ----- */
+      function fieldIdle() {
+        return stateForm.classList.contains('active') && document.activeElement !== input && !input.value;
+      }
+      function cycleHint() {
+        if (!fieldIdle()) return;
+        hintIdx = (hintIdx + 1) % HINTS.length;
+        labelText.classList.remove('kwe-hint-in');
+        labelText.textContent = HINTS[hintIdx];
+        void labelText.offsetWidth;
+        labelText.classList.add('kwe-hint-in');
+      }
+      function startHints() { stopHints(); hintTimer = setInterval(cycleHint, 1000); }
+      function stopHints() { if (hintTimer) { clearInterval(hintTimer); hintTimer = null; } }
+      function refreshLabel() {
+        const floated = document.activeElement === input || !!input.value;
+        field.classList.toggle('floated', floated);
+        if (floated) { labelText.textContent = 'Email address'; stopHints(); }
+        else { labelText.textContent = HINTS[hintIdx]; startHints(); }
+      }
+
+      /* ----- validity glow + domain autocomplete pill ----- */
+      function refreshSubmit() { submitBtn.classList.toggle('ready', READY_RE.test(input.value.trim())); }
+      function refreshAc() {
+        suggestion = '';
+        const v = input.value;
+        const at = v.indexOf('@');
+        if (at > 0) {
+          const frag = v.slice(at + 1).toLowerCase();
+          if (frag.indexOf(' ') === -1) {
+            for (let i = 0; i < DOMAINS.length; i++) {
+              if (DOMAINS[i].indexOf(frag) === 0 && frag.length < DOMAINS[i].length) { suggestion = DOMAINS[i]; break; }
+            }
+          }
+        }
+        if (suggestion) { ac.textContent = '@' + suggestion; ac.classList.add('show'); }
+        else ac.classList.remove('show');
+      }
+      function acceptAc() {
+        if (!suggestion) return;
+        const at = input.value.indexOf('@');
+        input.value = input.value.slice(0, at + 1) + suggestion;
+        suggestion = '';
+        ac.classList.remove('show');
+        refreshSubmit(); refreshLabel();
+        input.focus();
+      }
+      ac.addEventListener('click', acceptAc);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && suggestion) { e.preventDefault(); acceptAc(); }
+      });
+      input.addEventListener('input', () => {
+        userTyped = true;
+        field.classList.remove('invalid');
+        tip.textContent = '';
+        refreshAc(); refreshSubmit(); refreshLabel();
+        window.kwEmailBotHook('typing');
+      });
+      input.addEventListener('focus', () => { field.classList.add('focused'); refreshLabel(); window.kwEmailBotHook('focus'); });
+      input.addEventListener('blur', () => { field.classList.remove('focused'); refreshLabel(); });
+
+      /* ----- submit flow ----- */
+      function shake() {
+        field.classList.remove('shake');
+        void field.offsetWidth;
+        field.classList.add('shake');
+      }
+      function setBusy(on) {
+        busy = on;
+        input.disabled = on;
+        submitBtn.disabled = on;
+        arrow.classList.toggle('hidden', on);
+        spinner.classList.toggle('hidden', !on);
+      }
+      function fmtTime(d) {
+        try { return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
+      }
+      function refreshTs() {
+        if (!savedAt) { ts.textContent = ''; return; }
+        const mins = Math.floor((Date.now() - savedAt.getTime()) / 60000);
+        ts.textContent = 'Saved ' + (mins <= 0 ? 'just now' : mins === 1 ? '1 min ago' : mins + ' min ago') + ' · ' + fmtTime(savedAt);
+      }
+      function syncChips() {
+        const chips = chipsBox.querySelectorAll('.kwe-chip');
+        for (let i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle('on', prefs.indexOf(chips[i].getAttribute('data-pref')) !== -1);
+        }
+      }
+      function showDone(known) {
+        doneTitle.textContent = known ? 'Welcome back' : "You're on the list";
+        doneNote.textContent = known
+          ? 'This email is already on file — welcome back. Your saved preferences are below; tap any of them to update what we send you.'
+          : "You're signed up with this email. Choose what you'd like to hear about — tap to change any time:";
+        doneEmail.textContent = confirmedEmail;
+        stateForm.classList.remove('active');
+        stateDone.classList.add('active');
+        follow.classList.remove('hidden');
+        check.classList.remove('draw'); void check.offsetWidth; check.classList.add('draw');
+        doneHead.classList.remove('pop'); void doneHead.offsetWidth; doneHead.classList.add('pop');
+        syncChips();
+        chipsBox.classList.remove('reveal'); void chipsBox.offsetWidth; chipsBox.classList.add('reveal');
+        refreshTs();
+        if (tsTimer) clearInterval(tsTimer);
+        tsTimer = setInterval(refreshTs, 20000);
+        stopHints();
+      }
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const email = input.value.trim();
+        if (!EMAIL_RE.test(email)) {
+          field.classList.add('invalid');
+          shake();
+          window.kwEmailBotHook('error');
+          tip.textContent = 'That email looks incomplete — check for an @ and a domain, like name@gmail.com.';
+          input.focus();
+          return;
+        }
+        field.classList.remove('invalid');
+        tip.textContent = '';
+        setBusy(true);
+        window.kwEmailBotHook('submit');
+        try {
+          const res = await fetch(API + '/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            /* No `prefs` key here on purpose: the back end replaces
+               stored preferences only when the field is sent, so the
+               form submit must not wipe a returning subscriber's saved
+               preferences — the response carries them back instead.
+               (Chips below are the only prefs writer.) */
+            body: JSON.stringify({ email, source: googleEmail && email.toLowerCase() === googleEmail.toLowerCase() ? 'google' : 'site' }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok || !data.subscriber) throw new Error('subscribe failed');
+          confirmedEmail = data.subscriber.email;
+          prefs = Array.isArray(data.subscriber.prefs) ? data.subscriber.prefs.slice() : [];
+          savedAt = data.at ? new Date(data.at) : new Date();
+          showDone(data.known === true);
+          window.kwEmailBotHook('success', { email: confirmedEmail, known: data.known === true });
+          if (data.known === true) window.kwEmailBotHook('welcomeback', { email: confirmedEmail });
+        } catch (err) {
+          tip.textContent = "Couldn't reach the server just now — check your connection and try again.";
+        } finally {
+          setBusy(false);
+        }
+      });
+
+      /* ----- preference chips (post-submit, persisted) ----- */
+      chipsBox.addEventListener('click', async (e) => {
+        const chip = e.target && e.target.closest ? e.target.closest('.kwe-chip') : null;
+        if (!chip || !confirmedEmail) return;
+        const name = chip.getAttribute('data-pref');
+        const next = prefs.slice();
+        const i = next.indexOf(name);
+        if (i === -1) next.push(name); else next.splice(i, 1);
+        prefs = next; syncChips();
+        chipStatus.textContent = 'Saving…';
+        try {
+          const res = await fetch(API + '/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: confirmedEmail, prefs, source: 'prefs' }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok || !data.subscriber) throw new Error('prefs failed');
+          prefs = data.subscriber.prefs.slice(); syncChips();
+          chipStatus.textContent = 'Preferences saved.';
+        } catch (err) {
+          chipStatus.textContent = "Couldn't save that change — tap the chip again to retry.";
+        }
+      });
+
+      /* ----- edit email ----- */
+      editBtn.addEventListener('click', () => {
+        stateDone.classList.remove('active');
+        stateForm.classList.add('active');
+        follow.classList.add('hidden');
+        input.value = confirmedEmail;
+        userTyped = true;
+        tip.textContent = 'Editing your email — press the arrow to save the change.';
+        refreshAc(); refreshSubmit(); refreshLabel();
+        input.focus();
+      });
+
+      /* ----- Google sign-in connection ----- */
+      function syncGoogle() {
+        let user = null;
+        try { user = (typeof kwGetStoredGoogleUser === 'function') ? kwGetStoredGoogleUser() : null; } catch (e) { user = null; }
+        if (user && user.email) {
+          googleEmail = user.email;
+          const first = (user.name || '').trim().split(/\s+/)[0];
+          greet.textContent = first
+            ? 'Hi ' + first + ' — you\'re signed in with Google, so we filled in your email for you.'
+            : 'You\'re signed in with Google, so we filled in your email for you.';
+          greet.classList.remove('hidden');
+          if (!userTyped && stateForm.classList.contains('active')) {
+            input.value = user.email;
+            refreshAc(); refreshSubmit(); refreshLabel();
+          }
+        } else {
+          googleEmail = '';
+          greet.classList.add('hidden');
+        }
+      }
+      const menuName = document.getElementById('menuUserName');
+      if (menuName && window.MutationObserver) {
+        new MutationObserver(() => syncGoogle()).observe(menuName, { childList: true, characterData: true, subtree: true });
+      }
+      window.addEventListener('storage', syncGoogle);
+      window.kwEmailSection = { refreshGoogle: syncGoogle };
+
+      /* ----- follow-up composer: notes + attachments ----- */
+      addNoteBtn.addEventListener('click', () => {
+        composer.classList.toggle('open');
+        if (composer.classList.contains('open')) noteEl.focus();
+      });
+      function refreshSend() { sendBtn.disabled = !(noteEl.value.trim() || attachments.length); }
+      noteEl.addEventListener('input', () => {
+        countEl.textContent = noteEl.value.length + '/500';
+        refreshSend();
+      });
+      fileInput.addEventListener('change', () => {
+        const files = fileInput.files || [];
+        for (let i = 0; i < files.length; i++) {
+          if (attachments.length >= 3) break;
+          (function (file) {
+            const reader = new FileReader();
+            reader.onload = () => addThumb(file, String(reader.result || ''));
+            reader.readAsDataURL(file);
+          })(files[i]);
+        }
+        fileInput.value = '';
+      });
+      function addThumb(file, dataUrl) {
+        const rec = { name: file.name || 'image', type: file.type || '', dataUrl };
+        attachments.push(rec);
+        const wrap = document.createElement('div');
+        wrap.className = 'kwe-thumb';
+        const img = document.createElement('img');
+        img.src = dataUrl; img.alt = rec.name;
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'kwe-thumb-x'; x.textContent = '×'; x.setAttribute('aria-label', 'Remove attachment');
+        const bar = document.createElement('span'); bar.className = 'kwe-thumb-bar';
+        const badge = document.createElement('span'); badge.className = 'kwe-thumb-badge'; badge.textContent = '✓';
+        wrap.appendChild(img); wrap.appendChild(x); wrap.appendChild(bar); wrap.appendChild(badge);
+        thumbs.appendChild(wrap);
+        raf(() => { bar.style.transform = 'scaleX(1)'; });
+        x.addEventListener('click', () => {
+          attachments = attachments.filter((a) => a !== rec);
+          wrap.remove();
+          refreshSend();
+        });
+        refreshSend();
+      }
+      sendBtn.addEventListener('click', async () => {
+        const text = noteEl.value.trim();
+        if (!text && !attachments.length) return;
+        const sent = attachments.slice();
+        const bubble = document.createElement('div');
+        bubble.className = 'kwe-bubble';
+        const body = document.createElement('span');
+        body.textContent = text || '(image attached)';
+        bubble.appendChild(body);
+        const bubbleThumbs = [];
+        if (sent.length) {
+          const row = document.createElement('div');
+          row.className = 'kwe-thumbs';
+          row.style.marginTop = '6px';
+          sent.forEach((a) => {
+            const t = document.createElement('div');
+            t.className = 'kwe-thumb';
+            const img = document.createElement('img');
+            img.src = a.dataUrl; img.alt = a.name;
+            const badge = document.createElement('span'); badge.className = 'kwe-thumb-badge'; badge.textContent = '✓';
+            t.appendChild(img); t.appendChild(badge);
+            row.appendChild(t);
+            bubbleThumbs.push(t);
+          });
+          bubble.appendChild(row);
+        }
+        const status = document.createElement('span');
+        status.className = 'kwe-status';
+        status.textContent = 'Sending…';
+        bubble.appendChild(status);
+        log.appendChild(bubble);
+        noteEl.value = ''; countEl.textContent = '0/500';
+        attachments = []; thumbs.innerHTML = ''; refreshSend();
+        try {
+          const res = await fetch(API + '/subscribe/note', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: confirmedEmail,
+              note: text || '(image attached)',
+              attachments: sent.map((a) => ({ name: a.name, type: a.type, dataUrl: a.dataUrl })),
+            }),
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || !data.ok) throw new Error('note failed');
+          const stored = typeof data.attachmentsStored === 'number' ? data.attachmentsStored : 0;
+          bubbleThumbs.forEach((t, i) => { if (i < stored) t.classList.add('verified'); });
+          status.textContent = 'Delivered • Just now' + (sent.length && stored < sent.length
+            ? ' — note saved; ' + (sent.length - stored) + ' attachment(s) couldn\'t be saved'
+            : '');
+        } catch (err) {
+          bubble.classList.add('failed');
+          status.textContent = 'Not sent — check your connection and try again.';
+        }
+      });
+
+      /* ----- view integration: home view only -----
+         Restored 2027-01-01 onto the current design: the section sits
+         inside #view-home, so navigateTo/ALL_VIEWS shows and hides it
+         with the home view natively — no wrapper needed. (In the
+         2026-12-15 build this spot wrapped the old switchMainView to
+         toggle the section beside the Star Section.) */
+
+      refreshLabel();
+      refreshSubmit();
+      syncGoogle();
+    })();
   </script>
 </body>
 </html>
